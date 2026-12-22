@@ -1,0 +1,179 @@
+generated: '2026-11-03T09:10:14Z'
+generator: python3 -m midterms build
+asof: '2026-11-03'
+election_day: '2026-11-03'
+sources_digest: c1d58a3ee5b3a11b
+counts:
+  house_races: 435
+  senate_races: 35
+  governor_races: 36
+  fixed:
+    house:D: 16
+    house:R: 1
+  race_polls: 1855
+  votehub_polls: 37
+  generic_polls: 736
+  fabricated_polls_excluded:
+    wikipedia: 0
+    votehub: 11
+  polled_races: 179
+  ratings: 2708
+  outside_averages: 181
+  pollsters: 327
+  pollsters_rated: 197
+  finance_matched: 871
+  finance_rows: 906
+  latest_poll: '2026-11-02'
+sources:
+  wikipedia_revisions:
+    2026 Alabama gubernatorial election: 1383534014
+    2026 Alaska gubernatorial election: 1383534997
+    2026 Arizona gubernatorial election: 1383534622
+    2026 Arkansas gubernatorial election: 1383534253
+    2026 California gubernatorial election: 1383543181
+    2026 Colorado gubernatorial election: 1383534488
+    2026 Connecticut gubernatorial election: 1383533814
+    2026 Florida gubernatorial election: 1383533991
+    2026 Georgia gubernatorial election: 1383533963
+    2026 Hawaii gubernatorial election: 1383535205
+    2026 Idaho gubernatorial election: 1383534577
+    2026 Illinois gubernatorial election: 1383534183
+    2026 Iowa gubernatorial election: 1383534206
+    2026 Kansas gubernatorial election: 1383534331
+    2026 Maine gubernatorial election: 1383533668
+    2026 Maryland gubernatorial election: 1383533870
+    2026 Massachusetts gubernatorial election: 1383533803
+    2026 Michigan gubernatorial election: 1383534089
+    2026 Minnesota gubernatorial election: 1383532924
+    2026 Nebraska gubernatorial election: 1383534381
+    2026 Nevada gubernatorial election: 1383534676
+    2026 New Hampshire gubernatorial election: 1383533860
+    2026 New Mexico gubernatorial election: 1383536338
+    2026 New York gubernatorial election: 1383548617
+    2026 Ohio gubernatorial election: 1383534824
+    2026 Oklahoma gubernatorial election: 1383534875
+    2026 Oregon gubernatorial election: 1383534926
+    2026 Pennsylvania gubernatorial election: 1383534960
+    2026 Rhode Island gubernatorial election: 1383534986
+    2026 South Carolina gubernatorial election: 1383535034
+    2026 South Dakota gubernatorial election: 1383535068
+    2026 Tennessee gubernatorial election: 1383557438
+    2026 Texas gubernatorial election: 1383535142
+    2026 United States House of Representatives election in Alaska: 1383516086
+    2026 United States House of Representatives election in Delaware: 1383069669
+    2026 United States House of Representatives election in North Dakota: 1382592840
+    2026 United States House of Representatives election in South Dakota: 1382876916
+    2026 United States House of Representatives election in Vermont: 1382960577
+    2026 United States House of Representatives election in Wyoming: 1383477010
+    2026 United States House of Representatives elections: 1383555060
+    2026 United States House of Representatives elections in Alabama: 1383495975
+    2026 United States House of Representatives elections in Arizona: 1383527121
+    2026 United States House of Representatives elections in Arkansas: 1383342040
+    2026 United States House of Representatives elections in California (districts 1–26): 1383527434
+    2026 United States House of Representatives elections in California (districts 27–52): 1383235975
+    2026 United States House of Representatives elections in Colorado: 1383485183
+    2026 United States House of Representatives elections in Connecticut: 1383491979
+    2026 United States House of Representatives elections in Florida: 1383526037
+    2026 United States House of Representatives elections in Georgia: 1383380539
+    2026 United States House of Representatives elections in Hawaii: 1381768843
+    2026 United States House of Representatives elections in Idaho: 1382490588
+    2026 United States House of Representatives elections in Illinois: 1383527102
+    2026 United States House of Representatives elections in Indiana: 1383067073
+    2026 United States House of Representatives elections in Iowa: 1382960298
+    2026 United States House of Representatives elections in Kansas: 1383253097
+    2026 United States House of Representatives elections in Kentucky: 1383212300
+    2026 United States House of Representatives elections in Louisiana: 1383556107
+    2026 United States House of Representatives elections in Maine: 1383536446
+    2026 United States House of Representatives elections in Maryland: 1382898492
+    2026 United States House of Representatives elections in Massachusetts: 1382774388
+    2026 United States House of Representatives elections in Michigan: 1383528156
+    2026 United States House of Representatives elections in Minnesota: 1383521418
+    2026 United States House of Representatives elections in Mississippi: 1383528587
+    2026 United States House of Representatives elections in Missouri: 1383528802
+    2026 United States House of Representatives elections in Montana: 1383528950
+    2026 United States House of Representatives elections in Nebraska: 1383096209
+    2026 United States House of Representatives elections in Nevada: 1383381164
+    2026 United States House of Representatives elections in New Hampshire: 1383319157
+    2026 United States House of Representatives elections in New Jersey: 1383510119
+    2026 United States House of Representatives elections in New Mexico: 1383076003
+    2026 United States House of Representatives elections in New York: 1383500107
+    2026 United States House of Representatives elections in North Carolina: 1383521308
+    2026 United States House of Representatives elections in Ohio: 1383454532
+    2026 United States House of Representatives elections in Oklahoma: 1383330397
+    2026 United States House of Representatives elections in Oregon: 1383557331
+    2026 United States House of Representatives elections in Pennsylvania: 1383473607
+    2026 United States House of Representatives elections in Rhode Island: 1382619674
+    2026 United States House of Representatives elections in South Carolina: 1383287201
+    2026 United States House of Representatives elections in Tennessee: 1383320715
+    2026 United States House of Representatives elections in Texas: 1383501560
+    2026 United States House of Representatives elections in Utah: 1383552368
+    2026 United States House of Representatives elections in Virginia: 1383502783
+    2026 United States House of Representatives elections in Washington: 1383367633
+    2026 United States House of Representatives elections in West Virginia: 1382858408
+    2026 United States House of Representatives elections in Wisconsin: 1383549201
+    2026 United States Senate election in Alabama: 1383532303
+    2026 United States Senate election in Alaska: 1383535038
+    2026 United States Senate election in Arkansas: 1383532979
+    2026 United States Senate election in Colorado: 1383533293
+    2026 United States Senate election in Delaware: 1383532079
+    2026 United States Senate election in Georgia: 1383532198
+    2026 United States Senate election in Idaho: 1383533402
+    2026 United States Senate election in Illinois: 1383533765
+    2026 United States Senate election in Iowa: 1383532768
+    2026 United States Senate election in Kansas: 1383536063
+    2026 United States Senate election in Kentucky: 1383532463
+    2026 United States Senate election in Louisiana: 1383532929
+    2026 United States Senate election in Maine: 1383531797
+    2026 United States Senate election in Massachusetts: 1383531985
+    2026 United States Senate election in Michigan: 1383537359
+    2026 United States Senate election in Minnesota: 1383532716
+    2026 United States Senate election in Mississippi: 1383532317
+    2026 United States Senate election in Montana: 1383533345
+    2026 United States Senate election in Nebraska: 1383555056
+    2026 United States Senate election in New Hampshire: 1383531918
+    2026 United States Senate election in New Jersey: 1383532051
+    2026 United States Senate election in New Mexico: 1383533284
+    2026 United States Senate election in North Carolina: 1383532152
+    2026 United States Senate election in Oklahoma: 1383533071
+    2026 United States Senate election in Oregon: 1383534797
+    2026 United States Senate election in Rhode Island: 1383532028
+    2026 United States Senate election in South Carolina: 1383545616
+    2026 United States Senate election in South Dakota: 1383533179
+    2026 United States Senate election in Tennessee: 1383532333
+    2026 United States Senate election in Texas: 1383533047
+    2026 United States Senate election in Virginia: 1383532116
+    2026 United States Senate election in West Virginia: 1383532552
+    2026 United States Senate election in Wyoming: 1383533309
+    2026 United States Senate elections: 1383537498
+    2026 United States Senate special election in Florida: 1383532239
+    2026 United States Senate special election in Ohio: 1383536953
+    2026 United States gubernatorial elections: 1383537850
+    2026 Vermont gubernatorial election: 1383535171
+    2026 Wisconsin gubernatorial election: 1383535443
+    2026 Wyoming gubernatorial election: 1383535984
+    Template:2026 United States elections/polling: 1383518721
+  files:
+    fec-webl26:
+      url: https://www.fec.gov/files/bulk-downloads/2026/webl26.zip
+      fetched: '2026-11-03T09:09:31Z'
+      sha256: d750724533d91ca5665418cb9b1f397966de2e36aa823f4f2a5abf1b83d44ef9
+    fte-pollster-ratings:
+      fetched: '2026-11-01T15:56:00Z'
+      sha256: 75215795f59d6dd9c725c794b2222db140048aff27510847d1c5b145af3c04ef
+      url: https://raw.githubusercontent.com/fivethirtyeight/data/master/pollster-ratings/pollster-ratings-combined.csv
+    silver-bulletin-ratings:
+      fetched: '2026-11-01T15:55:59Z'
+      sha256: 14f5aeba96e21c3535fca225869595557347d2a1005dbe0303fc082cf6261d61
+      url: https://www.natesilver.net/api/v1/file/9e28b3fd-62d8-4d41-bdd2-04d40a1b2eef.xlsx
+    votehub-polls:
+      url: https://api.votehub.com/polls
+      fetched: '2026-11-03T09:09:38Z'
+      sha256: 49764f9dc59de28b5d60d4ff9c14d6e2ec3b3a8c5c96bb010920ebf836aaf71c
+  votehub_supplement:
+    basis: api
+    candidates: 921
+    already_on_wikipedia: 884
+    added: 37
+    excluded_fabricated: 11
+  lean: data/lean/sources.yaml
+  backtest: data/backtest.yaml (sources:)

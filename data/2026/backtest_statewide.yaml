@@ -1,0 +1,5799 @@
+generated_by: python3 -m midterms backtest
+what: 'this model''s polling average, as of 3 days out, vs. results: every Senate
+  and governor race 2014-2024 with a poll and a Republican vs non-Republican result'
+n_races: 323
+by_year:
+  2014:
+    n: 68
+    mean_error: -4.14
+    rmse: 6.9
+    mae: 5.23
+  2016:
+    n: 42
+    mean_error: -2.64
+    rmse: 7.62
+    mae: 5.45
+  2018:
+    n: 65
+    mean_error: 0.36
+    rmse: 5.27
+    mae: 4.27
+  2020:
+    n: 42
+    mean_error: -7.17
+    rmse: 9.23
+    mae: 7.67
+  2022:
+    n: 62
+    mean_error: -2.43
+    rmse: 6.6
+    mae: 4.84
+  2024:
+    n: 42
+    mean_error: -5.0
+    rmse: 6.53
+    mae: 5.48
+  2025:
+    n: 2
+    mean_error: 6.8
+    rmse: 7.1
+    mae: 6.8
+error:
+  mean: -3.15
+  rmse: 6.96
+  mae: 5.35
+  sd_of_year_means: 4.54
+  rms_of_year_means: 4.67
+  race_sd_after_year_mean: 5.77
+fit:
+  sd_nonsampling: 1.2
+  sd_per_poll: 8.75
+  n: 311
+  loglik: -940.6
+  loglik_at_params: -956.9
+  likelihood: Student t, 6 df (the simulator's race error)
+national_error:
+  year_means:
+    2014: -4.14
+    2016: -2.64
+    2018: 0.36
+    2020: -7.17
+    2022: -2.43
+    2024: -5.0
+    2025: 6.8
+  sd_estimate_midterm_like: 3.59
+  sd_estimate_all_cycles: 4.35
+  sd_estimate_presidential: 5.2
+  mean_year_mean: -2.03
+  note: 'sd of the national (cycle-level) polling miss, net of race-level noise; midterm-like
+    = no presidential race (2014, 2018, 2022, 2025). Its sign is not modeled: see
+    docs/method.md, Accuracy.'
+model_assumptions:
+  sd_national: 3.5
+  shared_sd: 4.21
+  typical_poll_sd: 4.43
+ratings_fit:
+  k: 1.251
+  k_leave_one_cycle_out:
+    2014: 1.242
+    2016: 1.217
+    2018: 1.284
+    2020: 1.233
+    2022: 1.26
+    2024: 1.272
+    2025: 1.25
+  loyo_log_loss_by_sd:
+    1.5: 0.1443
+    2.5: 0.1491
+    3.5: 0.1534
+    4.5: 0.1568
+    5.5: 0.1593
+    6.5: 0.1614
+  n: 318
+  sd_note: 'Not adopted: the loss falls monotonically as the rating sd shrinks, i.e.
+    ''trust raters over polls'' -- because 2014-2024 polls overstated Democrats and
+    raters were more cautious. That is the directional correction the model declines
+    to make (2025 ran the other way); the rating sd stays at its prior. k, a scale
+    calibration, is adopted.'
+generic_ballot:
+  what: generic-ballot average 3 days out vs the national two-party House vote and
+    vs the fitted district baseline (the quantity the House model needs)
+  source: FiveThirtyEight generic-ballot poll archive (CC BY 4.0) via the Internet
+    Archive
+  cycles:
+    2018:
+      average: 7.88
+      n_polls: 278
+      house_vote: 8.82
+      miss_vs_vote: 0.94
+      district_baseline: 7.09
+      miss_vs_baseline: -0.79
+    2020:
+      average: 7.82
+      n_polls: 267
+      house_vote: 2.63
+      miss_vs_vote: -5.19
+    2022:
+      average: -0.16
+      n_polls: 322
+      house_vote: -3.05
+      miss_vs_vote: -2.89
+      district_baseline: -0.57
+      miss_vs_baseline: -0.41
+scores:
+  polls:
+    n: 323
+    brier: 0.055
+    log_loss: 0.1744
+    calls: 0.926
+    calibration:
+    - bin: 0.0-0.1
+      n: 116
+      forecast: 0.014
+      observed: 0.0
+    - bin: 0.1-0.2
+      n: 11
+      forecast: 0.145
+      observed: 0.0
+    - bin: 0.2-0.3
+      n: 6
+      forecast: 0.259
+      observed: 0.0
+    - bin: 0.3-0.4
+      n: 19
+      forecast: 0.348
+      observed: 0.105
+    - bin: 0.4-0.5
+      n: 9
+      forecast: 0.444
+      observed: 0.111
+    - bin: 0.5-0.6
+      n: 15
+      forecast: 0.55
+      observed: 0.467
+    - bin: 0.6-0.7
+      n: 12
+      forecast: 0.648
+      observed: 0.417
+    - bin: 0.7-0.8
+      n: 10
+      forecast: 0.75
+      observed: 0.7
+    - bin: 0.8-0.9
+      n: 15
+      forecast: 0.855
+      observed: 0.8
+    - bin: 0.9-1.0
+      n: 110
+      forecast: 0.983
+      observed: 1.0
+  polls_on_rated:
+    n: 318
+    brier: 0.0554
+    log_loss: 0.1756
+    calls: 0.925
+    calibration:
+    - bin: 0.0-0.1
+      n: 116
+      forecast: 0.014
+      observed: 0.0
+    - bin: 0.1-0.2
+      n: 11
+      forecast: 0.145
+      observed: 0.0
+    - bin: 0.2-0.3
+      n: 6
+      forecast: 0.259
+      observed: 0.0
+    - bin: 0.3-0.4
+      n: 18
+      forecast: 0.345
+      observed: 0.111
+    - bin: 0.4-0.5
+      n: 9
+      forecast: 0.444
+      observed: 0.111
+    - bin: 0.5-0.6
+      n: 15
+      forecast: 0.55
+      observed: 0.467
+    - bin: 0.6-0.7
+      n: 12
+      forecast: 0.648
+      observed: 0.417
+    - bin: 0.7-0.8
+      n: 10
+      forecast: 0.75
+      observed: 0.7
+    - bin: 0.8-0.9
+      n: 15
+      forecast: 0.855
+      observed: 0.8
+    - bin: 0.9-1.0
+      n: 106
+      forecast: 0.982
+      observed: 1.0
+  ratings:
+    n: 318
+    brier: 0.05
+    log_loss: 0.1598
+    calls: 0.931
+    calibration:
+    - bin: 0.0-0.1
+      n: 119
+      forecast: 0.006
+      observed: 0.0
+    - bin: 0.1-0.2
+      n: 10
+      forecast: 0.16
+      observed: 0.0
+    - bin: 0.2-0.3
+      n: 9
+      forecast: 0.227
+      observed: 0.0
+    - bin: 0.3-0.4
+      n: 27
+      forecast: 0.363
+      observed: 0.185
+    - bin: 0.4-0.5
+      n: 1
+      forecast: 0.44
+      observed: 0.0
+    - bin: 0.5-0.6
+      n: 2
+      forecast: 0.5
+      observed: 0.5
+    - bin: 0.6-0.7
+      n: 36
+      forecast: 0.651
+      observed: 0.556
+    - bin: 0.7-0.8
+      n: 6
+      forecast: 0.783
+      observed: 1.0
+    - bin: 0.8-0.9
+      n: 8
+      forecast: 0.84
+      observed: 1.0
+    - bin: 0.9-1.0
+      n: 100
+      forecast: 0.987
+      observed: 1.0
+  polls_plus_ratings:
+    n: 318
+    brier: 0.0517
+    log_loss: 0.1594
+    calls: 0.925
+    calibration:
+    - bin: 0.0-0.1
+      n: 121
+      forecast: 0.006
+      observed: 0.0
+    - bin: 0.1-0.2
+      n: 9
+      forecast: 0.125
+      observed: 0.0
+    - bin: 0.2-0.3
+      n: 12
+      forecast: 0.257
+      observed: 0.0
+    - bin: 0.3-0.4
+      n: 10
+      forecast: 0.355
+      observed: 0.1
+    - bin: 0.4-0.5
+      n: 8
+      forecast: 0.445
+      observed: 0.25
+    - bin: 0.5-0.6
+      n: 16
+      forecast: 0.556
+      observed: 0.5
+    - bin: 0.6-0.7
+      n: 13
+      forecast: 0.648
+      observed: 0.462
+    - bin: 0.7-0.8
+      n: 8
+      forecast: 0.756
+      observed: 0.625
+    - bin: 0.8-0.9
+      n: 14
+      forecast: 0.859
+      observed: 0.786
+    - bin: 0.9-1.0
+      n: 107
+      forecast: 0.99
+      observed: 1.0
+races:
+- id: senate:AK:2014
+  year: 2014
+  chamber: senate
+  state: AK
+  d: Mark Begich
+  d_party: D
+  r: Dan Sullivan
+  actual: -2.27
+  poll_avg: -1.73
+  poll_sd: 3.14
+  n_polls: 25
+  n_eff: 11.176
+  other_var: 1.583
+  error: -0.54
+  rating_scale: -0.5
+  title: 2014 United States Senate election in Alaska
+  revid: 1382385660
+- id: senate:AR:2014
+  year: 2014
+  chamber: senate
+  state: AR
+  d: Mark Pryor
+  d_party: D
+  r: Tom Cotton
+  actual: -17.79
+  poll_avg: -6.3
+  poll_sd: 2.89
+  n_polls: 33
+  n_eff: 12.795
+  other_var: 0.907
+  error: -11.49
+  rating_scale: -1.0
+  title: 2014 United States Senate election in Arkansas
+  revid: 1382403727
+- id: senate:CO:2014
+  year: 2014
+  chamber: senate
+  state: CO
+  d: Mark Udall
+  d_party: D
+  r: Cory Gardner
+  actual: -2.06
+  poll_avg: -1.98
+  poll_sd: 2.34
+  n_polls: 43
+  n_eff: 22.288
+  other_var: 0.613
+  error: -0.08
+  rating_scale: -0.5
+  title: 2014 United States Senate election in Colorado
+  revid: 1382462405
+- id: senate:DE:2014
+  year: 2014
+  chamber: senate
+  state: DE
+  d: Chris Coons
+  d_party: D
+  r: Kevin Wade
+  actual: 13.87
+  poll_avg: 21.69
+  poll_sd: 5.59
+  n_polls: 5
+  n_eff: 3.308
+  other_var: 6.694
+  error: -7.81
+  rating_scale: 3.0
+  title: 2014 United States Senate election in Delaware
+  revid: 1382474999
+- id: senate:GA:2014
+  year: 2014
+  chamber: senate
+  state: GA
+  d: Michelle Nunn
+  d_party: D
+  r: David Perdue
+  actual: -7.83
+  poll_avg: -3.08
+  poll_sd: 2.58
+  n_polls: 43
+  n_eff: 17.25
+  other_var: 0.777
+  error: -4.75
+  rating_scale: -0.3333333333333333
+  title: 2014 United States Senate election in Georgia
+  revid: 1382486863
+- id: senate:ID:2014
+  year: 2014
+  chamber: senate
+  state: ID
+  d: Nels Mitchell
+  d_party: D
+  r: Jim Risch
+  actual: -30.66
+  poll_avg: -29.94
+  poll_sd: 6.04
+  n_polls: 5
+  n_eff: 2.761
+  other_var: 7.303
+  error: -0.71
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Idaho
+  revid: 1382490069
+- id: senate:IL:2014
+  year: 2014
+  chamber: senate
+  state: IL
+  d: Dick Durbin
+  d_party: D
+  r: Jim Oberweis
+  actual: 11.28
+  poll_avg: 14.0
+  poll_sd: 3.84
+  n_polls: 17
+  n_eff: 6.621
+  other_var: 1.748
+  error: -2.73
+  rating_scale: 3.0
+  title: 2014 United States Senate election in Illinois
+  revid: 1382498570
+- id: senate:IA:2014
+  year: 2014
+  chamber: senate
+  state: IA
+  d: Bruce Braley
+  d_party: D
+  r: Joni Ernst
+  actual: -8.7
+  poll_avg: -1.53
+  poll_sd: 2.39
+  n_polls: 47
+  n_eff: 21.001
+  other_var: 0.626
+  error: -7.17
+  rating_scale: -0.3333333333333333
+  title: 2014 United States Senate election in Iowa
+  revid: 1382510210
+- id: senate:KS:2014
+  year: 2014
+  chamber: senate
+  state: KS
+  d: Greg Orman
+  d_party: IND
+  r: Pat Roberts
+  actual: -11.1
+  poll_avg: 0.99
+  poll_sd: 2.74
+  n_polls: 28
+  n_eff: 14.63
+  other_var: 0.827
+  error: -12.09
+  rating_scale: -0.3333333333333333
+  title: 2014 United States Senate election in Kansas
+  revid: 1382513915
+- id: senate:KY:2014
+  year: 2014
+  chamber: senate
+  state: KY
+  d: Alison Lundergan Grimes
+  d_party: D
+  r: Mitch McConnell
+  actual: -15.96
+  poll_avg: -6.63
+  poll_sd: 2.77
+  n_polls: 33
+  n_eff: 14.461
+  other_var: 0.928
+  error: -9.33
+  rating_scale: -1.6666666666666667
+  title: 2014 United States Senate election in Kentucky
+  revid: 1382712942
+- id: senate:ME:2014
+  year: 2014
+  chamber: senate
+  state: ME
+  d: Shenna Bellows
+  d_party: D
+  r: Susan Collins
+  actual: -36.98
+  poll_avg: -31.65
+  poll_sd: 3.9
+  n_polls: 13
+  n_eff: 6.921
+  other_var: 2.674
+  error: -5.33
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Maine
+  revid: 1382530607
+- id: senate:MA:2014
+  year: 2014
+  chamber: senate
+  state: MA
+  d: Ed Markey
+  d_party: D
+  r: Brian Herr
+  actual: 23.92
+  poll_avg: 23.55
+  poll_sd: 3.66
+  n_polls: 13
+  n_eff: 7.728
+  other_var: 2.072
+  error: 0.37
+  rating_scale: 3.0
+  title: 2014 United States Senate election in Massachusetts
+  revid: 1382543387
+- id: senate:MI:2014
+  year: 2014
+  chamber: senate
+  state: MI
+  d: Gary Peters
+  d_party: D
+  r: Terri Lynn Land
+  actual: 13.85
+  poll_avg: 12.12
+  poll_sd: 2.48
+  n_polls: 48
+  n_eff: 19.86
+  other_var: 0.839
+  error: 1.72
+  rating_scale: 1.6666666666666667
+  title: 2014 United States Senate election in Michigan
+  revid: 1382547252
+- id: senate:MN:2014
+  year: 2014
+  chamber: senate
+  state: MN
+  d: Al Franken
+  d_party: D
+  r: Mike McFadden
+  actual: 10.66
+  poll_avg: 11.0
+  poll_sd: 3.73
+  n_polls: 16
+  n_eff: 7.102
+  other_var: 1.727
+  error: -0.34
+  rating_scale: 2.0
+  title: 2014 United States Senate election in Minnesota
+  revid: 1382551635
+- id: senate:MS:2014
+  year: 2014
+  chamber: senate
+  state: MS
+  d: Travis Childers
+  d_party: D
+  r: Thad Cochran
+  actual: -22.5
+  poll_avg: -23.27
+  poll_sd: 6.96
+  n_polls: 6
+  n_eff: 1.974
+  other_var: 8.201
+  error: 0.77
+  rating_scale: -2.6666666666666665
+  title: 2014 United States Senate election in Mississippi
+  revid: 1382555139
+- id: senate:MT:2014
+  year: 2014
+  chamber: senate
+  state: MT
+  d: Amanda Curtis
+  d_party: D
+  r: Steve Daines
+  actual: -18.11
+  poll_avg: -17.43
+  poll_sd: 4.87
+  n_polls: 7
+  n_eff: 4.385
+  other_var: 4.863
+  error: -0.67
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Montana
+  revid: 1382562079
+- id: senate:NE:2014
+  year: 2014
+  chamber: senate
+  state: NE
+  d: Dave Domina
+  d_party: D
+  r: Ben Sasse
+  actual: -34.28
+  poll_avg: -31.26
+  poll_sd: 7.12
+  n_polls: 4
+  n_eff: 1.875
+  other_var: 8.442
+  error: -3.02
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Nebraska
+  revid: 1382564605
+- id: senate:NH:2014
+  year: 2014
+  chamber: senate
+  state: NH
+  d: Jeanne Shaheen
+  d_party: D
+  r: Scott Brown
+  actual: 3.26
+  poll_avg: 3.58
+  poll_sd: 2.42
+  n_polls: 44
+  n_eff: 20.275
+  other_var: 0.649
+  error: -0.32
+  rating_scale: 0.5
+  title: 2014 United States Senate election in New Hampshire
+  revid: 1382571766
+- id: senate:NJ:2014
+  year: 2014
+  chamber: senate
+  state: NJ
+  d: Cory Booker
+  d_party: D
+  r: Jeff Bell
+  actual: 13.76
+  poll_avg: 17.09
+  poll_sd: 4.07
+  n_polls: 13
+  n_eff: 6.041
+  other_var: 2.474
+  error: -3.32
+  rating_scale: 3.0
+  title: 2014 United States Senate election in New Jersey
+  revid: 1382576311
+- id: senate:NM:2014
+  year: 2014
+  chamber: senate
+  state: NM
+  d: Tom Udall
+  d_party: D
+  r: Allen Weh
+  actual: 11.12
+  poll_avg: 12.95
+  poll_sd: 4.45
+  n_polls: 11
+  n_eff: 5.17
+  other_var: 3.562
+  error: -1.84
+  rating_scale: 3.0
+  title: 2014 United States Senate election in New Mexico
+  revid: 1382578585
+- id: senate:NC:2014
+  year: 2014
+  chamber: senate
+  state: NC
+  d: Kay Hagan
+  d_party: D
+  r: Thom Tillis
+  actual: -1.63
+  poll_avg: 1.33
+  poll_sd: 2.36
+  n_polls: 50
+  n_eff: 21.863
+  other_var: 0.649
+  error: -2.96
+  rating_scale: 0.3333333333333333
+  title: 2014 United States Senate election in North Carolina
+  revid: 1382589882
+- id: senate:OK:2014
+  year: 2014
+  chamber: senate
+  state: OK
+  d: Matt Silverstein
+  d_party: D
+  r: Jim Inhofe
+  actual: -40.87
+  poll_avg: -38.19
+  poll_sd: 5.34
+  n_polls: 8
+  n_eff: 3.243
+  other_var: 3.418
+  error: -2.67
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Oklahoma
+  revid: 1382601719
+- id: senate:OR:2014
+  year: 2014
+  chamber: senate
+  state: OR
+  d: Jeff Merkley
+  d_party: D
+  r: Monica Wehby
+  actual: 20.37
+  poll_avg: 20.8
+  poll_sd: 4.16
+  n_polls: 14
+  n_eff: 6.133
+  other_var: 3.391
+  error: -0.43
+  rating_scale: 2.0
+  title: 2014 United States Senate election in Oregon
+  revid: 1382605258
+- id: senate:RI:2014
+  year: 2014
+  chamber: senate
+  state: RI
+  d: Jack Reed
+  d_party: D
+  r: Mark Zaccaria
+  actual: 41.41
+  poll_avg: 48.51
+  poll_sd: 6.07
+  n_polls: 4
+  n_eff: 2.549
+  other_var: 5.372
+  error: -7.1
+  rating_scale: 3.0
+  title: 2014 United States Senate election in Rhode Island
+  revid: 1382619132
+- id: senate:SC:2014
+  year: 2014
+  chamber: senate
+  state: SC
+  d: Brad Hutto
+  d_party: D
+  r: Lindsey Graham
+  actual: -16.64
+  poll_avg: -22.07
+  poll_sd: 5.66
+  n_polls: 8
+  n_eff: 2.772
+  other_var: 2.991
+  error: 5.43
+  rating_scale: -3.0
+  title: 2014 United States Senate election in South Carolina
+  revid: 1382624372
+- id: senate:SD:2014
+  year: 2014
+  chamber: senate
+  state: SD
+  d: Rick Weiland
+  d_party: D
+  r: Mike Rounds
+  actual: -26.11
+  poll_avg: -17.46
+  poll_sd: 3.4
+  n_polls: 23
+  n_eff: 9.474
+  other_var: 2.06
+  error: -8.65
+  rating_scale: -1.6666666666666667
+  title: 2014 United States Senate election in South Dakota
+  revid: 1382627201
+- id: senate:TN:2014
+  year: 2014
+  chamber: senate
+  state: TN
+  d: Gordon Ball
+  d_party: D
+  r: Lamar Alexander
+  actual: -32.01
+  poll_avg: -23.73
+  poll_sd: 6.76
+  n_polls: 5
+  n_eff: 1.993
+  other_var: 5.808
+  error: -8.28
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Tennessee
+  revid: 1382632386
+- id: senate:TX:2014
+  year: 2014
+  chamber: senate
+  state: TX
+  d: David Alameel
+  d_party: D
+  r: John Cornyn
+  actual: -28.35
+  poll_avg: -24.33
+  poll_sd: 4.79
+  n_polls: 9
+  n_eff: 3.889
+  other_var: 1.847
+  error: -4.02
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Texas
+  revid: 1382638631
+- id: senate:VA:2014
+  year: 2014
+  chamber: senate
+  state: VA
+  d: Mark Warner
+  d_party: D
+  r: Ed Gillespie
+  actual: 0.83
+  poll_avg: 9.96
+  poll_sd: 3.73
+  n_polls: 17
+  n_eff: 7.053
+  other_var: 1.634
+  error: -9.12
+  rating_scale: 2.0
+  title: 2014 United States Senate election in Virginia
+  revid: 1382657654
+- id: senate:WV:2014
+  year: 2014
+  chamber: senate
+  state: WV
+  d: Natalie Tennant
+  d_party: D
+  r: Shelley Moore Capito
+  actual: -28.63
+  poll_avg: -21.28
+  poll_sd: 5.53
+  n_polls: 7
+  n_eff: 3.098
+  other_var: 4.39
+  error: -7.36
+  rating_scale: -2.6666666666666665
+  title: 2014 United States Senate election in West Virginia
+  revid: 1382667365
+- id: senate:WY:2014
+  year: 2014
+  chamber: senate
+  state: WY
+  d: Charlie Hardy
+  d_party: D
+  r: Mike Enzi
+  actual: -61.07
+  poll_avg: -46.73
+  poll_sd: 7.31
+  n_polls: 5
+  n_eff: 2.231
+  other_var: 17.75
+  error: -14.34
+  rating_scale: -3.0
+  title: 2014 United States Senate election in Wyoming
+  revid: 1382678932
+- id: senate:HI:2014
+  year: 2014
+  chamber: senate
+  state: HI
+  d: Brian Schatz
+  d_party: D
+  r: Campbell Cavasso
+  actual: 43.16
+  poll_avg: 50.1
+  poll_sd: 4.7
+  n_polls: 8
+  n_eff: 4.438
+  other_var: 3.422
+  error: -6.95
+  rating_scale: 3.0
+  title: 2014 United States Senate special election in Hawaii
+  revid: 1382328971
+- id: senate:OK:2014
+  year: 2014
+  chamber: senate
+  state: OK
+  d: Connie Johnson
+  d_party: D
+  r: James Lankford
+  actual: -40.14
+  poll_avg: -36.28
+  poll_sd: 5.23
+  n_polls: 8
+  n_eff: 3.388
+  other_var: 3.283
+  error: -3.86
+  rating_scale: -3.0
+  title: 2014 United States Senate special election in Oklahoma
+  revid: 1382601725
+- id: senate:SC:2014
+  year: 2014
+  chamber: senate
+  state: SC
+  d: Joyce Dickerson
+  d_party: D
+  r: Tim Scott
+  actual: -24.46
+  poll_avg: -29.62
+  poll_sd: 5.69
+  n_polls: 6
+  n_eff: 2.74
+  other_var: 3.017
+  error: 5.16
+  rating_scale: -3.0
+  title: 2014 United States Senate special election in South Carolina
+  revid: 1382624384
+- id: governor:AL:2014
+  year: 2014
+  chamber: governor
+  state: AL
+  d: Parker Griffith
+  d_party: D
+  r: Robert J. Bentley
+  actual: -27.37
+  poll_avg: -41.35
+  poll_sd: 7.17
+  n_polls: 5
+  n_eff: 1.856
+  other_var: 8.781
+  error: 13.98
+  rating_scale: -3.0
+  title: 2014 Alabama gubernatorial election
+  revid: 1382382223
+- id: governor:AK:2014
+  year: 2014
+  chamber: governor
+  state: AK
+  d: Bill Walker
+  d_party: IND
+  r: Sean Parnell
+  actual: 2.37
+  poll_avg: 2.41
+  poll_sd: 3.65
+  n_polls: 13
+  n_eff: 7.813
+  other_var: 2.117
+  error: -0.04
+  rating_scale: 0.0
+  title: 2014 Alaska gubernatorial election
+  revid: 1382385664
+- id: governor:AZ:2014
+  year: 2014
+  chamber: governor
+  state: AZ
+  d: Fred DuVal
+  d_party: D
+  r: Doug Ducey
+  actual: -12.44
+  poll_avg: -7.19
+  poll_sd: 3.46
+  n_polls: 14
+  n_eff: 8.81
+  other_var: 1.824
+  error: -5.25
+  rating_scale: -1.3333333333333333
+  title: 2014 Arizona gubernatorial election
+  revid: 1382396721
+- id: governor:AR:2014
+  year: 2014
+  chamber: governor
+  state: AR
+  d: Mike Ross
+  d_party: D
+  r: Asa Hutchinson
+  actual: -14.38
+  poll_avg: -7.5
+  poll_sd: 2.99
+  n_polls: 25
+  n_eff: 11.692
+  other_var: 0.948
+  error: -6.89
+  rating_scale: -1.3333333333333333
+  title: 2014 Arkansas gubernatorial election
+  revid: 1382403696
+- id: governor:CA:2014
+  year: 2014
+  chamber: governor
+  state: CA
+  d: Jerry Brown
+  d_party: D
+  r: Neel Kashkari
+  actual: 19.94
+  poll_avg: 21.18
+  poll_sd: 4.01
+  n_polls: 16
+  n_eff: 5.842
+  other_var: 1.572
+  error: -1.24
+  rating_scale: 3.0
+  title: 2014 California gubernatorial election
+  revid: 1382411807
+- id: governor:CO:2014
+  year: 2014
+  chamber: governor
+  state: CO
+  d: John Hickenlooper
+  d_party: D
+  r: Bob Beauprez
+  actual: 3.51
+  poll_avg: 1.54
+  poll_sd: 2.54
+  n_polls: 36
+  n_eff: 18.054
+  other_var: 0.754
+  error: 1.97
+  rating_scale: 0.5
+  title: 2014 Colorado gubernatorial election
+  revid: 1382462380
+- id: governor:CT:2014
+  year: 2014
+  chamber: governor
+  state: CT
+  d: Dannel Malloy
+  d_party: D
+  r: Thomas C. Foley
+  actual: 2.59
+  poll_avg: 1.16
+  poll_sd: 3.6
+  n_polls: 16
+  n_eff: 7.546
+  other_var: 1.372
+  error: 1.43
+  rating_scale: 0.3333333333333333
+  title: 2014 Connecticut gubernatorial election
+  revid: 1382469829
+- id: governor:FL:2014
+  year: 2014
+  chamber: governor
+  state: FL
+  d: Charlie Crist
+  d_party: D
+  r: Rick Scott
+  actual: -1.13
+  poll_avg: 0.7
+  poll_sd: 2.38
+  n_polls: 63
+  n_eff: 20.423
+  other_var: 0.488
+  error: -1.84
+  rating_scale: 0.3333333333333333
+  title: 2014 Florida gubernatorial election
+  revid: 1382479899
+- id: governor:GA:2014
+  year: 2014
+  chamber: governor
+  state: GA
+  d: Jason Carter
+  d_party: D
+  r: Nathan Deal
+  actual: -8.05
+  poll_avg: -4.74
+  poll_sd: 2.7
+  n_polls: 42
+  n_eff: 15.406
+  other_var: 0.861
+  error: -3.31
+  rating_scale: -0.6666666666666666
+  title: 2014 Georgia gubernatorial election
+  revid: 1382486871
+- id: governor:HI:2014
+  year: 2014
+  chamber: governor
+  state: HI
+  d: David Ige
+  d_party: D
+  r: Duke Aiona
+  actual: 14.31
+  poll_avg: 17.49
+  poll_sd: 3.96
+  n_polls: 11
+  n_eff: 6.532
+  other_var: 2.511
+  error: -3.18
+  rating_scale: 1.3333333333333333
+  title: 2014 Hawaii gubernatorial election
+  revid: 1381054482
+- id: governor:ID:2014
+  year: 2014
+  chamber: governor
+  state: ID
+  d: A.J. Balukoff
+  d_party: D
+  r: Butch Otter
+  actual: -16.26
+  poll_avg: -14.8
+  poll_sd: 6.04
+  n_polls: 5
+  n_eff: 2.761
+  other_var: 7.303
+  error: -1.46
+  rating_scale: -2.3333333333333335
+  title: 2014 Idaho gubernatorial election
+  revid: 1382490076
+- id: governor:IL:2014
+  year: 2014
+  chamber: governor
+  state: IL
+  d: Pat Quinn
+  d_party: D
+  r: Bruce Rauner
+  actual: -4.06
+  poll_avg: 1.83
+  poll_sd: 3.02
+  n_polls: 30
+  n_eff: 11.479
+  other_var: 1.023
+  error: -5.89
+  rating_scale: 0.3333333333333333
+  title: 2014 Illinois gubernatorial election
+  revid: 1382498509
+- id: governor:KS:2014
+  year: 2014
+  chamber: governor
+  state: KS
+  d: Paul Davis
+  d_party: D
+  r: Sam Brownback
+  actual: -3.85
+  poll_avg: 2.13
+  poll_sd: 2.75
+  n_polls: 31
+  n_eff: 14.509
+  other_var: 0.864
+  error: -5.98
+  rating_scale: 0.3333333333333333
+  title: 2014 Kansas gubernatorial election
+  revid: 1382513903
+- id: governor:ME:2014
+  year: 2014
+  chamber: governor
+  state: ME
+  d: Mike Michaud
+  d_party: D
+  r: Paul LePage
+  actual: -5.25
+  poll_avg: 0.29
+  poll_sd: 3.1
+  n_polls: 22
+  n_eff: 11.508
+  other_var: 1.519
+  error: -5.54
+  rating_scale: 0.3333333333333333
+  title: 2014 Maine gubernatorial election
+  revid: 1382530585
+- id: governor:MD:2014
+  year: 2014
+  chamber: governor
+  state: MD
+  d: Anthony Brown
+  d_party: D
+  r: Larry Hogan
+  actual: -3.85
+  poll_avg: 7.04
+  poll_sd: 3.58
+  n_polls: 14
+  n_eff: 8.351
+  other_var: 2.242
+  error: -10.89
+  rating_scale: 0.5
+  title: 2014 Maryland gubernatorial election
+  revid: 1382536482
+- id: governor:MA:2014
+  year: 2014
+  chamber: governor
+  state: MA
+  d: Martha Coakley
+  d_party: D
+  r: Charlie Baker
+  actual: -1.96
+  poll_avg: -0.79
+  poll_sd: 2.72
+  n_polls: 49
+  n_eff: 15.751
+  other_var: 1.107
+  error: -1.17
+  rating_scale: -0.5
+  title: 2014 Massachusetts gubernatorial election
+  revid: 1382543399
+- id: governor:MI:2014
+  year: 2014
+  chamber: governor
+  state: MI
+  d: Mark Schauer
+  d_party: D
+  r: Rick Snyder
+  actual: -4.16
+  poll_avg: -2.23
+  poll_sd: 2.52
+  n_polls: 43
+  n_eff: 18.901
+  other_var: 0.852
+  error: -1.93
+  rating_scale: -0.5
+  title: 2014 Michigan gubernatorial election
+  revid: 1383055021
+- id: governor:MN:2014
+  year: 2014
+  chamber: governor
+  state: MN
+  d: Mark Dayton
+  d_party: D
+  r: Jeff Johnson
+  actual: 5.88
+  poll_avg: 8.59
+  poll_sd: 4.02
+  n_polls: 14
+  n_eff: 5.887
+  other_var: 1.735
+  error: -2.71
+  rating_scale: 2.3333333333333335
+  title: 2014 Minnesota gubernatorial election
+  revid: 1382551646
+- id: governor:NE:2014
+  year: 2014
+  chamber: governor
+  state: NE
+  d: Chuck Hassebrook
+  d_party: D
+  r: Pete Ricketts
+  actual: -18.6
+  poll_avg: -21.54
+  poll_sd: 7.11
+  n_polls: 5
+  n_eff: 1.883
+  other_var: 8.407
+  error: 2.94
+  rating_scale: -3.0
+  title: 2014 Nebraska gubernatorial election
+  revid: 1382564598
+- id: governor:NV:2014
+  year: 2014
+  chamber: governor
+  state: NV
+  d: Bob Goodman
+  d_party: D
+  r: Brian Sandoval
+  actual: -49.44
+  poll_avg: -31.74
+  poll_sd: 6.7
+  n_polls: 6
+  n_eff: 1.963
+  other_var: 4.487
+  error: -17.7
+  rating_scale: -3.0
+  title: 2014 Nevada gubernatorial election
+  revid: 1382566948
+- id: governor:NH:2014
+  year: 2014
+  chamber: governor
+  state: NH
+  d: Maggie Hassan
+  d_party: D
+  r: Walt Havenstein
+  actual: 4.96
+  poll_avg: 7.61
+  poll_sd: 2.73
+  n_polls: 32
+  n_eff: 14.865
+  other_var: 0.864
+  error: -2.65
+  rating_scale: 1.3333333333333333
+  title: 2014 New Hampshire gubernatorial election
+  revid: 1382571755
+- id: governor:NY:2014
+  year: 2014
+  chamber: governor
+  state: NY
+  d: Andrew Cuomo
+  d_party: D
+  r: Rob Astorino
+  actual: 14.76
+  poll_avg: 26.44
+  poll_sd: 3.91
+  n_polls: 16
+  n_eff: 6.363
+  other_var: 1.805
+  error: -11.68
+  rating_scale: 3.0
+  title: 2014 New York gubernatorial election
+  revid: 1382584556
+- id: governor:OH:2014
+  year: 2014
+  chamber: governor
+  state: OH
+  d: Ed FitzGerald
+  d_party: D
+  r: John Kasich
+  actual: -31.67
+  poll_avg: -20.86
+  poll_sd: 4.36
+  n_polls: 13
+  n_eff: 4.879
+  other_var: 1.89
+  error: -10.81
+  rating_scale: -3.0
+  title: 2014 Ohio gubernatorial election
+  revid: 1382598499
+- id: governor:OK:2014
+  year: 2014
+  chamber: governor
+  state: OK
+  d: Joe Dorman
+  d_party: D
+  r: Mary Fallin
+  actual: -15.29
+  poll_avg: -17.51
+  poll_sd: 5.14
+  n_polls: 10
+  n_eff: 3.51
+  other_var: 3.177
+  error: 2.22
+  rating_scale: -3.0
+  title: 2014 Oklahoma gubernatorial election
+  revid: 1382601679
+- id: governor:OR:2014
+  year: 2014
+  chamber: governor
+  state: OR
+  d: John Kitzhaber
+  d_party: D
+  r: Dennis Richardson
+  actual: 6.13
+  poll_avg: 10.86
+  poll_sd: 4.23
+  n_polls: 14
+  n_eff: 5.898
+  other_var: 3.512
+  error: -4.74
+  rating_scale: 2.3333333333333335
+  title: 2014 Oregon gubernatorial election
+  revid: 1382605239
+- id: governor:PA:2014
+  year: 2014
+  chamber: governor
+  state: PA
+  d: Tom Wolf
+  d_party: D
+  r: Tom Corbett
+  actual: 9.86
+  poll_avg: 13.41
+  poll_sd: 3.38
+  n_polls: 21
+  n_eff: 9.161
+  other_var: 1.608
+  error: -3.55
+  rating_scale: 2.3333333333333335
+  title: 2014 Pennsylvania gubernatorial election
+  revid: 1382613130
+- id: governor:RI:2014
+  year: 2014
+  chamber: governor
+  state: RI
+  d: Gina Raimondo
+  d_party: D
+  r: Allan Fung
+  actual: 5.8
+  poll_avg: 6.96
+  poll_sd: 4.26
+  n_polls: 7
+  n_eff: 5.577
+  other_var: 2.941
+  error: -1.16
+  rating_scale: 0.5
+  title: 2014 Rhode Island gubernatorial election
+  revid: 1382619102
+- id: governor:SC:2014
+  year: 2014
+  chamber: governor
+  state: SC
+  d: Vincent Sheheen
+  d_party: D
+  r: Nikki Haley
+  actual: -14.88
+  poll_avg: -16.0
+  poll_sd: 4.28
+  n_polls: 13
+  n_eff: 5.674
+  other_var: 3.398
+  error: 1.11
+  rating_scale: -2.0
+  title: 2014 South Carolina gubernatorial election
+  revid: 1382624367
+- id: governor:SD:2014
+  year: 2014
+  chamber: governor
+  state: SD
+  d: Susan Wismer
+  d_party: D
+  r: Dennis Daugaard
+  actual: -46.96
+  poll_avg: -34.98
+  poll_sd: 4.07
+  n_polls: 14
+  n_eff: 6.315
+  other_var: 3.012
+  error: -11.98
+  rating_scale: -3.0
+  title: 2014 South Dakota gubernatorial election
+  revid: 1382627173
+- id: governor:TN:2014
+  year: 2014
+  chamber: governor
+  state: TN
+  d: Charles Brown
+  d_party: D
+  r: Bill Haslam
+  actual: -50.95
+  poll_avg: -32.25
+  poll_sd: 6.88
+  n_polls: 4
+  n_eff: 1.921
+  other_var: 6.003
+  error: -18.7
+  rating_scale: -3.0
+  title: 2014 Tennessee gubernatorial election
+  revid: 1382632391
+- id: governor:TX:2014
+  year: 2014
+  chamber: governor
+  state: TX
+  d: Wendy Davis
+  d_party: D
+  r: Greg Abbott
+  actual: -20.75
+  poll_avg: -17.96
+  poll_sd: 3.99
+  n_polls: 13
+  n_eff: 6.058
+  other_var: 1.803
+  error: -2.78
+  rating_scale: -2.6666666666666665
+  title: 2014 Texas gubernatorial election
+  revid: 1382638613
+- id: governor:VT:2014
+  year: 2014
+  chamber: governor
+  state: VT
+  d: Peter Shumlin
+  d_party: D
+  r: Scott Milne
+  actual: 1.38
+  poll_avg: 16.76
+  poll_sd: 6.92
+  n_polls: 5
+  n_eff: 2.321
+  other_var: 13.509
+  error: -15.39
+  rating_scale: 3.0
+  title: 2014 Vermont gubernatorial election
+  revid: 1382649815
+- id: governor:WI:2014
+  year: 2014
+  chamber: governor
+  state: WI
+  d: Mary Burke
+  d_party: D
+  r: Scott Walker
+  actual: -5.74
+  poll_avg: -1.53
+  poll_sd: 3.65
+  n_polls: 21
+  n_eff: 7.077
+  other_var: 1.089
+  error: -4.21
+  rating_scale: -0.5
+  title: 2014 Wisconsin gubernatorial election
+  revid: 1382674331
+- id: governor:WY:2014
+  year: 2014
+  chamber: governor
+  state: WY
+  d: Pete Gosar
+  d_party: D
+  r: Matt Mead
+  actual: -37.09
+  poll_avg: -28.65
+  poll_sd: 6.28
+  n_polls: 6
+  n_eff: 2.638
+  other_var: 8.94
+  error: -8.44
+  rating_scale: -3.0
+  title: 2014 Wyoming gubernatorial election
+  revid: 1382678940
+- id: senate:AL:2016
+  year: 2016
+  chamber: senate
+  state: AL
+  d: Ron Crumpton
+  d_party: D
+  r: Richard Shelby
+  actual: -28.14
+  poll_avg: -29.31
+  poll_sd: 4.62
+  n_polls: 5
+  n_eff: 4.801
+  other_var: 3.966
+  error: 1.17
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Alabama
+  revid: 1382382344
+- id: senate:AK:2016
+  year: 2016
+  chamber: senate
+  state: AK
+  d: Joe Miller
+  d_party: L
+  r: Lisa Murkowski
+  actual: -20.67
+  poll_avg: -49.23
+  poll_sd: 6.64
+  n_polls: 3
+  n_eff: 2.306
+  other_var: 9.391
+  error: 28.56
+  rating_scale: -2.6666666666666665
+  title: 2016 United States Senate election in Alaska
+  revid: 1382518304
+- id: senate:AZ:2016
+  year: 2016
+  chamber: senate
+  state: AZ
+  d: Ann Kirkpatrick
+  d_party: D
+  r: John McCain
+  actual: -13.72
+  poll_avg: -10.61
+  poll_sd: 2.87
+  n_polls: 24
+  n_eff: 13.545
+  other_var: 1.133
+  error: -3.11
+  rating_scale: -1.6666666666666667
+  title: 2016 United States Senate election in Arizona
+  revid: 1382410298
+- id: senate:AR:2016
+  year: 2016
+  chamber: senate
+  state: AR
+  d: Conner Eldridge
+  d_party: D
+  r: John Boozman
+  actual: -24.6
+  poll_avg: -17.58
+  poll_sd: 4.44
+  n_polls: 9
+  n_eff: 5.019
+  other_var: 3.017
+  error: -7.02
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Arkansas
+  revid: 1382403798
+- id: senate:CO:2016
+  year: 2016
+  chamber: senate
+  state: CO
+  d: Michael Bennet
+  d_party: D
+  r: Darryl Glenn
+  actual: 6.01
+  poll_avg: 8.11
+  poll_sd: 2.73
+  n_polls: 32
+  n_eff: 15.188
+  other_var: 0.996
+  error: -2.1
+  rating_scale: 2.6666666666666665
+  title: 2016 United States Senate election in Colorado
+  revid: 1382462515
+- id: senate:CT:2016
+  year: 2016
+  chamber: senate
+  state: CT
+  d: Richard Blumenthal
+  d_party: D
+  r: Dan Carter
+  actual: 29.21
+  poll_avg: 22.07
+  poll_sd: 4.69
+  n_polls: 5
+  n_eff: 4.418
+  other_var: 3.242
+  error: 7.14
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Connecticut
+  revid: 1382469947
+- id: senate:FL:2016
+  year: 2016
+  chamber: senate
+  state: FL
+  d: Patrick Murphy
+  d_party: D
+  r: Marco Rubio
+  actual: -7.96
+  poll_avg: -5.38
+  poll_sd: 2.07
+  n_polls: 67
+  n_eff: 31.548
+  other_var: 0.423
+  error: -2.58
+  rating_scale: -1.0
+  title: 2016 United States Senate election in Florida
+  revid: 1382480034
+- id: senate:GA:2016
+  year: 2016
+  chamber: senate
+  state: GA
+  d: Jim Barksdale
+  d_party: D
+  r: Johnny Isakson
+  actual: -14.35
+  poll_avg: -11.45
+  poll_sd: 2.73
+  n_polls: 27
+  n_eff: 14.743
+  other_var: 0.801
+  error: -2.9
+  rating_scale: -2.6666666666666665
+  title: 2016 United States Senate election in Georgia
+  revid: 1382486974
+- id: senate:HI:2016
+  year: 2016
+  chamber: senate
+  state: HI
+  d: Brian Schatz
+  d_party: D
+  r: John Carroll
+  actual: 53.59
+  poll_avg: 42.16
+  poll_sd: 5.15
+  n_polls: 4
+  n_eff: 3.992
+  other_var: 5.879
+  error: 11.43
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Hawaii
+  revid: 1381054537
+- id: senate:ID:2016
+  year: 2016
+  chamber: senate
+  state: ID
+  d: Jerry Sturgill
+  d_party: D
+  r: Mike Crapo
+  actual: -40.92
+  poll_avg: -35.08
+  poll_sd: 5.39
+  n_polls: 8
+  n_eff: 3.233
+  other_var: 3.913
+  error: -5.84
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Idaho
+  revid: 1382490143
+- id: senate:IL:2016
+  year: 2016
+  chamber: senate
+  state: IL
+  d: Tammy Duckworth
+  d_party: D
+  r: Mark Kirk
+  actual: 15.94
+  poll_avg: 14.23
+  poll_sd: 3.47
+  n_polls: 16
+  n_eff: 8.837
+  other_var: 1.95
+  error: 1.7
+  rating_scale: 1.3333333333333333
+  title: 2016 United States Senate election in Illinois
+  revid: 1382498745
+- id: senate:IN:2016
+  year: 2016
+  chamber: senate
+  state: IN
+  d: Evan Bayh
+  d_party: D
+  r: Todd Young
+  actual: -10.26
+  poll_avg: -0.99
+  poll_sd: 2.96
+  n_polls: 23
+  n_eff: 13.165
+  other_var: 1.522
+  error: -9.27
+  rating_scale: -0.3333333333333333
+  title: 2016 United States Senate election in Indiana
+  revid: 1382505583
+- id: senate:IA:2016
+  year: 2016
+  chamber: senate
+  state: IA
+  d: Patty Judge
+  d_party: D
+  r: Chuck Grassley
+  actual: -25.52
+  poll_avg: -20.36
+  poll_sd: 3.13
+  n_polls: 28
+  n_eff: 10.81
+  other_var: 1.259
+  error: -5.16
+  rating_scale: -2.6666666666666665
+  title: 2016 United States Senate election in Iowa
+  revid: 1382510311
+- id: senate:KS:2016
+  year: 2016
+  chamber: senate
+  state: KS
+  d: Patrick Wiesner
+  d_party: D
+  r: Jerry Moran
+  actual: -31.71
+  poll_avg: -29.28
+  poll_sd: 3.81
+  n_polls: 10
+  n_eff: 6.971
+  other_var: 2.067
+  error: -2.43
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Kansas
+  revid: 1382513983
+- id: senate:KY:2016
+  year: 2016
+  chamber: senate
+  state: KY
+  d: Jim Gray
+  d_party: D
+  r: Rand Paul
+  actual: -14.55
+  poll_avg: -11.2
+  poll_sd: 3.98
+  n_polls: 11
+  n_eff: 7.176
+  other_var: 3.728
+  error: -3.35
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Kentucky
+  revid: 1382521004
+- id: senate:MD:2016
+  year: 2016
+  chamber: senate
+  state: MD
+  d: Chris Van Hollen
+  d_party: D
+  r: Kathy Szeliga
+  actual: 26.11
+  poll_avg: 33.35
+  poll_sd: 4.18
+  n_polls: 7
+  n_eff: 5.659
+  other_var: 2.5
+  error: -7.23
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Maryland
+  revid: 1382536562
+- id: senate:MO:2016
+  year: 2016
+  chamber: senate
+  state: MO
+  d: Jason Kander
+  d_party: D
+  r: Roy Blunt
+  actual: -2.92
+  poll_avg: -0.03
+  poll_sd: 3.17
+  n_polls: 23
+  n_eff: 13.095
+  other_var: 2.79
+  error: -2.89
+  rating_scale: -0.3333333333333333
+  title: 2016 United States Senate election in Missouri
+  revid: 1382558839
+- id: senate:NV:2016
+  year: 2016
+  chamber: senate
+  state: NV
+  d: Catherine Cortez Masto
+  d_party: D
+  r: Joe Heck
+  actual: 2.65
+  poll_avg: 0.45
+  poll_sd: 2.98
+  n_polls: 38
+  n_eff: 18.363
+  other_var: 3.252
+  error: 2.2
+  rating_scale: 0.3333333333333333
+  title: 2016 United States Senate election in Nevada
+  revid: 1382567024
+- id: senate:NH:2016
+  year: 2016
+  chamber: senate
+  state: NH
+  d: Maggie Hassan
+  d_party: D
+  r: Kelly Ayotte
+  actual: 0.14
+  poll_avg: 0.68
+  poll_sd: 2.27
+  n_polls: 53
+  n_eff: 24.851
+  other_var: 0.61
+  error: -0.54
+  rating_scale: 0.3333333333333333
+  title: 2016 United States Senate election in New Hampshire
+  revid: 1382571836
+- id: senate:NY:2016
+  year: 2016
+  chamber: senate
+  state: NY
+  d: Chuck Schumer
+  d_party: D
+  r: Wendy Long
+  actual: 44.43
+  poll_avg: 43.03
+  poll_sd: 3.77
+  n_polls: 12
+  n_eff: 6.776
+  other_var: 1.441
+  error: 1.4
+  rating_scale: 3.0
+  title: 2016 United States Senate election in New York
+  revid: 1382584694
+- id: senate:NC:2016
+  year: 2016
+  chamber: senate
+  state: NC
+  d: Deborah Ross
+  d_party: D
+  r: Richard Burr
+  actual: -5.91
+  poll_avg: -0.58
+  poll_sd: 2.14
+  n_polls: 53
+  n_eff: 30.101
+  other_var: 0.589
+  error: -5.33
+  rating_scale: -0.3333333333333333
+  title: 2016 United States Senate election in North Carolina
+  revid: 1382589995
+- id: senate:ND:2016
+  year: 2016
+  chamber: senate
+  state: ND
+  d: Eliot Glassheim
+  d_party: D
+  r: John Hoeven
+  actual: -64.44
+  poll_avg: -51.57
+  poll_sd: 5.49
+  n_polls: 4
+  n_eff: 3.986
+  other_var: 9.537
+  error: -12.87
+  rating_scale: -3.0
+  title: 2016 United States Senate election in North Dakota
+  revid: 1382592536
+- id: senate:OH:2016
+  year: 2016
+  chamber: senate
+  state: OH
+  d: Ted Strickland
+  d_party: D
+  r: Rob Portman
+  actual: -21.93
+  poll_avg: -18.51
+  poll_sd: 2.52
+  n_polls: 45
+  n_eff: 17.572
+  other_var: 0.545
+  error: -3.41
+  rating_scale: -2.0
+  title: 2016 United States Senate election in Ohio
+  revid: 1382598658
+- id: senate:OK:2016
+  year: 2016
+  chamber: senate
+  state: OK
+  d: Mike Workman
+  d_party: D
+  r: James Lankford
+  actual: -46.75
+  poll_avg: -29.94
+  poll_sd: 5.02
+  n_polls: 4
+  n_eff: 3.865
+  other_var: 3.971
+  error: -16.81
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Oklahoma
+  revid: 1382601785
+- id: senate:OR:2016
+  year: 2016
+  chamber: senate
+  state: OR
+  d: Ronald Wyden
+  d_party: D
+  r: Mark Callahan
+  actual: 25.85
+  poll_avg: 26.94
+  poll_sd: 4.1
+  n_polls: 6
+  n_eff: 5.808
+  other_var: 2.169
+  error: -1.09
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Oregon
+  revid: 1382605354
+- id: senate:PA:2016
+  year: 2016
+  chamber: senate
+  state: PA
+  d: Katie McGinty
+  d_party: D
+  r: Pat Toomey
+  actual: -1.49
+  poll_avg: 2.43
+  poll_sd: 2.2
+  n_polls: 59
+  n_eff: 25.984
+  other_var: 0.433
+  error: -3.92
+  rating_scale: 0.3333333333333333
+  title: 2016 United States Senate election in Pennsylvania
+  revid: 1382613294
+- id: senate:SC:2016
+  year: 2016
+  chamber: senate
+  state: SC
+  d: Thomas Dixon
+  d_party: D
+  r: Tim Scott
+  actual: -24.25
+  poll_avg: -21.93
+  poll_sd: 4.62
+  n_polls: 6
+  n_eff: 4.233
+  other_var: 1.84
+  error: -2.31
+  rating_scale: -3.0
+  title: 2016 United States Senate election in South Carolina
+  revid: 1382624465
+- id: senate:SD:2016
+  year: 2016
+  chamber: senate
+  state: SD
+  d: Jay Williams
+  d_party: D
+  r: John Thune
+  actual: -43.66
+  poll_avg: -32.72
+  poll_sd: 4.28
+  n_polls: 7
+  n_eff: 5.654
+  other_var: 3.364
+  error: -10.93
+  rating_scale: -3.0
+  title: 2016 United States Senate election in South Dakota
+  revid: 1382627240
+- id: senate:UT:2016
+  year: 2016
+  chamber: senate
+  state: UT
+  d: Misty Snow
+  d_party: D
+  r: Mike Lee
+  actual: -43.16
+  poll_avg: -39.37
+  poll_sd: 3.62
+  n_polls: 14
+  n_eff: 7.893
+  other_var: 1.956
+  error: -3.79
+  rating_scale: -3.0
+  title: 2016 United States Senate election in Utah
+  revid: 1382643266
+- id: senate:VT:2016
+  year: 2016
+  chamber: senate
+  state: VT
+  d: Patrick Leahy
+  d_party: D
+  r: Scott Milne
+  actual: 29.95
+  poll_avg: 34.71
+  poll_sd: 4.17
+  n_polls: 8
+  n_eff: 6.097
+  other_var: 3.415
+  error: -4.77
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Vermont
+  revid: 1382649952
+- id: senate:WA:2016
+  year: 2016
+  chamber: senate
+  state: WA
+  d: Patty Murray
+  d_party: D
+  r: Chris Vance
+  actual: 18.03
+  poll_avg: 19.27
+  poll_sd: 4.14
+  n_polls: 11
+  n_eff: 5.872
+  other_var: 2.685
+  error: -1.24
+  rating_scale: 3.0
+  title: 2016 United States Senate election in Washington
+  revid: 1382662601
+- id: senate:WI:2016
+  year: 2016
+  chamber: senate
+  state: WI
+  d: Russ Feingold
+  d_party: D
+  r: Ron Johnson
+  actual: -3.47
+  poll_avg: 4.13
+  poll_sd: 2.71
+  n_polls: 35
+  n_eff: 15.397
+  other_var: 0.939
+  error: -7.6
+  rating_scale: 0.5
+  title: 2016 United States Senate election in Wisconsin
+  revid: 1382674477
+- id: governor:DE:2016
+  year: 2016
+  chamber: governor
+  state: DE
+  d: John Carney
+  d_party: D
+  r: Colin Bonini
+  actual: 19.64
+  poll_avg: 20.5
+  poll_sd: 4.68
+  n_polls: 5
+  n_eff: 4.889
+  other_var: 4.807
+  error: -0.86
+  rating_scale: 3.0
+  title: 2016 Delaware gubernatorial election
+  revid: 1382475038
+- id: governor:MO:2016
+  year: 2016
+  chamber: governor
+  state: MO
+  d: Chris Koster
+  d_party: D
+  r: Eric Greitens
+  actual: -5.76
+  poll_avg: 2.72
+  poll_sd: 3.63
+  n_polls: 23
+  n_eff: 10.289
+  other_var: 4.293
+  error: -8.47
+  rating_scale: -0.3333333333333333
+  title: 2016 Missouri gubernatorial election
+  revid: 1382558794
+- id: governor:MT:2016
+  year: 2016
+  chamber: governor
+  state: MT
+  d: Steve Bullock
+  d_party: D
+  r: Greg Gianforte
+  actual: 4.03
+  poll_avg: 5.9
+  poll_sd: 4.43
+  n_polls: 6
+  n_eff: 5.159
+  other_var: 3.34
+  error: -1.88
+  rating_scale: 1.0
+  title: 2016 Montana gubernatorial election
+  revid: 1382562105
+- id: governor:NH:2016
+  year: 2016
+  chamber: governor
+  state: NH
+  d: Colin Van Ostern
+  d_party: D
+  r: Chris Sununu
+  actual: -2.38
+  poll_avg: 1.64
+  poll_sd: 2.46
+  n_polls: 31
+  n_eff: 20.247
+  other_var: 0.81
+  error: -4.02
+  rating_scale: 0.3333333333333333
+  title: 2016 New Hampshire gubernatorial election
+  revid: 1382571803
+- id: governor:ND:2016
+  year: 2016
+  chamber: governor
+  state: ND
+  d: Marvin Nelson
+  d_party: D
+  r: Doug Burgum
+  actual: -59.56
+  poll_avg: -44.23
+  poll_sd: 5.49
+  n_polls: 4
+  n_eff: 3.986
+  other_var: 9.537
+  error: -15.33
+  rating_scale: -3.0
+  title: 2016 North Dakota gubernatorial election
+  revid: 1382592516
+- id: governor:UT:2016
+  year: 2016
+  chamber: governor
+  state: UT
+  d: Mike Weinholtz
+  d_party: D
+  r: Gary Herbert
+  actual: -39.8
+  poll_avg: -34.54
+  poll_sd: 3.81
+  n_polls: 11
+  n_eff: 7.258
+  other_var: 2.563
+  error: -5.26
+  rating_scale: -3.0
+  title: 2016 Utah gubernatorial election
+  revid: 1382643257
+- id: governor:VT:2016
+  year: 2016
+  chamber: governor
+  state: VT
+  d: Sue Minter
+  d_party: D
+  r: Phil Scott
+  actual: -9.01
+  poll_avg: -8.84
+  poll_sd: 4.47
+  n_polls: 7
+  n_eff: 4.881
+  other_var: 2.825
+  error: -0.17
+  rating_scale: -0.5
+  title: 2016 Vermont gubernatorial election
+  revid: 1382649906
+- id: governor:WA:2016
+  year: 2016
+  chamber: governor
+  state: WA
+  d: Jay Inslee
+  d_party: D
+  r: Bill Bryant
+  actual: 8.78
+  poll_avg: 10.57
+  poll_sd: 4.39
+  n_polls: 9
+  n_eff: 5.184
+  other_var: 3.022
+  error: -1.79
+  rating_scale: 3.0
+  title: 2016 Washington gubernatorial election
+  revid: 1382662486
+- id: governor:WV:2016
+  year: 2016
+  chamber: governor
+  state: WV
+  d: Jim Justice
+  d_party: D
+  r: Bill Cole
+  actual: 7.42
+  poll_avg: 2.0
+  poll_sd: 3.71
+  n_polls: 11
+  n_eff: 8.344
+  other_var: 3.125
+  error: 5.42
+  rating_scale: 0.5
+  title: 2016 West Virginia gubernatorial election
+  revid: 1382667404
+- id: governor:OR:2016
+  year: 2016
+  chamber: governor
+  state: OR
+  d: Kate Brown
+  d_party: D
+  r: Bud Pierce
+  actual: 7.62
+  poll_avg: 11.42
+  poll_sd: 3.59
+  n_polls: 13
+  n_eff: 8.592
+  other_var: 2.567
+  error: -3.81
+  rating_scale: 2.6666666666666665
+  title: 2016 Oregon gubernatorial special election
+  revid: 1382605319
+- id: senate:AZ:2018
+  year: 2018
+  chamber: senate
+  state: AZ
+  d: Kyrsten Sinema
+  d_party: D
+  r: Martha McSally
+  actual: 2.4
+  poll_avg: 0.21
+  poll_sd: 2.56
+  n_polls: 42
+  n_eff: 22.47
+  other_var: 1.708
+  error: 2.19
+  rating_scale: 0.5
+  title: 2018 United States Senate election in Arizona
+  revid: 1382397067
+- id: senate:CT:2018
+  year: 2018
+  chamber: senate
+  state: CT
+  d: Chris Murphy
+  d_party: D
+  r: Matthew Corey
+  actual: 20.41
+  poll_avg: 19.42
+  poll_sd: 5.34
+  n_polls: 6
+  n_eff: 3.292
+  other_var: 3.859
+  error: 0.98
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Connecticut
+  revid: 1382470101
+- id: senate:DE:2018
+  year: 2018
+  chamber: senate
+  state: DE
+  d: Tom Carper
+  d_party: D
+  r: Rob Arlett
+  actual: 22.64
+  poll_avg: 39.74
+  poll_sd: 8.86
+  n_polls: 2
+  n_eff: 1.229
+  other_var: 14.676
+  error: -17.1
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Delaware
+  revid: 1382475140
+- id: senate:FL:2018
+  year: 2018
+  chamber: senate
+  state: FL
+  d: Bill Nelson
+  d_party: D
+  r: Rick Scott
+  actual: -0.12
+  poll_avg: 1.35
+  poll_sd: 2.29
+  n_polls: 61
+  n_eff: 30.19
+  other_var: 1.263
+  error: -1.48
+  rating_scale: 0.5
+  title: 2018 United States Senate election in Florida
+  revid: 1382480296
+- id: senate:IN:2018
+  year: 2018
+  chamber: senate
+  state: IN
+  d: Joe Donnelly
+  d_party: D
+  r: Mike Braun
+  actual: -6.16
+  poll_avg: 1.21
+  poll_sd: 3.01
+  n_polls: 22
+  n_eff: 14.262
+  other_var: 2.281
+  error: -7.38
+  rating_scale: -0.3333333333333333
+  title: 2018 United States Senate election in Indiana
+  revid: 1382505628
+- id: senate:ME:2018
+  year: 2018
+  chamber: senate
+  state: ME
+  d: Angus King
+  d_party: IND
+  r: Eric Brakey
+  actual: 21.31
+  poll_avg: 17.29
+  poll_sd: 6.42
+  n_polls: 5
+  n_eff: 2.249
+  other_var: 5.696
+  error: 4.02
+  rating_scale: null
+  title: 2018 United States Senate election in Maine
+  revid: 1382530753
+- id: senate:MD:2018
+  year: 2018
+  chamber: senate
+  state: MD
+  d: Ben Cardin
+  d_party: D
+  r: Tony Campbell
+  actual: 36.31
+  poll_avg: 41.64
+  poll_sd: 7.89
+  n_polls: 2
+  n_eff: 1.526
+  other_var: 10.66
+  error: -5.33
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Maryland
+  revid: 1382536648
+- id: senate:MA:2018
+  year: 2018
+  chamber: senate
+  state: MA
+  d: Elizabeth Warren
+  d_party: D
+  r: Geoff Diehl
+  actual: 25.04
+  poll_avg: 29.23
+  poll_sd: 5.14
+  n_polls: 7
+  n_eff: 4.014
+  other_var: 5.93
+  error: -4.19
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Massachusetts
+  revid: 1382543555
+- id: senate:MI:2018
+  year: 2018
+  chamber: senate
+  state: MI
+  d: Debbie Stabenow
+  d_party: D
+  r: John James
+  actual: 6.64
+  poll_avg: 13.44
+  poll_sd: 3.29
+  n_polls: 24
+  n_eff: 10.877
+  other_var: 2.363
+  error: -6.8
+  rating_scale: 2.6666666666666665
+  title: 2018 United States Senate election in Michigan
+  revid: 1382547468
+- id: senate:MN:2018
+  year: 2018
+  chamber: senate
+  state: MN
+  d: Amy Klobuchar
+  d_party: D
+  r: Jim Newberger
+  actual: 24.96
+  poll_avg: 24.05
+  poll_sd: 4.22
+  n_polls: 11
+  n_eff: 5.795
+  other_var: 3.179
+  error: 0.91
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Minnesota
+  revid: 1382551834
+- id: senate:MS:2018
+  year: 2018
+  chamber: senate
+  state: MS
+  d: David Baria
+  d_party: D
+  r: Roger Wicker
+  actual: -19.41
+  poll_avg: -29.09
+  poll_sd: 8.25
+  n_polls: 3
+  n_eff: 1.464
+  other_var: 14.297
+  error: 9.68
+  rating_scale: -3.0
+  title: 2018 United States Senate election in Mississippi
+  revid: 1382555219
+- id: senate:MO:2018
+  year: 2018
+  chamber: senate
+  state: MO
+  d: Claire McCaskill
+  d_party: D
+  r: Josh Hawley
+  actual: -6.0
+  poll_avg: -1.12
+  poll_sd: 3.18
+  n_polls: 32
+  n_eff: 13.216
+  other_var: 2.875
+  error: -4.87
+  rating_scale: -0.5
+  title: 2018 United States Senate election in Missouri
+  revid: 1382558905
+- id: senate:MT:2018
+  year: 2018
+  chamber: senate
+  state: MT
+  d: Jon Tester
+  d_party: D
+  r: Matt Rosendale
+  actual: 3.66
+  poll_avg: 6.45
+  poll_sd: 3.09
+  n_polls: 19
+  n_eff: 11.733
+  other_var: 1.572
+  error: -2.79
+  rating_scale: 0.5
+  title: 2018 United States Senate election in Montana
+  revid: 1382562192
+- id: senate:NE:2018
+  year: 2018
+  chamber: senate
+  state: NE
+  d: Jane Raybould
+  d_party: D
+  r: Deb Fischer
+  actual: -19.8
+  poll_avg: -16.14
+  poll_sd: 9.65
+  n_polls: 2
+  n_eff: 1.001
+  other_var: 15.155
+  error: -3.65
+  rating_scale: -3.0
+  title: 2018 United States Senate election in Nebraska
+  revid: 1382564703
+- id: senate:NV:2018
+  year: 2018
+  chamber: senate
+  state: NV
+  d: Jacky Rosen
+  d_party: D
+  r: Dean Heller
+  actual: 5.25
+  poll_avg: -1.37
+  poll_sd: 3.09
+  n_polls: 23
+  n_eff: 14.023
+  other_var: 2.62
+  error: 6.62
+  rating_scale: 0.5
+  title: 2018 United States Senate election in Nevada
+  revid: 1382567108
+- id: senate:NJ:2018
+  year: 2018
+  chamber: senate
+  state: NJ
+  d: Bob Menendez
+  d_party: D
+  r: Bob Hugin
+  actual: 11.54
+  poll_avg: 7.4
+  poll_sd: 3.47
+  n_polls: 15
+  n_eff: 8.859
+  other_var: 1.953
+  error: 4.14
+  rating_scale: 1.3333333333333333
+  title: 2018 United States Senate election in New Jersey
+  revid: 1382576452
+- id: senate:NM:2018
+  year: 2018
+  chamber: senate
+  state: NM
+  d: Martin Heinrich
+  d_party: D
+  r: Mick Rich
+  actual: 27.84
+  poll_avg: 21.56
+  poll_sd: 4.29
+  n_polls: 14
+  n_eff: 5.281
+  other_var: 2.455
+  error: 6.27
+  rating_scale: 3.0
+  title: 2018 United States Senate election in New Mexico
+  revid: 1382578686
+- id: senate:NY:2018
+  year: 2018
+  chamber: senate
+  state: NY
+  d: Kirsten Gillibrand
+  d_party: D
+  r: Chele Chiavacci Farley
+  actual: 34.0
+  poll_avg: 28.53
+  poll_sd: 5.52
+  n_polls: 7
+  n_eff: 3.281
+  other_var: 5.71
+  error: 5.47
+  rating_scale: 3.0
+  title: 2018 United States Senate election in New York
+  revid: 1383021845
+- id: senate:ND:2018
+  year: 2018
+  chamber: senate
+  state: ND
+  d: Heidi Heitkamp
+  d_party: D
+  r: Kevin Cramer
+  actual: -10.91
+  poll_avg: -10.04
+  poll_sd: 5.26
+  n_polls: 8
+  n_eff: 3.999
+  other_var: 7.06
+  error: -0.87
+  rating_scale: -1.0
+  title: 2018 United States Senate election in North Dakota
+  revid: 1382592579
+- id: senate:OH:2018
+  year: 2018
+  chamber: senate
+  state: OH
+  d: Sherrod Brown
+  d_party: D
+  r: Jim Renacci
+  actual: 6.81
+  poll_avg: 12.63
+  poll_sd: 3.97
+  n_polls: 19
+  n_eff: 7.328
+  other_var: 3.89
+  error: -5.82
+  rating_scale: 2.3333333333333335
+  title: 2018 United States Senate election in Ohio
+  revid: 1382598843
+- id: senate:PA:2018
+  year: 2018
+  chamber: senate
+  state: PA
+  d: Bob Casey Jr.
+  d_party: D
+  r: Lou Barletta
+  actual: 13.35
+  poll_avg: 16.34
+  poll_sd: 4.95
+  n_polls: 14
+  n_eff: 4.336
+  other_var: 5.377
+  error: -3.0
+  rating_scale: 2.6666666666666665
+  title: 2018 United States Senate election in Pennsylvania
+  revid: 1382613447
+- id: senate:RI:2018
+  year: 2018
+  chamber: senate
+  state: RI
+  d: Sheldon Whitehouse
+  d_party: D
+  r: Robert Flanders
+  actual: 23.16
+  poll_avg: 24.12
+  poll_sd: 5.81
+  n_polls: 4
+  n_eff: 3.136
+  other_var: 7.92
+  error: -0.96
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Rhode Island
+  revid: 1382619258
+- id: senate:TN:2018
+  year: 2018
+  chamber: senate
+  state: TN
+  d: Phil Bredesen
+  d_party: D
+  r: Marsha Blackburn
+  actual: -10.94
+  poll_avg: -5.6
+  poll_sd: 3.02
+  n_polls: 26
+  n_eff: 14.141
+  other_var: 2.248
+  error: -5.33
+  rating_scale: -0.6666666666666666
+  title: 2018 United States Senate election in Tennessee
+  revid: 1382632578
+- id: senate:TX:2018
+  year: 2018
+  chamber: senate
+  state: TX
+  d: Beto O'Rourke
+  d_party: D
+  r: Ted Cruz
+  actual: -2.59
+  poll_avg: -5.16
+  poll_sd: 2.76
+  n_polls: 32
+  n_eff: 14.321
+  other_var: 0.828
+  error: 2.57
+  rating_scale: -1.0
+  title: 2018 United States Senate election in Texas
+  revid: 1382639095
+- id: senate:UT:2018
+  year: 2018
+  chamber: senate
+  state: UT
+  d: Jenny Wilson
+  d_party: D
+  r: Mitt Romney
+  actual: -33.88
+  poll_avg: -43.14
+  poll_sd: 6.69
+  n_polls: 4
+  n_eff: 2.213
+  other_var: 8.668
+  error: 9.26
+  rating_scale: -3.0
+  title: 2018 United States Senate election in Utah
+  revid: 1382643378
+- id: senate:VT:2018
+  year: 2018
+  chamber: senate
+  state: VT
+  d: Bernie Sanders
+  d_party: IND
+  r: Lawrence Zupan
+  actual: 42.11
+  poll_avg: 40.66
+  poll_sd: 7.14
+  n_polls: 3
+  n_eff: 1.798
+  other_var: 6.906
+  error: 1.45
+  rating_scale: null
+  title: 2018 United States Senate election in Vermont
+  revid: 1382650065
+- id: senate:VA:2018
+  year: 2018
+  chamber: senate
+  state: VA
+  d: Tim Kaine
+  d_party: D
+  r: Corey Stewart
+  actual: 16.32
+  poll_avg: 16.58
+  poll_sd: 6.25
+  n_polls: 5
+  n_eff: 3.095
+  other_var: 12.944
+  error: -0.26
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Virginia
+  revid: 1382657906
+- id: senate:WA:2018
+  year: 2018
+  chamber: senate
+  state: WA
+  d: Maria Cantwell
+  d_party: D
+  r: Susan Hutchison
+  actual: 16.87
+  poll_avg: 15.22
+  poll_sd: 10.23
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 26.566
+  error: 1.65
+  rating_scale: 3.0
+  title: 2018 United States Senate election in Washington
+  revid: 1382662684
+- id: senate:WV:2018
+  year: 2018
+  chamber: senate
+  state: WV
+  d: Joe Manchin
+  d_party: D
+  r: Patrick Morrisey
+  actual: 3.45
+  poll_avg: 5.35
+  poll_sd: 3.64
+  n_polls: 18
+  n_eff: 7.741
+  other_var: 1.935
+  error: -1.9
+  rating_scale: 0.8333333333333334
+  title: 2018 United States Senate election in West Virginia
+  revid: 1382667571
+- id: senate:WI:2018
+  year: 2018
+  chamber: senate
+  state: WI
+  d: Tammy Baldwin
+  d_party: D
+  r: Leah Vukmir
+  actual: 10.84
+  poll_avg: 11.85
+  poll_sd: 4.41
+  n_polls: 15
+  n_eff: 5.44
+  other_var: 3.976
+  error: -1.01
+  rating_scale: 2.3333333333333335
+  title: 2018 United States Senate election in Wisconsin
+  revid: 1382674729
+- id: senate:MN:2018
+  year: 2018
+  chamber: senate
+  state: MN
+  d: Tina Smith
+  d_party: D
+  r: Karin Housley
+  actual: 11.14
+  poll_avg: 10.65
+  poll_sd: 4.28
+  n_polls: 12
+  n_eff: 5.645
+  other_var: 3.276
+  error: 0.5
+  rating_scale: 1.6666666666666667
+  title: 2018 United States Senate special election in Minnesota
+  revid: 1382551843
+- id: governor:AL:2018
+  year: 2018
+  chamber: governor
+  state: AL
+  d: Walt Maddox
+  d_party: D
+  r: Kay Ivey
+  actual: -19.1
+  poll_avg: -28.2
+  poll_sd: 7.09
+  n_polls: 4
+  n_eff: 1.984
+  other_var: 10.305
+  error: 9.1
+  rating_scale: -3.0
+  title: 2018 Alabama gubernatorial election
+  revid: 1382382479
+- id: governor:AK:2018
+  year: 2018
+  chamber: governor
+  state: AK
+  d: Mark Begich
+  d_party: D
+  r: Mike Dunleavy
+  actual: -7.33
+  poll_avg: -15.52
+  poll_sd: 4.8
+  n_polls: 10
+  n_eff: 4.995
+  other_var: 6.303
+  error: 8.19
+  rating_scale: -0.8333333333333334
+  title: 2018 Alaska gubernatorial election
+  revid: 1382385815
+- id: governor:AZ:2018
+  year: 2018
+  chamber: governor
+  state: AZ
+  d: David Garcia
+  d_party: D
+  r: Doug Ducey
+  actual: -14.47
+  poll_avg: -15.86
+  poll_sd: 2.5
+  n_polls: 33
+  n_eff: 19.033
+  other_var: 0.784
+  error: 1.38
+  rating_scale: -2.0
+  title: 2018 Arizona gubernatorial election
+  revid: 1382396993
+- id: governor:AR:2018
+  year: 2018
+  chamber: governor
+  state: AR
+  d: Jared Henderson
+  d_party: D
+  r: Asa Hutchinson
+  actual: -34.56
+  poll_avg: -30.01
+  poll_sd: 7.54
+  n_polls: 3
+  n_eff: 1.69
+  other_var: 10.128
+  error: -4.56
+  rating_scale: -3.0
+  title: 2018 Arkansas gubernatorial election
+  revid: 1382403874
+- id: governor:CA:2018
+  year: 2018
+  chamber: governor
+  state: CA
+  d: Gavin Newsom
+  d_party: D
+  r: John H. Cox
+  actual: 23.9
+  poll_avg: 18.72
+  poll_sd: 3.0
+  n_polls: 25
+  n_eff: 11.65
+  other_var: 0.963
+  error: 5.18
+  rating_scale: 3.0
+  title: 2018 California gubernatorial election
+  revid: 1382412316
+- id: governor:CO:2018
+  year: 2018
+  chamber: governor
+  state: CO
+  d: Jared Polis
+  d_party: D
+  r: Walker Stapleton
+  actual: 11.03
+  poll_avg: 9.39
+  poll_sd: 4.88
+  n_polls: 8
+  n_eff: 4.269
+  other_var: 4.401
+  error: 1.65
+  rating_scale: 1.0
+  title: 2018 Colorado gubernatorial election
+  revid: 1382462571
+- id: governor:CT:2018
+  year: 2018
+  chamber: governor
+  state: CT
+  d: Ned Lamont
+  d_party: D
+  r: Bob Stefanowski
+  actual: 3.3
+  poll_avg: 6.21
+  poll_sd: 4.37
+  n_polls: 11
+  n_eff: 5.09
+  other_var: 2.612
+  error: -2.91
+  rating_scale: 0.6666666666666666
+  title: 2018 Connecticut gubernatorial election
+  revid: 1382470051
+- id: governor:FL:2018
+  year: 2018
+  chamber: governor
+  state: FL
+  d: Andrew Gillum
+  d_party: D
+  r: Ron DeSantis
+  actual: -0.4
+  poll_avg: 3.2
+  poll_sd: 2.29
+  n_polls: 53
+  n_eff: 30.016
+  other_var: 1.257
+  error: -3.6
+  rating_scale: 0.5
+  title: 2018 Florida gubernatorial election
+  revid: 1382480239
+- id: governor:GA:2018
+  year: 2018
+  chamber: governor
+  state: GA
+  d: Stacey Abrams
+  d_party: D
+  r: Brian Kemp
+  actual: -1.4
+  poll_avg: -1.96
+  poll_sd: 3.47
+  n_polls: 18
+  n_eff: 10.973
+  other_var: 3.591
+  error: 0.55
+  rating_scale: -0.16666666666666666
+  title: 2018 Georgia gubernatorial election
+  revid: 1382487089
+- id: governor:HI:2018
+  year: 2018
+  chamber: governor
+  state: HI
+  d: David Ige
+  d_party: D
+  r: Andria Tupola
+  actual: 30.06
+  poll_avg: 25.3
+  poll_sd: 9.34
+  n_polls: 2
+  n_eff: 1.034
+  other_var: 11.716
+  error: 4.75
+  rating_scale: 3.0
+  title: 2018 Hawaii gubernatorial election
+  revid: 1381054559
+- id: governor:ID:2018
+  year: 2018
+  chamber: governor
+  state: ID
+  d: Paulette Jordan
+  d_party: D
+  r: Brad Little
+  actual: -22.03
+  poll_avg: -13.76
+  poll_sd: 6.85
+  n_polls: 3
+  n_eff: 2.289
+  other_var: 12.014
+  error: -8.27
+  rating_scale: -3.0
+  title: 2018 Idaho gubernatorial election
+  revid: 1382490190
+- id: governor:IL:2018
+  year: 2018
+  chamber: governor
+  state: IL
+  d: JB Pritzker
+  d_party: D
+  r: Bruce Rauner
+  actual: 16.82
+  poll_avg: 21.93
+  poll_sd: 4.75
+  n_polls: 13
+  n_eff: 4.049
+  other_var: 2.22
+  error: -5.11
+  rating_scale: 2.0
+  title: 2018 Illinois gubernatorial election
+  revid: 1382498826
+- id: governor:IA:2018
+  year: 2018
+  chamber: governor
+  state: IA
+  d: Fred Hubbell
+  d_party: D
+  r: Kim Reynolds
+  actual: -2.8
+  poll_avg: -0.48
+  poll_sd: 5.67
+  n_polls: 5
+  n_eff: 2.805
+  other_var: 3.398
+  error: -2.32
+  rating_scale: 0.5
+  title: 2018 Iowa gubernatorial election
+  revid: 1382510345
+- id: governor:KS:2018
+  year: 2018
+  chamber: governor
+  state: KS
+  d: Laura Kelly
+  d_party: D
+  r: Kris Kobach
+  actual: 5.53
+  poll_avg: 0.09
+  poll_sd: 4.64
+  n_polls: 10
+  n_eff: 4.548
+  other_var: 3.259
+  error: 5.44
+  rating_scale: 0.3333333333333333
+  title: 2018 Kansas gubernatorial election
+  revid: 1383022185
+- id: governor:ME:2018
+  year: 2018
+  chamber: governor
+  state: ME
+  d: Janet Mills
+  d_party: D
+  r: Shawn Moody
+  actual: 8.2
+  poll_avg: 10.58
+  poll_sd: 5.76
+  n_polls: 6
+  n_eff: 2.831
+  other_var: 4.681
+  error: -2.38
+  rating_scale: 0.5
+  title: 2018 Maine gubernatorial election
+  revid: 1382530715
+- id: governor:MD:2018
+  year: 2018
+  chamber: governor
+  state: MD
+  d: Ben Jealous
+  d_party: D
+  r: Larry Hogan
+  actual: -11.98
+  poll_avg: -19.58
+  poll_sd: 5.38
+  n_polls: 7
+  n_eff: 3.603
+  other_var: 6.296
+  error: 7.59
+  rating_scale: -2.0
+  title: 2018 Maryland gubernatorial election
+  revid: 1382536623
+- id: governor:MA:2018
+  year: 2018
+  chamber: governor
+  state: MA
+  d: Jay Gonzalez
+  d_party: D
+  r: Charlie Baker
+  actual: -33.58
+  poll_avg: -43.37
+  poll_sd: 5.14
+  n_polls: 7
+  n_eff: 4.014
+  other_var: 5.93
+  error: 9.79
+  rating_scale: -3.0
+  title: 2018 Massachusetts gubernatorial election
+  revid: 1382740527
+- id: governor:MI:2018
+  year: 2018
+  chamber: governor
+  state: MI
+  d: Gretchen Whitmer
+  d_party: D
+  r: Bill Schuette
+  actual: 9.86
+  poll_avg: 9.31
+  poll_sd: 3.44
+  n_polls: 26
+  n_eff: 10.04
+  other_var: 2.743
+  error: 0.54
+  rating_scale: 1.3333333333333333
+  title: 2018 Michigan gubernatorial election
+  revid: 1382547403
+- id: governor:MN:2018
+  year: 2018
+  chamber: governor
+  state: MN
+  d: Tim Walz
+  d_party: D
+  r: Jeff Johnson
+  actual: 11.86
+  poll_avg: 9.32
+  poll_sd: 4.23
+  n_polls: 10
+  n_eff: 5.784
+  other_var: 3.202
+  error: 2.54
+  rating_scale: 1.6666666666666667
+  title: 2018 Minnesota gubernatorial election
+  revid: 1382551824
+- id: governor:NV:2018
+  year: 2018
+  chamber: governor
+  state: NV
+  d: Steve Sisolak
+  d_party: D
+  r: Adam Laxalt
+  actual: 4.31
+  poll_avg: -1.48
+  poll_sd: 3.18
+  n_polls: 21
+  n_eff: 13.039
+  other_var: 2.771
+  error: 5.79
+  rating_scale: 0.5
+  title: 2018 Nevada gubernatorial election
+  revid: 1382567070
+- id: governor:NH:2018
+  year: 2018
+  chamber: governor
+  state: NH
+  d: Molly Kelly
+  d_party: D
+  r: Chris Sununu
+  actual: -7.15
+  poll_avg: -9.18
+  poll_sd: 4.74
+  n_polls: 7
+  n_eff: 4.249
+  other_var: 3.026
+  error: 2.03
+  rating_scale: -1.0
+  title: 2018 New Hampshire gubernatorial election
+  revid: 1382571877
+- id: governor:NM:2018
+  year: 2018
+  chamber: governor
+  state: NM
+  d: Michelle Lujan Grisham
+  d_party: D
+  r: Steve Pearce
+  actual: 14.4
+  poll_avg: 10.12
+  poll_sd: 4.24
+  n_polls: 11
+  n_eff: 5.672
+  other_var: 3.055
+  error: 4.28
+  rating_scale: 1.0
+  title: 2018 New Mexico gubernatorial election
+  revid: 1382578674
+- id: governor:NY:2018
+  year: 2018
+  chamber: governor
+  state: NY
+  d: Andrew Cuomo
+  d_party: D
+  r: Marc Molinaro
+  actual: 24.44
+  poll_avg: 20.15
+  poll_sd: 5.03
+  n_polls: 9
+  n_eff: 3.987
+  other_var: 4.618
+  error: 4.29
+  rating_scale: 3.0
+  title: 2018 New York gubernatorial election
+  revid: 1382584835
+- id: governor:OH:2018
+  year: 2018
+  chamber: governor
+  state: OH
+  d: Richard Cordray
+  d_party: D
+  r: Mike DeWine
+  actual: -3.85
+  poll_avg: 1.01
+  poll_sd: 3.97
+  n_polls: 18
+  n_eff: 7.323
+  other_var: 3.892
+  error: -4.86
+  rating_scale: 0.3333333333333333
+  title: 2018 Ohio gubernatorial election
+  revid: 1382598761
+- id: governor:OK:2018
+  year: 2018
+  chamber: governor
+  state: OK
+  d: Drew Edmondson
+  d_party: D
+  r: Kevin Stitt
+  actual: -12.54
+  poll_avg: -3.67
+  poll_sd: 5.6
+  n_polls: 8
+  n_eff: 4.057
+  other_var: 11.062
+  error: -8.87
+  rating_scale: -0.6666666666666666
+  title: 2018 Oklahoma gubernatorial election
+  revid: 1382601825
+- id: governor:OR:2018
+  year: 2018
+  chamber: governor
+  state: OR
+  d: Kate Brown
+  d_party: D
+  r: Knute Buehler
+  actual: 6.83
+  poll_avg: 4.19
+  poll_sd: 5.46
+  n_polls: 9
+  n_eff: 3.257
+  other_var: 4.849
+  error: 2.64
+  rating_scale: 0.5
+  title: 2018 Oregon gubernatorial election
+  revid: 1382605402
+- id: governor:PA:2018
+  year: 2018
+  chamber: governor
+  state: PA
+  d: Tom Wolf
+  d_party: D
+  r: Scott Wagner
+  actual: 17.34
+  poll_avg: 18.39
+  poll_sd: 4.95
+  n_polls: 13
+  n_eff: 4.33
+  other_var: 5.384
+  error: -1.05
+  rating_scale: 2.3333333333333335
+  title: 2018 Pennsylvania gubernatorial election
+  revid: 1382613389
+- id: governor:RI:2018
+  year: 2018
+  chamber: governor
+  state: RI
+  d: Gina Raimondo
+  d_party: D
+  r: Allan Fung
+  actual: 17.21
+  poll_avg: 13.72
+  poll_sd: 5.67
+  n_polls: 5
+  n_eff: 3.29
+  other_var: 7.46
+  error: 3.5
+  rating_scale: 1.3333333333333333
+  title: 2018 Rhode Island gubernatorial election
+  revid: 1382619240
+- id: governor:SC:2018
+  year: 2018
+  chamber: governor
+  state: SC
+  d: James Smith
+  d_party: D
+  r: Henry McMaster
+  actual: -8.04
+  poll_avg: -17.42
+  poll_sd: 6.82
+  n_polls: 5
+  n_eff: 2.398
+  other_var: 13.092
+  error: 9.38
+  rating_scale: -2.6666666666666665
+  title: 2018 South Carolina gubernatorial election
+  revid: 1382624543
+- id: governor:SD:2018
+  year: 2018
+  chamber: governor
+  state: SD
+  d: Billie Sutton
+  d_party: D
+  r: Kristi Noem
+  actual: -3.43
+  poll_avg: -1.49
+  poll_sd: 6.85
+  n_polls: 4
+  n_eff: 2.136
+  other_var: 9.588
+  error: -1.93
+  rating_scale: -0.5
+  title: 2018 South Dakota gubernatorial election
+  revid: 1382627297
+- id: governor:TN:2018
+  year: 2018
+  chamber: governor
+  state: TN
+  d: Karl Dean
+  d_party: D
+  r: Bill Lee
+  actual: -21.41
+  poll_avg: -16.12
+  poll_sd: 3.36
+  n_polls: 19
+  n_eff: 10.773
+  other_var: 2.734
+  error: -5.29
+  rating_scale: -2.6666666666666665
+  title: 2018 Tennessee gubernatorial election
+  revid: 1382632538
+- id: governor:TX:2018
+  year: 2018
+  chamber: governor
+  state: TX
+  d: Lupe Valdez
+  d_party: D
+  r: Greg Abbott
+  actual: -13.53
+  poll_avg: -19.64
+  poll_sd: 3.19
+  n_polls: 22
+  n_eff: 10.395
+  other_var: 1.386
+  error: 6.11
+  rating_scale: -3.0
+  title: 2018 Texas gubernatorial election
+  revid: 1382639025
+- id: governor:VT:2018
+  year: 2018
+  chamber: governor
+  state: VT
+  d: Christine Hallquist
+  d_party: D
+  r: Phil Scott
+  actual: -15.64
+  poll_avg: -14.42
+  poll_sd: 7.14
+  n_polls: 3
+  n_eff: 1.798
+  other_var: 6.906
+  error: -1.22
+  rating_scale: -3.0
+  title: 2018 Vermont gubernatorial election
+  revid: 1382650074
+- id: governor:WI:2018
+  year: 2018
+  chamber: governor
+  state: WI
+  d: Tony Evers
+  d_party: D
+  r: Scott Walker
+  actual: 1.12
+  poll_avg: 2.94
+  poll_sd: 4.53
+  n_polls: 15
+  n_eff: 4.977
+  other_var: 3.654
+  error: -1.82
+  rating_scale: 0.3333333333333333
+  title: 2018 Wisconsin gubernatorial election
+  revid: 1382674629
+- id: senate:AL:2020
+  year: 2020
+  chamber: senate
+  state: AL
+  d: Doug Jones
+  d_party: D
+  r: Tommy Tuberville
+  actual: -20.39
+  poll_avg: -11.67
+  poll_sd: 4.41
+  n_polls: 13
+  n_eff: 5.742
+  other_var: 4.677
+  error: -8.73
+  rating_scale: -1.3333333333333333
+  title: 2020 United States Senate election in Alabama
+  revid: 1382382654
+- id: senate:AK:2020
+  year: 2020
+  chamber: senate
+  state: AK
+  d: Al Gross
+  d_party: IND
+  r: Dan Sullivan
+  actual: -13.36
+  poll_avg: -2.22
+  poll_sd: 4.17
+  n_polls: 12
+  n_eff: 6.079
+  other_var: 3.375
+  error: -11.14
+  rating_scale: -1.0
+  title: 2020 United States Senate election in Alaska
+  revid: 1382385905
+- id: senate:AR:2020
+  year: 2020
+  chamber: senate
+  state: AR
+  d: Ricky Dale Harrington Jr.
+  d_party: L
+  r: Tom Cotton
+  actual: -33.06
+  poll_avg: -42.8
+  poll_sd: 6.3
+  n_polls: 3
+  n_eff: 2.488
+  other_var: 7.443
+  error: 9.74
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Arkansas
+  revid: 1382404022
+- id: senate:CO:2020
+  year: 2020
+  chamber: senate
+  state: CO
+  d: John Hickenlooper
+  d_party: D
+  r: Cory Gardner
+  actual: 9.54
+  poll_avg: 10.52
+  poll_sd: 3.45
+  n_polls: 21
+  n_eff: 8.667
+  other_var: 1.644
+  error: -0.98
+  rating_scale: 1.3333333333333333
+  title: 2020 United States Senate election in Colorado
+  revid: 1382462776
+- id: senate:DE:2020
+  year: 2020
+  chamber: senate
+  state: DE
+  d: Chris Coons
+  d_party: D
+  r: Lauren Witzke
+  actual: 22.13
+  poll_avg: 35.71
+  poll_sd: 9.61
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 14.356
+  error: -13.58
+  rating_scale: 3.0
+  title: 2020 United States Senate election in Delaware
+  revid: 1382475227
+- id: senate:GA:2020
+  year: 2020
+  chamber: senate
+  state: GA
+  d: Jon Ossoff
+  d_party: D
+  r: David Perdue
+  actual: -1.82
+  poll_avg: 0.94
+  poll_sd: 2.4
+  n_polls: 51
+  n_eff: 23.845
+  other_var: 1.126
+  error: -2.76
+  rating_scale: 0.0
+  title: 2020–21 United States Senate election in Georgia
+  revid: 1382487330
+- id: senate:IA:2020
+  year: 2020
+  chamber: senate
+  state: IA
+  d: Theresa Greenfield
+  d_party: D
+  r: Joni Ernst
+  actual: -6.8
+  poll_avg: 0.54
+  poll_sd: 3.4
+  n_polls: 32
+  n_eff: 10.367
+  other_var: 2.706
+  error: -7.34
+  rating_scale: -0.3333333333333333
+  title: 2020 United States Senate election in Iowa
+  revid: 1382532162
+- id: senate:KS:2020
+  year: 2020
+  chamber: senate
+  state: KS
+  d: Barbara Bollier
+  d_party: D
+  r: Roger Marshall
+  actual: -12.04
+  poll_avg: -3.69
+  poll_sd: 4.53
+  n_polls: 12
+  n_eff: 6.706
+  other_var: 7.657
+  error: -8.35
+  rating_scale: -0.8333333333333334
+  title: 2020 United States Senate election in Kansas
+  revid: 1382514177
+- id: senate:KY:2020
+  year: 2020
+  chamber: senate
+  state: KY
+  d: Amy McGrath
+  d_party: D
+  r: Mitch McConnell
+  actual: -20.35
+  poll_avg: -11.57
+  poll_sd: 4.71
+  n_polls: 13
+  n_eff: 4.617
+  other_var: 4.151
+  error: -8.78
+  rating_scale: -2.3333333333333335
+  title: 2020 United States Senate election in Kentucky
+  revid: 1382521270
+- id: senate:LA:2020
+  year: 2020
+  chamber: senate
+  state: LA
+  d: Adrian Perkins
+  d_party: D
+  r: Bill Cassidy
+  actual: -51.44
+  poll_avg: -32.36
+  poll_sd: 7.21
+  n_polls: 2
+  n_eff: 2.0
+  other_var: 12.25
+  error: -19.08
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Louisiana
+  revid: 1382526319
+- id: senate:ME:2020
+  year: 2020
+  chamber: senate
+  state: ME
+  d: Sara Gideon
+  d_party: D
+  r: Susan Collins
+  actual: -9.21
+  poll_avg: 3.87
+  poll_sd: 4.44
+  n_polls: 22
+  n_eff: 4.965
+  other_var: 2.885
+  error: -13.07
+  rating_scale: 0.5
+  title: 2020 United States Senate election in Maine
+  revid: 1382530857
+- id: senate:MA:2020
+  year: 2020
+  chamber: senate
+  state: MA
+  d: Ed Markey
+  d_party: D
+  r: Kevin O'Connor
+  actual: 33.38
+  poll_avg: 36.79
+  poll_sd: 7.03
+  n_polls: 3
+  n_eff: 1.849
+  other_var: 6.53
+  error: -3.41
+  rating_scale: 3.0
+  title: 2020 United States Senate election in Massachusetts
+  revid: 1382543647
+- id: senate:MI:2020
+  year: 2020
+  chamber: senate
+  state: MI
+  d: Gary Peters
+  d_party: D
+  r: John James
+  actual: 1.72
+  poll_avg: 8.26
+  poll_sd: 2.35
+  n_polls: 91
+  n_eff: 31.783
+  other_var: 1.682
+  error: -6.55
+  rating_scale: 1.0
+  title: 2020 United States Senate election in Michigan
+  revid: 1382547572
+- id: senate:MN:2020
+  year: 2020
+  chamber: senate
+  state: MN
+  d: Tina Smith
+  d_party: D
+  r: Jason Lewis
+  actual: 5.68
+  poll_avg: 10.3
+  poll_sd: 3.19
+  n_polls: 19
+  n_eff: 10.495
+  other_var: 1.421
+  error: -4.62
+  rating_scale: 2.6666666666666665
+  title: 2020 United States Senate election in Minnesota
+  revid: 1382551954
+- id: senate:MS:2020
+  year: 2020
+  chamber: senate
+  state: MS
+  d: Mike Espy
+  d_party: D
+  r: Cindy Hyde-Smith
+  actual: -10.16
+  poll_avg: -7.78
+  poll_sd: 7.9
+  n_polls: 4
+  n_eff: 1.673
+  other_var: 15.219
+  error: -2.38
+  rating_scale: -2.3333333333333335
+  title: 2020 United States Senate election in Mississippi
+  revid: 1382555281
+- id: senate:MT:2020
+  year: 2020
+  chamber: senate
+  state: MT
+  d: Steve Bullock
+  d_party: D
+  r: Steve Daines
+  actual: -10.02
+  poll_avg: -1.67
+  poll_sd: 3.9
+  n_polls: 17
+  n_eff: 8.659
+  other_var: 4.893
+  error: -8.35
+  rating_scale: null
+  title: 2020 United States Senate election in Montana
+  revid: 1382562252
+- id: senate:NE:2020
+  year: 2020
+  chamber: senate
+  state: NE
+  d: Chris Janicek
+  d_party: D
+  r: Ben Sasse
+  actual: -43.95
+  poll_avg: -44.22
+  poll_sd: 9.73
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 16.75
+  error: 0.27
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Nebraska
+  revid: 1382564761
+- id: senate:NH:2020
+  year: 2020
+  chamber: senate
+  state: NH
+  d: Jeanne Shaheen
+  d_party: D
+  r: Bryant "Corky" Messner
+  actual: 16.03
+  poll_avg: 16.4
+  poll_sd: 3.58
+  n_polls: 14
+  n_eff: 8.027
+  other_var: 1.829
+  error: -0.37
+  rating_scale: 2.6666666666666665
+  title: 2020 United States Senate election in New Hampshire
+  revid: 1382571998
+- id: senate:NJ:2020
+  year: 2020
+  chamber: senate
+  state: NJ
+  d: Cory Booker
+  d_party: D
+  r: Rikin Mehta
+  actual: 16.62
+  poll_avg: 27.55
+  poll_sd: 5.52
+  n_polls: 4
+  n_eff: 3.263
+  other_var: 5.538
+  error: -10.93
+  rating_scale: 3.0
+  title: 2020 United States Senate election in New Jersey
+  revid: 1382576529
+- id: senate:NM:2020
+  year: 2020
+  chamber: senate
+  state: NM
+  d: Ben Ray Luján
+  d_party: D
+  r: Mark Ronchetti
+  actual: 6.27
+  poll_avg: 8.92
+  poll_sd: 7.05
+  n_polls: 5
+  n_eff: 1.836
+  other_var: 6.539
+  error: -2.65
+  rating_scale: 2.6666666666666665
+  title: 2020 United States Senate election in New Mexico
+  revid: 1382578748
+- id: senate:NC:2020
+  year: 2020
+  chamber: senate
+  state: NC
+  d: Cal Cunningham
+  d_party: D
+  r: Thom Tillis
+  actual: -1.83
+  poll_avg: 4.98
+  poll_sd: 2.21
+  n_polls: 97
+  n_eff: 37.38
+  other_var: 1.374
+  error: -6.8
+  rating_scale: 0.5
+  title: 2020 United States Senate election in North Carolina
+  revid: 1382826488
+- id: senate:OK:2020
+  year: 2020
+  chamber: senate
+  state: OK
+  d: Abby Broyles
+  d_party: D
+  r: Jim Inhofe
+  actual: -31.53
+  poll_avg: -20.76
+  poll_sd: 7.71
+  n_polls: 4
+  n_eff: 1.38
+  other_var: 2.468
+  error: -10.76
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Oklahoma
+  revid: 1382601996
+- id: senate:OR:2020
+  year: 2020
+  chamber: senate
+  state: OR
+  d: Jeff Merkley
+  d_party: D
+  r: Jo Rae Perkins
+  actual: 18.27
+  poll_avg: 22.35
+  poll_sd: 9.54
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 12.993
+  error: -4.08
+  rating_scale: 3.0
+  title: 2020 United States Senate election in Oregon
+  revid: 1382605553
+- id: senate:SC:2020
+  year: 2020
+  chamber: senate
+  state: SC
+  d: Jaime Harrison
+  d_party: D
+  r: Lindsey Graham
+  actual: -10.42
+  poll_avg: -2.77
+  poll_sd: 3.57
+  n_polls: 30
+  n_eff: 8.723
+  other_var: 2.494
+  error: -7.65
+  rating_scale: -0.5
+  title: 2020 United States Senate election in South Carolina
+  revid: 1382624650
+- id: senate:SD:2020
+  year: 2020
+  chamber: senate
+  state: SD
+  d: Daniel Ahlers
+  d_party: D
+  r: Mike Rounds
+  actual: -31.47
+  poll_avg: -17.89
+  poll_sd: 9.96
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 21.102
+  error: -13.58
+  rating_scale: -3.0
+  title: 2020 United States Senate election in South Dakota
+  revid: 1382627410
+- id: senate:TN:2020
+  year: 2020
+  chamber: senate
+  state: TN
+  d: Marquita Bradshaw
+  d_party: D
+  r: Bill Hagerty
+  actual: -27.77
+  poll_avg: -21.34
+  poll_sd: 9.75
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 17.068
+  error: -6.43
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Tennessee
+  revid: 1382632716
+- id: senate:TX:2020
+  year: 2020
+  chamber: senate
+  state: TX
+  d: MJ Hegar
+  d_party: D
+  r: John Cornyn
+  actual: -9.89
+  poll_avg: -6.1
+  poll_sd: 2.55
+  n_polls: 49
+  n_eff: 19.048
+  other_var: 1.054
+  error: -3.8
+  rating_scale: -1.0
+  title: 2020 United States Senate election in Texas
+  revid: 1382639321
+- id: senate:VA:2020
+  year: 2020
+  chamber: senate
+  state: VA
+  d: Mark Warner
+  d_party: D
+  r: Daniel Gade
+  actual: 12.1
+  poll_avg: 17.54
+  poll_sd: 3.66
+  n_polls: 13
+  n_eff: 8.021
+  other_var: 2.393
+  error: -5.44
+  rating_scale: 3.0
+  title: 2020 United States Senate election in Virginia
+  revid: 1382658112
+- id: senate:WV:2020
+  year: 2020
+  chamber: senate
+  state: WV
+  d: Paula Jean Swearengin
+  d_party: D
+  r: Shelley Moore Capito
+  actual: -44.49
+  poll_avg: -22.09
+  poll_sd: 10.09
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 23.872
+  error: -22.4
+  rating_scale: -3.0
+  title: 2020 United States Senate election in West Virginia
+  revid: 1382667724
+- id: senate:WY:2020
+  year: 2020
+  chamber: senate
+  state: WY
+  d: Merav Ben-David
+  d_party: D
+  r: Cynthia Lummis
+  actual: -46.27
+  poll_avg: -36.59
+  poll_sd: 9.72
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 16.512
+  error: -9.69
+  rating_scale: -3.0
+  title: 2020 United States Senate election in Wyoming
+  revid: 1382679224
+- id: senate:AZ:2020
+  year: 2020
+  chamber: senate
+  state: AZ
+  d: Mark Kelly
+  d_party: D
+  r: Martha McSally
+  actual: 2.35
+  poll_avg: 7.37
+  poll_sd: 2.32
+  n_polls: 93
+  n_eff: 32.164
+  other_var: 1.561
+  error: -5.02
+  rating_scale: 0.8333333333333334
+  title: 2020 United States Senate special election in Arizona
+  revid: 1382397268
+- id: governor:DE:2020
+  year: 2020
+  chamber: governor
+  state: DE
+  d: John Carney
+  d_party: D
+  r: Julianne Murray
+  actual: 21.23
+  poll_avg: 35.8
+  poll_sd: 9.61
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 14.356
+  error: -14.57
+  rating_scale: 3.0
+  title: 2020 Delaware gubernatorial election
+  revid: 1382475167
+- id: governor:IN:2020
+  year: 2020
+  chamber: governor
+  state: IN
+  d: Woody Myers
+  d_party: D
+  r: Eric Holcomb
+  actual: -27.61
+  poll_avg: -28.21
+  poll_sd: 6.09
+  n_polls: 5
+  n_eff: 2.861
+  other_var: 8.833
+  error: 0.6
+  rating_scale: -3.0
+  title: 2020 Indiana gubernatorial election
+  revid: 1382505733
+- id: governor:MO:2020
+  year: 2020
+  chamber: governor
+  state: MO
+  d: Nicole Galloway
+  d_party: D
+  r: Mike Parson
+  actual: -16.78
+  poll_avg: -5.43
+  poll_sd: 4.67
+  n_polls: 13
+  n_eff: 5.566
+  other_var: 6.628
+  error: -11.35
+  rating_scale: -1.0
+  title: 2020 Missouri gubernatorial election
+  revid: 1382558960
+- id: governor:MT:2020
+  year: 2020
+  chamber: governor
+  state: MT
+  d: Mike Cooney
+  d_party: D
+  r: Greg Gianforte
+  actual: -13.41
+  poll_avg: -5.02
+  poll_sd: 4.22
+  n_polls: 12
+  n_eff: 5.89
+  other_var: 3.375
+  error: -8.39
+  rating_scale: -0.3333333333333333
+  title: 2020 Montana gubernatorial election
+  revid: 1382562222
+- id: governor:NH:2020
+  year: 2020
+  chamber: governor
+  state: NH
+  d: Dan Feltes
+  d_party: D
+  r: Chris Sununu
+  actual: -32.25
+  poll_avg: -22.32
+  poll_sd: 3.6
+  n_polls: 15
+  n_eff: 7.798
+  other_var: 1.722
+  error: -9.93
+  rating_scale: -2.3333333333333335
+  title: 2020 New Hampshire gubernatorial election
+  revid: 1382571956
+- id: governor:NC:2020
+  year: 2020
+  chamber: governor
+  state: NC
+  d: Roy Cooper
+  d_party: D
+  r: Dan Forest
+  actual: 4.58
+  poll_avg: 12.01
+  poll_sd: 2.65
+  n_polls: 52
+  n_eff: 21.029
+  other_var: 1.959
+  error: -7.43
+  rating_scale: 1.6666666666666667
+  title: 2020 North Carolina gubernatorial election
+  revid: 1382590176
+- id: governor:ND:2020
+  year: 2020
+  chamber: governor
+  state: ND
+  d: Shelley Lenz
+  d_party: D
+  r: Doug Burgum
+  actual: -44.35
+  poll_avg: -40.0
+  poll_sd: 10.07
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 23.375
+  error: -4.35
+  rating_scale: -3.0
+  title: 2020 North Dakota gubernatorial election
+  revid: 1382592605
+- id: governor:UT:2020
+  year: 2020
+  chamber: governor
+  state: UT
+  d: Christopher Peterson
+  d_party: D
+  r: Spencer Cox
+  actual: -34.96
+  poll_avg: -32.72
+  poll_sd: 5.02
+  n_polls: 6
+  n_eff: 3.815
+  other_var: 3.717
+  error: -2.24
+  rating_scale: -3.0
+  title: 2020 Utah gubernatorial election
+  revid: 1382643491
+- id: governor:VT:2020
+  year: 2020
+  chamber: governor
+  state: VT
+  d: David Zuckerman
+  d_party: PROGRESSIVE
+  r: Phil Scott
+  actual: -42.92
+  poll_avg: -39.25
+  poll_sd: 9.89
+  n_polls: 2
+  n_eff: 1.009
+  other_var: 20.482
+  error: -3.67
+  rating_scale: -3.0
+  title: 2020 Vermont gubernatorial election
+  revid: 1382650136
+- id: governor:WA:2020
+  year: 2020
+  chamber: governor
+  state: WA
+  d: Jay Inslee
+  d_party: D
+  r: Loren Culp
+  actual: 13.48
+  poll_avg: 16.28
+  poll_sd: 6.6
+  n_polls: 4
+  n_eff: 2.559
+  other_var: 12.215
+  error: -2.8
+  rating_scale: 3.0
+  title: 2020 Washington gubernatorial election
+  revid: 1382662797
+- id: governor:WV:2020
+  year: 2020
+  chamber: governor
+  state: WV
+  d: Ben Salango
+  d_party: D
+  r: Jim Justice
+  actual: -35.5
+  poll_avg: -17.23
+  poll_sd: 5.57
+  n_polls: 5
+  n_eff: 3.357
+  other_var: 6.773
+  error: -18.27
+  rating_scale: -2.6666666666666665
+  title: 2020 West Virginia gubernatorial election
+  revid: 1382667636
+- id: senate:AL:2022
+  year: 2022
+  chamber: senate
+  state: AL
+  d: Will Boyd
+  d_party: D
+  r: Katie Britt
+  actual: -36.65
+  poll_avg: -31.66
+  poll_sd: 10.34
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 29.009
+  error: -4.99
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Alabama
+  revid: 1382382881
+- id: senate:AZ:2022
+  year: 2022
+  chamber: senate
+  state: AZ
+  d: Mark Kelly
+  d_party: D
+  r: Blake Masters
+  actual: 4.99
+  poll_avg: 3.71
+  poll_sd: 3.13
+  n_polls: 51
+  n_eff: 21.175
+  other_var: 4.72
+  error: 1.29
+  rating_scale: 0.5
+  title: 2022 United States Senate election in Arizona
+  revid: 1382926135
+- id: senate:AR:2022
+  year: 2022
+  chamber: senate
+  state: AR
+  d: Natalie James
+  d_party: D
+  r: John Boozman
+  actual: -35.78
+  poll_avg: -24.18
+  poll_sd: 7.28
+  n_polls: 2
+  n_eff: 1.993
+  other_var: 13.21
+  error: -11.6
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Arkansas
+  revid: 1382404172
+- id: senate:CO:2022
+  year: 2022
+  chamber: senate
+  state: CO
+  d: Michael Bennet
+  d_party: D
+  r: Joe O'Dea
+  actual: 15.05
+  poll_avg: 11.23
+  poll_sd: 4.06
+  n_polls: 18
+  n_eff: 8.619
+  other_var: 6.132
+  error: 3.82
+  rating_scale: 1.6666666666666667
+  title: 2022 United States Senate election in Colorado
+  revid: 1382462892
+- id: senate:CT:2022
+  year: 2022
+  chamber: senate
+  state: CT
+  d: Richard Blumenthal
+  d_party: D
+  r: Leora Levy
+  actual: 14.92
+  poll_avg: 16.75
+  poll_sd: 4.68
+  n_polls: 8
+  n_eff: 4.485
+  other_var: 3.377
+  error: -1.83
+  rating_scale: 3.0
+  title: 2022 United States Senate election in Connecticut
+  revid: 1383127738
+- id: senate:FL:2022
+  year: 2022
+  chamber: senate
+  state: FL
+  d: Val Demings
+  d_party: D
+  r: Marco Rubio
+  actual: -16.59
+  poll_avg: -7.01
+  poll_sd: 3.57
+  n_polls: 27
+  n_eff: 10.403
+  other_var: 3.927
+  error: -9.57
+  rating_scale: -2.0
+  title: 2022 United States Senate election in Florida
+  revid: 1382480805
+- id: senate:GA:2022
+  year: 2022
+  chamber: senate
+  state: GA
+  d: Raphael Warnock
+  d_party: D
+  r: Herschel Walker
+  actual: 0.98
+  poll_avg: 1.76
+  poll_sd: 3.0
+  n_polls: 55
+  n_eff: 22.203
+  other_var: 4.093
+  error: -0.78
+  rating_scale: -0.3333333333333333
+  title: 2022 United States Senate election in Georgia
+  revid: 1382487439
+- id: senate:IL:2022
+  year: 2022
+  chamber: senate
+  state: IL
+  d: Tammy Duckworth
+  d_party: D
+  r: Kathy Salvi
+  actual: 15.58
+  poll_avg: 16.06
+  poll_sd: 5.2
+  n_polls: 7
+  n_eff: 3.768
+  other_var: 5.281
+  error: -0.48
+  rating_scale: 3.0
+  title: 2022 United States Senate election in Illinois
+  revid: 1383129896
+- id: senate:IN:2022
+  year: 2022
+  chamber: senate
+  state: IN
+  d: Thomas McDermott Jr.
+  d_party: D
+  r: Todd Young
+  actual: -21.5
+  poll_avg: -3.1
+  poll_sd: 8.57
+  n_polls: 2
+  n_eff: 1.387
+  other_var: 16.732
+  error: -18.4
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Indiana
+  revid: 1382505872
+- id: senate:IA:2022
+  year: 2022
+  chamber: senate
+  state: IA
+  d: Michael Franken
+  d_party: D
+  r: Chuck Grassley
+  actual: -12.2
+  poll_avg: -9.61
+  poll_sd: 4.68
+  n_polls: 12
+  n_eff: 5.232
+  other_var: 5.846
+  error: -2.59
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Iowa
+  revid: 1382510594
+- id: senate:KS:2022
+  year: 2022
+  chamber: senate
+  state: KS
+  d: Mark Holland
+  d_party: D
+  r: Jerry Moran
+  actual: -23.66
+  poll_avg: -21.37
+  poll_sd: 7.94
+  n_polls: 4
+  n_eff: 1.422
+  other_var: 7.684
+  error: -2.29
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Kansas
+  revid: 1382514270
+- id: senate:LA:2022
+  year: 2022
+  chamber: senate
+  state: LA
+  d: Gary Chambers
+  d_party: D
+  r: John Kennedy
+  actual: -55.04
+  poll_avg: -70.52
+  poll_sd: 8.19
+  n_polls: 2
+  n_eff: 1.691
+  other_var: 20.283
+  error: 15.48
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Louisiana
+  revid: 1382526395
+- id: senate:MD:2022
+  year: 2022
+  chamber: senate
+  state: MD
+  d: Chris Van Hollen
+  d_party: D
+  r: Chris Chaffee
+  actual: 31.74
+  poll_avg: 25.84
+  poll_sd: 9.77
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 17.419
+  error: 5.9
+  rating_scale: 3.0
+  title: 2022 United States Senate election in Maryland
+  revid: 1382536831
+- id: senate:MO:2022
+  year: 2022
+  chamber: senate
+  state: MO
+  d: Trudy Busch Valentine
+  d_party: D
+  r: Eric Schmitt
+  actual: -13.58
+  poll_avg: -11.06
+  poll_sd: 5.05
+  n_polls: 9
+  n_eff: 4.357
+  other_var: 6.468
+  error: -2.52
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Missouri
+  revid: 1383128904
+- id: senate:NV:2022
+  year: 2022
+  chamber: senate
+  state: NV
+  d: Catherine Cortez Masto
+  d_party: D
+  r: Adam Laxalt
+  actual: 0.8
+  poll_avg: 0.53
+  poll_sd: 3.27
+  n_polls: 33
+  n_eff: 16.256
+  other_var: 4.517
+  error: 0.27
+  rating_scale: 0.3333333333333333
+  title: 2022 United States Senate election in Nevada
+  revid: 1382567251
+- id: senate:NH:2022
+  year: 2022
+  chamber: senate
+  state: NH
+  d: Maggie Hassan
+  d_party: D
+  r: Don Bolduc
+  actual: 9.35
+  poll_avg: 5.45
+  poll_sd: 3.72
+  n_polls: 22
+  n_eff: 12.804
+  other_var: 6.384
+  error: 3.9
+  rating_scale: 0.8333333333333334
+  title: 2022 United States Senate election in New Hampshire
+  revid: 1382572079
+- id: senate:NY:2022
+  year: 2022
+  chamber: senate
+  state: NY
+  d: Chuck Schumer
+  d_party: D
+  r: Joe Pinion
+  actual: 14.08
+  poll_avg: 17.47
+  poll_sd: 3.57
+  n_polls: 16
+  n_eff: 10.76
+  other_var: 4.202
+  error: -3.4
+  rating_scale: 3.0
+  title: 2022 United States Senate election in New York
+  revid: 1382929022
+- id: senate:NC:2022
+  year: 2022
+  chamber: senate
+  state: NC
+  d: Cheri Beasley
+  d_party: D
+  r: Ted Budd
+  actual: -3.3
+  poll_avg: -2.83
+  poll_sd: 3.43
+  n_polls: 27
+  n_eff: 11.295
+  other_var: 3.566
+  error: -0.47
+  rating_scale: -0.8333333333333334
+  title: 2022 United States Senate election in North Carolina
+  revid: 1382840368
+- id: senate:OH:2022
+  year: 2022
+  chamber: senate
+  state: OH
+  d: Tim Ryan
+  d_party: D
+  r: JD Vance
+  actual: -6.11
+  poll_avg: -1.89
+  poll_sd: 3.47
+  n_polls: 40
+  n_eff: 20.723
+  other_var: 6.936
+  error: -4.23
+  rating_scale: -1.0
+  title: 2022 United States Senate election in Ohio
+  revid: 1382599141
+- id: senate:OK:2022
+  year: 2022
+  chamber: senate
+  state: OK
+  d: Madison Horn
+  d_party: D
+  r: James Lankford
+  actual: -33.41
+  poll_avg: -24.0
+  poll_sd: 5.92
+  n_polls: 10
+  n_eff: 2.824
+  other_var: 6.539
+  error: -9.4
+  rating_scale: -3.0
+  title: 2022 United States Senate election in Oklahoma
+  revid: 1382602126
+- id: senate:OR:2022
+  year: 2022
+  chamber: senate
+  state: OR
+  d: Ron Wyden
+  d_party: D
+  r: Jo Rae Perkins
+  actual: 15.41
+  poll_avg: 19.88
+  poll_sd: 5.9
+  n_polls: 4
+  n_eff: 2.761
+  other_var: 5.653
+  error: -4.47
+  rating_scale: 3.0
+  title: 2022 United States Senate election in Oregon
+  revid: 1382605642
+- id: senate:PA:2022
+  year: 2022
+  chamber: senate
+  state: PA
+  d: John Fetterman
+  d_party: D
+  r: Mehmet Oz
+  actual: 5.04
+  poll_avg: 3.29
+  poll_sd: 3.14
+  n_polls: 52
+  n_eff: 21.134
+  other_var: 4.811
+  error: 1.74
+  rating_scale: -0.3333333333333333
+  title: 2022 United States Senate election in Pennsylvania
+  revid: 1383006396
+- id: senate:SC:2022
+  year: 2022
+  chamber: senate
+  state: SC
+  d: Krystle Matthews
+  d_party: D
+  r: Tim Scott
+  actual: -25.9
+  poll_avg: -20.59
+  poll_sd: 9.95
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 21.092
+  error: -5.31
+  rating_scale: -3.0
+  title: 2022 United States Senate election in South Carolina
+  revid: 1382624743
+- id: senate:SD:2022
+  year: 2022
+  chamber: senate
+  state: SD
+  d: Brian Bengs
+  d_party: D
+  r: John Thune
+  actual: -45.39
+  poll_avg: -31.25
+  poll_sd: 8.86
+  n_polls: 2
+  n_eff: 1.285
+  other_var: 17.397
+  error: -14.15
+  rating_scale: -3.0
+  title: 2022 United States Senate election in South Dakota
+  revid: 1382627537
+- id: senate:UT:2022
+  year: 2022
+  chamber: senate
+  state: UT
+  d: Evan McMullin
+  d_party: IND
+  r: Mike Lee
+  actual: -10.85
+  poll_avg: -11.41
+  poll_sd: 4.73
+  n_polls: 17
+  n_eff: 4.43
+  other_var: 3.658
+  error: 0.56
+  rating_scale: -2.0
+  title: 2022 United States Senate election in Utah
+  revid: 1382643645
+- id: senate:VT:2022
+  year: 2022
+  chamber: senate
+  state: VT
+  d: Peter Welch
+  d_party: D
+  r: Gerald Malloy
+  actual: 41.91
+  poll_avg: 34.28
+  poll_sd: 7.19
+  n_polls: 3
+  n_eff: 2.103
+  other_var: 13.814
+  error: 7.63
+  rating_scale: 3.0
+  title: 2022 United States Senate election in Vermont
+  revid: 1382650356
+- id: senate:WA:2022
+  year: 2022
+  chamber: senate
+  state: WA
+  d: Patty Murray
+  d_party: D
+  r: Tiffany Smiley
+  actual: 14.55
+  poll_avg: 7.99
+  poll_sd: 3.96
+  n_polls: 23
+  n_eff: 12.277
+  other_var: 7.997
+  error: 6.56
+  rating_scale: 2.0
+  title: 2022 United States Senate election in Washington
+  revid: 1382891519
+- id: senate:WI:2022
+  year: 2022
+  chamber: senate
+  state: WI
+  d: Mandela Barnes
+  d_party: D
+  r: Ron Johnson
+  actual: -1.01
+  poll_avg: -2.72
+  poll_sd: 3.29
+  n_polls: 29
+  n_eff: 13.669
+  other_var: 3.782
+  error: 1.71
+  rating_scale: -0.8333333333333334
+  title: 2022 United States Senate election in Wisconsin
+  revid: 1382675159
+- id: senate:OK:2022
+  year: 2022
+  chamber: senate
+  state: OK
+  d: Kendra Horn
+  d_party: D
+  r: Markwayne Mullin
+  actual: -27.35
+  poll_avg: -18.19
+  poll_sd: 5.92
+  n_polls: 10
+  n_eff: 2.824
+  other_var: 6.539
+  error: -9.16
+  rating_scale: -3.0
+  title: 2022 United States Senate special election in Oklahoma
+  revid: 1382602138
+- id: governor:AL:2022
+  year: 2022
+  chamber: governor
+  state: AL
+  d: Yolanda Rochelle Flowers
+  d_party: D
+  r: Kay Ivey
+  actual: -39.27
+  poll_avg: -38.72
+  poll_sd: 10.34
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 29.009
+  error: -0.54
+  rating_scale: -3.0
+  title: 2022 Alabama gubernatorial election
+  revid: 1382382819
+- id: governor:AK:2022
+  year: 2022
+  chamber: governor
+  state: AK
+  d: Les Gara
+  d_party: D
+  r: Mike Dunleavy
+  actual: -35.01
+  poll_avg: -28.42
+  poll_sd: 7.31
+  n_polls: 4
+  n_eff: 1.947
+  other_var: 12.603
+  error: -6.58
+  rating_scale: -2.0
+  title: 2022 Alaska gubernatorial election
+  revid: 1382385963
+- id: governor:AZ:2022
+  year: 2022
+  chamber: governor
+  state: AZ
+  d: Katie Hobbs
+  d_party: D
+  r: Kari Lake
+  actual: 0.67
+  poll_avg: -1.21
+  poll_sd: 3.14
+  n_polls: 45
+  n_eff: 20.625
+  other_var: 4.708
+  error: 1.88
+  rating_scale: -0.3333333333333333
+  title: 2022 Arizona gubernatorial election
+  revid: 1382397328
+- id: governor:AR:2022
+  year: 2022
+  chamber: governor
+  state: AR
+  d: Chris Jones
+  d_party: D
+  r: Sarah Huckabee Sanders
+  actual: -28.29
+  poll_avg: -20.38
+  poll_sd: 6.97
+  n_polls: 5
+  n_eff: 2.029
+  other_var: 9.476
+  error: -7.91
+  rating_scale: -3.0
+  title: 2022 Arkansas gubernatorial election
+  revid: 1382404085
+- id: governor:CA:2022
+  year: 2022
+  chamber: governor
+  state: CA
+  d: Gavin Newsom
+  d_party: D
+  r: Brian Dahle
+  actual: 18.36
+  poll_avg: 21.97
+  poll_sd: 4.25
+  n_polls: 8
+  n_eff: 5.257
+  other_var: 2.052
+  error: -3.61
+  rating_scale: 3.0
+  title: 2022 California gubernatorial election
+  revid: 1382413055
+- id: governor:CO:2022
+  year: 2022
+  chamber: governor
+  state: CO
+  d: Jared Polis
+  d_party: D
+  r: Heidi Ganahl
+  actual: 19.8
+  poll_avg: 15.81
+  poll_sd: 4.11
+  n_polls: 15
+  n_eff: 7.827
+  other_var: 5.648
+  error: 3.99
+  rating_scale: 3.0
+  title: 2022 Colorado gubernatorial election
+  revid: 1382462825
+- id: governor:CT:2022
+  year: 2022
+  chamber: governor
+  state: CT
+  d: Ned Lamont
+  d_party: D
+  r: Bob Stefanowski
+  actual: 13.05
+  poll_avg: 17.28
+  poll_sd: 4.22
+  n_polls: 9
+  n_eff: 6.023
+  other_var: 3.694
+  error: -4.23
+  rating_scale: 2.6666666666666665
+  title: 2022 Connecticut gubernatorial election
+  revid: 1382470298
+- id: governor:FL:2022
+  year: 2022
+  chamber: governor
+  state: FL
+  d: Charlie Crist
+  d_party: D
+  r: Ron DeSantis
+  actual: -19.53
+  poll_avg: -10.55
+  poll_sd: 3.24
+  n_polls: 34
+  n_eff: 15.011
+  other_var: 3.968
+  error: -8.98
+  rating_scale: -2.3333333333333335
+  title: 2022 Florida gubernatorial election
+  revid: 1382999505
+- id: governor:GA:2022
+  year: 2022
+  chamber: governor
+  state: GA
+  d: Stacey Abrams
+  d_party: D
+  r: Brian Kemp
+  actual: -7.59
+  poll_avg: -6.49
+  poll_sd: 2.84
+  n_polls: 54
+  n_eff: 21.099
+  other_var: 3.022
+  error: -1.1
+  rating_scale: -1.3333333333333333
+  title: 2022 Georgia gubernatorial election
+  revid: 1382487372
+- id: governor:IL:2022
+  year: 2022
+  chamber: governor
+  state: IL
+  d: JB Pritzker
+  d_party: D
+  r: Darren Bailey
+  actual: 12.89
+  poll_avg: 15.48
+  poll_sd: 4.48
+  n_polls: 14
+  n_eff: 5.516
+  other_var: 4.758
+  error: -2.59
+  rating_scale: 3.0
+  title: 2022 Illinois gubernatorial election
+  revid: 1382499183
+- id: governor:IA:2022
+  year: 2022
+  chamber: governor
+  state: IA
+  d: Deidre DeJear
+  d_party: D
+  r: Kim Reynolds
+  actual: -18.98
+  poll_avg: -16.82
+  poll_sd: 4.81
+  n_polls: 9
+  n_eff: 4.777
+  other_var: 5.629
+  error: -2.16
+  rating_scale: -3.0
+  title: 2022 Iowa gubernatorial election
+  revid: 1382510530
+- id: governor:KS:2022
+  year: 2022
+  chamber: governor
+  state: KS
+  d: Laura Kelly
+  d_party: D
+  r: Derek Schmidt
+  actual: 2.28
+  poll_avg: 5.06
+  poll_sd: 7.54
+  n_polls: 5
+  n_eff: 1.602
+  other_var: 7.663
+  error: -2.78
+  rating_scale: -0.3333333333333333
+  title: 2022 Kansas gubernatorial election
+  revid: 1382514242
+- id: governor:ME:2022
+  year: 2022
+  chamber: governor
+  state: ME
+  d: Janet Mills
+  d_party: D
+  r: Paul LePage
+  actual: 13.49
+  poll_avg: 6.8
+  poll_sd: 6.19
+  n_polls: 6
+  n_eff: 2.362
+  other_var: 4.441
+  error: 6.69
+  rating_scale: 1.0
+  title: 2022 Maine gubernatorial election
+  revid: 1382530895
+- id: governor:MD:2022
+  year: 2022
+  chamber: governor
+  state: MD
+  d: Wes Moore
+  d_party: D
+  r: Dan Cox
+  actual: 33.54
+  poll_avg: 35.41
+  poll_sd: 7.52
+  n_polls: 3
+  n_eff: 1.604
+  other_var: 7.395
+  error: -1.87
+  rating_scale: 3.0
+  title: 2022 Maryland gubernatorial election
+  revid: 1382536780
+- id: governor:MA:2022
+  year: 2022
+  chamber: governor
+  state: MA
+  d: Maura Healey
+  d_party: D
+  r: Geoff Diehl
+  actual: 29.67
+  poll_avg: 30.53
+  poll_sd: 4.94
+  n_polls: 8
+  n_eff: 3.977
+  other_var: 3.737
+  error: -0.86
+  rating_scale: 3.0
+  title: 2022 Massachusetts gubernatorial election
+  revid: 1382543722
+- id: governor:MI:2022
+  year: 2022
+  chamber: governor
+  state: MI
+  d: Gretchen Whitmer
+  d_party: D
+  r: Tudor Dixon
+  actual: 10.7
+  poll_avg: 7.0
+  poll_sd: 3.37
+  n_polls: 35
+  n_eff: 18.3
+  other_var: 5.758
+  error: 3.7
+  rating_scale: 0.8333333333333334
+  title: 2022 Michigan gubernatorial election
+  revid: 1382547632
+- id: governor:MN:2022
+  year: 2022
+  chamber: governor
+  state: MN
+  d: Tim Walz
+  d_party: D
+  r: Scott Jensen
+  actual: 7.91
+  poll_avg: 7.64
+  poll_sd: 4.67
+  n_polls: 12
+  n_eff: 5.121
+  other_var: 5.423
+  error: 0.27
+  rating_scale: 1.6666666666666667
+  title: 2022 Minnesota gubernatorial election
+  revid: 1382552023
+- id: governor:NE:2022
+  year: 2022
+  chamber: governor
+  state: NE
+  d: Carol Blood
+  d_party: D
+  r: Jim Pillen
+  actual: -24.41
+  poll_avg: -5.1
+  poll_sd: 10.03
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 22.563
+  error: -19.32
+  rating_scale: -3.0
+  title: 2022 Nebraska gubernatorial election
+  revid: 1382564812
+- id: governor:NV:2022
+  year: 2022
+  chamber: governor
+  state: NV
+  d: Steve Sisolak
+  d_party: D
+  r: Joe Lombardo
+  actual: -1.57
+  poll_avg: -0.51
+  poll_sd: 3.28
+  n_polls: 31
+  n_eff: 15.616
+  other_var: 4.409
+  error: -1.06
+  rating_scale: -0.3333333333333333
+  title: 2022 Nevada gubernatorial election
+  revid: 1382567197
+- id: governor:NH:2022
+  year: 2022
+  chamber: governor
+  state: NH
+  d: Tom Sherman
+  d_party: D
+  r: Chris Sununu
+  actual: -15.76
+  poll_avg: -15.76
+  poll_sd: 3.61
+  n_polls: 20
+  n_eff: 11.642
+  other_var: 5.012
+  error: 0.0
+  rating_scale: -3.0
+  title: 2022 New Hampshire gubernatorial election
+  revid: 1382572029
+- id: governor:NM:2022
+  year: 2022
+  chamber: governor
+  state: NM
+  d: Michelle Lujan Grisham
+  d_party: D
+  r: Mark Ronchetti
+  actual: 6.54
+  poll_avg: 6.78
+  poll_sd: 4.68
+  n_polls: 13
+  n_eff: 4.845
+  other_var: 4.655
+  error: -0.24
+  rating_scale: 0.8333333333333334
+  title: 2022 New Mexico gubernatorial election
+  revid: 1382578805
+- id: governor:NY:2022
+  year: 2022
+  chamber: governor
+  state: NY
+  d: Kathy Hochul
+  d_party: D
+  r: Lee Zeldin
+  actual: 6.4
+  poll_avg: 8.47
+  poll_sd: 3.49
+  n_polls: 25
+  n_eff: 14.014
+  other_var: 5.284
+  error: -2.07
+  rating_scale: 2.0
+  title: 2022 New York gubernatorial election
+  revid: 1382585251
+- id: governor:OH:2022
+  year: 2022
+  chamber: governor
+  state: OH
+  d: Nan Whaley
+  d_party: D
+  r: Mike DeWine
+  actual: -25.08
+  poll_avg: -20.18
+  poll_sd: 3.48
+  n_polls: 35
+  n_eff: 20.529
+  other_var: 6.919
+  error: -4.9
+  rating_scale: -3.0
+  title: 2022 Ohio gubernatorial election
+  revid: 1382599078
+- id: governor:OK:2022
+  year: 2022
+  chamber: governor
+  state: OK
+  d: Joy Hofmeister
+  d_party: D
+  r: Kevin Stitt
+  actual: -14.05
+  poll_avg: -4.65
+  poll_sd: 4.52
+  n_polls: 17
+  n_eff: 5.961
+  other_var: 6.153
+  error: -9.4
+  rating_scale: -2.0
+  title: 2022 Oklahoma gubernatorial election
+  revid: 1382602055
+- id: governor:OR:2022
+  year: 2022
+  chamber: governor
+  state: OR
+  d: Tina Kotek
+  d_party: D
+  r: Christine Drazan
+  actual: 3.78
+  poll_avg: 3.34
+  poll_sd: 4.21
+  n_polls: 17
+  n_eff: 8.217
+  other_var: 7.004
+  error: 0.44
+  rating_scale: 0.3333333333333333
+  title: 2022 Oregon gubernatorial election
+  revid: 1382605578
+- id: governor:PA:2022
+  year: 2022
+  chamber: governor
+  state: PA
+  d: Josh Shapiro
+  d_party: D
+  r: Doug Mastriano
+  actual: 15.04
+  poll_avg: 13.3
+  poll_sd: 3.03
+  n_polls: 49
+  n_eff: 22.221
+  other_var: 4.289
+  error: 1.74
+  rating_scale: 1.6666666666666667
+  title: 2022 Pennsylvania gubernatorial election
+  revid: 1383006299
+- id: governor:RI:2022
+  year: 2022
+  chamber: governor
+  state: RI
+  d: Dan McKee
+  d_party: D
+  r: Ashley Kalus
+  actual: 19.69
+  poll_avg: 15.53
+  poll_sd: 6.71
+  n_polls: 3
+  n_eff: 2.239
+  other_var: 9.355
+  error: 4.16
+  rating_scale: 2.6666666666666665
+  title: 2022 Rhode Island gubernatorial election
+  revid: 1382619397
+- id: governor:SC:2022
+  year: 2022
+  chamber: governor
+  state: SC
+  d: Joe Cunningham
+  d_party: D
+  r: Henry McMaster
+  actual: -17.6
+  poll_avg: -5.89
+  poll_sd: 6.56
+  n_polls: 4
+  n_eff: 3.648
+  other_var: 20.637
+  error: -11.71
+  rating_scale: -3.0
+  title: 2022 South Carolina gubernatorial election
+  revid: 1382624701
+- id: governor:SD:2022
+  year: 2022
+  chamber: governor
+  state: SD
+  d: Jamie Smith
+  d_party: D
+  r: Kristi Noem
+  actual: -27.6
+  poll_avg: -16.66
+  poll_sd: 7.93
+  n_polls: 2
+  n_eff: 1.387
+  other_var: 6.242
+  error: -10.93
+  rating_scale: -3.0
+  title: 2022 South Dakota gubernatorial election
+  revid: 1382627470
+- id: governor:TN:2022
+  year: 2022
+  chamber: governor
+  state: TN
+  d: Jason Martin
+  d_party: D
+  r: Bill Lee
+  actual: -32.7
+  poll_avg: -29.58
+  poll_sd: 10.17
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 25.49
+  error: -3.12
+  rating_scale: -3.0
+  title: 2022 Tennessee gubernatorial election
+  revid: 1382632744
+- id: governor:TX:2022
+  year: 2022
+  chamber: governor
+  state: TX
+  d: Beto O'Rourke
+  d_party: D
+  r: Greg Abbott
+  actual: -11.04
+  poll_avg: -7.94
+  poll_sd: 3.32
+  n_polls: 26
+  n_eff: 11.889
+  other_var: 3.173
+  error: -3.1
+  rating_scale: -2.3333333333333335
+  title: 2022 Texas gubernatorial election
+  revid: 1382639540
+- id: governor:VT:2022
+  year: 2022
+  chamber: governor
+  state: VT
+  d: Brenda Siegel
+  d_party: D
+  r: Phil Scott
+  actual: -49.52
+  poll_avg: -38.97
+  poll_sd: 7.36
+  n_polls: 4
+  n_eff: 2.001
+  other_var: 14.476
+  error: -10.55
+  rating_scale: -3.0
+  title: 2022 Vermont gubernatorial election
+  revid: 1382650281
+- id: governor:WI:2022
+  year: 2022
+  chamber: governor
+  state: WI
+  d: Tony Evers
+  d_party: D
+  r: Tim Michels
+  actual: 3.43
+  poll_avg: 0.53
+  poll_sd: 3.29
+  n_polls: 27
+  n_eff: 12.185
+  other_var: 3.125
+  error: 2.9
+  rating_scale: -0.3333333333333333
+  title: 2022 Wisconsin gubernatorial election
+  revid: 1382675047
+- id: senate:AZ:2024
+  year: 2024
+  chamber: senate
+  state: AZ
+  d: Ruben Gallego
+  d_party: D
+  r: Kari Lake
+  actual: 2.46
+  poll_avg: 6.89
+  poll_sd: 2.56
+  n_polls: 76
+  n_eff: 31.597
+  other_var: 2.667
+  error: -4.43
+  rating_scale: 1.0
+  title: 2024 United States Senate election in Arizona
+  revid: 1382397629
+- id: senate:CT:2024
+  year: 2024
+  chamber: senate
+  state: CT
+  d: Chris Murphy
+  d_party: D
+  r: Matthew Corey
+  actual: 19.2
+  poll_avg: 19.43
+  poll_sd: 9.69
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 15.875
+  error: -0.23
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Connecticut
+  revid: 1382470573
+- id: senate:DE:2024
+  year: 2024
+  chamber: senate
+  state: DE
+  d: Lisa Blunt Rochester
+  d_party: D
+  r: Eric Hansen
+  actual: 17.78
+  poll_avg: 22.87
+  poll_sd: 10.31
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 28.3
+  error: -5.09
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Delaware
+  revid: 1382475355
+- id: senate:IN:2024
+  year: 2024
+  chamber: senate
+  state: IN
+  d: Valerie McCray
+  d_party: D
+  r: Jim Banks
+  actual: -20.4
+  poll_avg: -13.71
+  poll_sd: 5.8
+  n_polls: 4
+  n_eff: 3.107
+  other_var: 7.576
+  error: -6.69
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Indiana
+  revid: 1382506009
+- id: senate:ME:2024
+  year: 2024
+  chamber: senate
+  state: ME
+  d: Angus King
+  d_party: IND
+  r: Demi Kouzounas
+  actual: 20.09
+  poll_avg: 25.23
+  poll_sd: 6.44
+  n_polls: 4
+  n_eff: 2.126
+  other_var: 4.006
+  error: -5.14
+  rating_scale: null
+  title: 2024 United States Senate election in Maine
+  revid: 1382531026
+- id: senate:MD:2024
+  year: 2024
+  chamber: senate
+  state: MD
+  d: Angela Alsobrooks
+  d_party: D
+  r: Larry Hogan
+  actual: 12.11
+  poll_avg: 14.63
+  poll_sd: 3.67
+  n_polls: 16
+  n_eff: 8.053
+  other_var: 2.53
+  error: -2.52
+  rating_scale: 2.0
+  title: 2024 United States Senate election in Maryland
+  revid: 1382536909
+- id: senate:MA:2024
+  year: 2024
+  chamber: senate
+  state: MA
+  d: Elizabeth Warren
+  d_party: D
+  r: John Deaton
+  actual: 19.85
+  poll_avg: 24.88
+  poll_sd: 4.27
+  n_polls: 9
+  n_eff: 5.44
+  other_var: 2.704
+  error: -5.03
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Massachusetts
+  revid: 1382543843
+- id: senate:MI:2024
+  year: 2024
+  chamber: senate
+  state: MI
+  d: Elissa Slotkin
+  d_party: D
+  r: Mike Rogers
+  actual: 0.35
+  poll_avg: 5.32
+  poll_sd: 2.37
+  n_polls: 89
+  n_eff: 36.71
+  other_var: 2.115
+  error: -4.96
+  rating_scale: 0.5
+  title: 2024 United States Senate election in Michigan
+  revid: 1382547781
+- id: senate:MN:2024
+  year: 2024
+  chamber: senate
+  state: MN
+  d: Amy Klobuchar
+  d_party: D
+  r: Royce White
+  actual: 16.24
+  poll_avg: 15.74
+  poll_sd: 3.97
+  n_polls: 17
+  n_eff: 6.536
+  other_var: 2.637
+  error: 0.49
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Minnesota
+  revid: 1383075750
+- id: senate:MS:2024
+  year: 2024
+  chamber: senate
+  state: MS
+  d: Ty Pinkins
+  d_party: D
+  r: Roger Wicker
+  actual: -25.62
+  poll_avg: -17.57
+  poll_sd: 10.5
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 32.199
+  error: -8.06
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Mississippi
+  revid: 1382555351
+- id: senate:MO:2024
+  year: 2024
+  chamber: senate
+  state: MO
+  d: Lucas Kunce
+  d_party: D
+  r: Josh Hawley
+  actual: -14.1
+  poll_avg: -8.81
+  poll_sd: 4.99
+  n_polls: 10
+  n_eff: 4.696
+  other_var: 7.114
+  error: -5.28
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Missouri
+  revid: 1382559209
+- id: senate:MT:2024
+  year: 2024
+  chamber: senate
+  state: MT
+  d: Jon Tester
+  d_party: D
+  r: Tim Sheehy
+  actual: -7.28
+  poll_avg: -3.26
+  poll_sd: 5.21
+  n_polls: 17
+  n_eff: 3.646
+  other_var: 4.677
+  error: -4.02
+  rating_scale: -0.8333333333333334
+  title: 2024 United States Senate election in Montana
+  revid: 1382562372
+- id: senate:NE:2024
+  year: 2024
+  chamber: senate
+  state: NE
+  d: Dan Osborn
+  d_party: IND
+  r: Deb Fischer
+  actual: -6.69
+  poll_avg: -2.79
+  poll_sd: 4.71
+  n_polls: 17
+  n_eff: 4.852
+  other_var: 5.008
+  error: -3.9
+  rating_scale: -1.0
+  title: 2024 United States Senate election in Nebraska
+  revid: 1382564902
+- id: senate:NV:2024
+  year: 2024
+  chamber: senate
+  state: NV
+  d: Jacky Rosen
+  d_party: D
+  r: Sam Brown
+  actual: 1.75
+  poll_avg: 7.88
+  poll_sd: 2.92
+  n_polls: 59
+  n_eff: 20.435
+  other_var: 3.345
+  error: -6.14
+  rating_scale: 1.0
+  title: 2024 United States Senate election in Nevada
+  revid: 1382567308
+- id: senate:NJ:2024
+  year: 2024
+  chamber: senate
+  state: NJ
+  d: Andy Kim
+  d_party: D
+  r: Curtis Bashaw
+  actual: 9.86
+  poll_avg: 21.93
+  poll_sd: 6.19
+  n_polls: 7
+  n_eff: 2.658
+  other_var: 8.045
+  error: -12.08
+  rating_scale: 3.0
+  title: 2024 United States Senate election in New Jersey
+  revid: 1382576689
+- id: senate:NM:2024
+  year: 2024
+  chamber: senate
+  state: NM
+  d: Martin Heinrich
+  d_party: D
+  r: Nella Domenici
+  actual: 10.11
+  poll_avg: 12.72
+  poll_sd: 6.56
+  n_polls: 10
+  n_eff: 2.147
+  other_var: 5.905
+  error: -2.6
+  rating_scale: 3.0
+  title: 2024 United States Senate election in New Mexico
+  revid: 1382578883
+- id: senate:NY:2024
+  year: 2024
+  chamber: senate
+  state: NY
+  d: Kirsten Gillibrand
+  d_party: D
+  r: Mike Sapraicone
+  actual: 18.41
+  poll_avg: 24.91
+  poll_sd: 4.69
+  n_polls: 9
+  n_eff: 5.157
+  other_var: 5.727
+  error: -6.5
+  rating_scale: 3.0
+  title: 2024 United States Senate election in New York
+  revid: 1382585490
+- id: senate:ND:2024
+  year: 2024
+  chamber: senate
+  state: ND
+  d: Katrina Christiansen
+  d_party: D
+  r: Kevin Cramer
+  actual: -33.03
+  poll_avg: -24.73
+  poll_sd: 6.87
+  n_polls: 5
+  n_eff: 2.556
+  other_var: 15.776
+  error: -8.3
+  rating_scale: -3.0
+  title: 2024 United States Senate election in North Dakota
+  revid: 1382592773
+- id: senate:OH:2024
+  year: 2024
+  chamber: senate
+  state: OH
+  d: Sherrod Brown
+  d_party: D
+  r: Bernie Moreno
+  actual: -3.75
+  poll_avg: 0.45
+  poll_sd: 3.44
+  n_polls: 24
+  n_eff: 10.714
+  other_var: 3.23
+  error: -4.2
+  rating_scale: -0.3333333333333333
+  title: 2024 United States Senate election in Ohio
+  revid: 1383113423
+- id: senate:PA:2024
+  year: 2024
+  chamber: senate
+  state: PA
+  d: Bob Casey Jr.
+  d_party: D
+  r: Dave McCormick
+  actual: -0.22
+  poll_avg: 4.23
+  poll_sd: 2.31
+  n_polls: 103
+  n_eff: 37.452
+  other_var: 1.832
+  error: -4.45
+  rating_scale: 0.5
+  title: 2024 United States Senate election in Pennsylvania
+  revid: 1382613959
+- id: senate:RI:2024
+  year: 2024
+  chamber: senate
+  state: RI
+  d: Sheldon Whitehouse
+  d_party: D
+  r: Patricia Morgan
+  actual: 20.1
+  poll_avg: 16.91
+  poll_sd: 6.5
+  n_polls: 5
+  n_eff: 2.216
+  other_var: 6.321
+  error: 3.19
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Rhode Island
+  revid: 1382619556
+- id: senate:TN:2024
+  year: 2024
+  chamber: senate
+  state: TN
+  d: Gloria Johnson
+  d_party: D
+  r: Marsha Blackburn
+  actual: -30.25
+  poll_avg: -22.6
+  poll_sd: 5.79
+  n_polls: 5
+  n_eff: 3.047
+  other_var: 6.942
+  error: -7.66
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Tennessee
+  revid: 1382632933
+- id: senate:TX:2024
+  year: 2024
+  chamber: senate
+  state: TX
+  d: Colin Allred
+  d_party: D
+  r: Ted Cruz
+  actual: -8.71
+  poll_avg: -3.29
+  poll_sd: 3.05
+  n_polls: 39
+  n_eff: 16.376
+  other_var: 3.196
+  error: -5.42
+  rating_scale: -0.8333333333333334
+  title: 2024 United States Senate election in Texas
+  revid: 1382640033
+- id: senate:UT:2024
+  year: 2024
+  chamber: senate
+  state: UT
+  d: Caroline Gleich
+  d_party: D
+  r: John Curtis
+  actual: -32.64
+  poll_avg: -36.88
+  poll_sd: 5.99
+  n_polls: 5
+  n_eff: 2.672
+  other_var: 5.786
+  error: 4.24
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Utah
+  revid: 1382643809
+- id: senate:VT:2024
+  year: 2024
+  chamber: senate
+  state: VT
+  d: Bernie Sanders
+  d_party: IND
+  r: Gerald Malloy
+  actual: 32.64
+  poll_avg: 40.66
+  poll_sd: 9.11
+  n_polls: 2
+  n_eff: 1.043
+  other_var: 8.214
+  error: -8.02
+  rating_scale: null
+  title: 2024 United States Senate election in Vermont
+  revid: 1382650472
+- id: senate:VA:2024
+  year: 2024
+  chamber: senate
+  state: VA
+  d: Tim Kaine
+  d_party: D
+  r: Hung Cao
+  actual: 8.95
+  poll_avg: 11.92
+  poll_sd: 4.1
+  n_polls: 17
+  n_eff: 6.854
+  other_var: 4.185
+  error: -2.97
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Virginia
+  revid: 1382658432
+- id: senate:WA:2024
+  year: 2024
+  chamber: senate
+  state: WA
+  d: Maria Cantwell
+  d_party: D
+  r: Raul Garcia
+  actual: 18.5
+  poll_avg: 21.48
+  poll_sd: 7.06
+  n_polls: 5
+  n_eff: 2.083
+  other_var: 11.635
+  error: -2.97
+  rating_scale: 3.0
+  title: 2024 United States Senate election in Washington
+  revid: 1382725359
+- id: senate:WV:2024
+  year: 2024
+  chamber: senate
+  state: WV
+  d: Glenn Elliott
+  d_party: D
+  r: Jim Justice
+  actual: -42.48
+  poll_avg: -37.96
+  poll_sd: 10.39
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 30.025
+  error: -4.52
+  rating_scale: -3.0
+  title: 2024 United States Senate election in West Virginia
+  revid: 1382667909
+- id: senate:WI:2024
+  year: 2024
+  chamber: senate
+  state: WI
+  d: Tammy Baldwin
+  d_party: D
+  r: Eric Hovde
+  actual: 0.87
+  poll_avg: 3.99
+  poll_sd: 2.53
+  n_polls: 74
+  n_eff: 29.493
+  other_var: 2.368
+  error: -3.13
+  rating_scale: 0.5
+  title: 2024 United States Senate election in Wisconsin
+  revid: 1382675420
+- id: senate:WY:2024
+  year: 2024
+  chamber: senate
+  state: WY
+  d: Scott Morrow
+  d_party: D
+  r: John Barrasso
+  actual: -51.38
+  poll_avg: -43.93
+  poll_sd: 10.36
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 29.292
+  error: -7.45
+  rating_scale: -3.0
+  title: 2024 United States Senate election in Wyoming
+  revid: 1382679421
+- id: senate:NE:2024
+  year: 2024
+  chamber: senate
+  state: NE
+  d: Preston Love Jr.
+  d_party: D
+  r: Pete Ricketts
+  actual: -25.16
+  poll_avg: -19.65
+  poll_sd: 5.84
+  n_polls: 5
+  n_eff: 2.639
+  other_var: 3.633
+  error: -5.51
+  rating_scale: -3.0
+  title: 2024 United States Senate special election in Nebraska
+  revid: 1382564906
+- id: governor:DE:2024
+  year: 2024
+  chamber: governor
+  state: DE
+  d: Matt Meyer
+  d_party: D
+  r: Mike Ramone
+  actual: 12.14
+  poll_avg: 29.22
+  poll_sd: 7.45
+  n_polls: 2
+  n_eff: 1.928
+  other_var: 14.336
+  error: -17.08
+  rating_scale: 3.0
+  title: 2024 Delaware gubernatorial election
+  revid: 1382475327
+- id: governor:IN:2024
+  year: 2024
+  chamber: governor
+  state: IN
+  d: Jennifer McCormick
+  d_party: D
+  r: Mike Braun
+  actual: -13.9
+  poll_avg: -9.61
+  poll_sd: 5.38
+  n_polls: 6
+  n_eff: 3.847
+  other_var: 7.552
+  error: -4.29
+  rating_scale: -2.0
+  title: 2024 Indiana gubernatorial election
+  revid: 1382505961
+- id: governor:MO:2024
+  year: 2024
+  chamber: governor
+  state: MO
+  d: Crystal Quade
+  d_party: D
+  r: Mike Kehoe
+  actual: -20.87
+  poll_avg: -13.17
+  poll_sd: 5.42
+  n_polls: 7
+  n_eff: 4.163
+  other_var: 9.503
+  error: -7.7
+  rating_scale: -3.0
+  title: 2024 Missouri gubernatorial election
+  revid: 1382559161
+- id: governor:MT:2024
+  year: 2024
+  chamber: governor
+  state: MT
+  d: Ryan Busse
+  d_party: D
+  r: Greg Gianforte
+  actual: -20.76
+  poll_avg: -22.75
+  poll_sd: 6.28
+  n_polls: 6
+  n_eff: 2.546
+  other_var: 7.901
+  error: 1.98
+  rating_scale: -3.0
+  title: 2024 Montana gubernatorial election
+  revid: 1382562336
+- id: governor:NH:2024
+  year: 2024
+  chamber: governor
+  state: NH
+  d: Joyce Craig
+  d_party: D
+  r: Kelly Ayotte
+  actual: -9.54
+  poll_avg: -2.99
+  poll_sd: 3.82
+  n_polls: 10
+  n_eff: 6.372
+  other_var: 1.109
+  error: -6.55
+  rating_scale: -0.3333333333333333
+  title: 2024 New Hampshire gubernatorial election
+  revid: 1382572124
+- id: governor:NC:2024
+  year: 2024
+  chamber: governor
+  state: NC
+  d: Josh Stein
+  d_party: D
+  r: Mark Robinson
+  actual: 15.59
+  poll_avg: 16.33
+  poll_sd: 2.21
+  n_polls: 67
+  n_eff: 28.027
+  other_var: 0.705
+  error: -0.74
+  rating_scale: 2.0
+  title: 2024 North Carolina gubernatorial election
+  revid: 1382590411
+- id: governor:ND:2024
+  year: 2024
+  chamber: governor
+  state: ND
+  d: Merrill Piepkorn
+  d_party: D
+  r: Kelly Armstrong
+  actual: -44.86
+  poll_avg: -38.53
+  poll_sd: 9.95
+  n_polls: 2
+  n_eff: 1.015
+  other_var: 22.172
+  error: -6.32
+  rating_scale: -3.0
+  title: 2024 North Dakota gubernatorial election
+  revid: 1382592726
+- id: governor:UT:2024
+  year: 2024
+  chamber: governor
+  state: UT
+  d: Brian King
+  d_party: D
+  r: Spencer Cox
+  actual: -30.03
+  poll_avg: -30.28
+  poll_sd: 5.86
+  n_polls: 6
+  n_eff: 2.871
+  other_var: 6.242
+  error: 0.25
+  rating_scale: -3.0
+  title: 2024 Utah gubernatorial election
+  revid: 1382643736
+- id: governor:VT:2024
+  year: 2024
+  chamber: governor
+  state: VT
+  d: Esther Charlestin
+  d_party: D
+  r: Phil Scott
+  actual: -54.16
+  poll_avg: -42.75
+  poll_sd: 9.11
+  n_polls: 2
+  n_eff: 1.043
+  other_var: 8.214
+  error: -11.41
+  rating_scale: -3.0
+  title: 2024 Vermont gubernatorial election
+  revid: 1382650401
+- id: governor:WA:2024
+  year: 2024
+  chamber: governor
+  state: WA
+  d: Bob Ferguson
+  d_party: D
+  r: Dave Reichert
+  actual: 11.25
+  poll_avg: 14.37
+  poll_sd: 4.42
+  n_polls: 11
+  n_eff: 5.83
+  other_var: 4.933
+  error: -3.12
+  rating_scale: 2.0
+  title: 2024 Washington gubernatorial election
+  revid: 1382874410
+- id: governor:WV:2024
+  year: 2024
+  chamber: governor
+  state: WV
+  d: Steve Williams
+  d_party: D
+  r: Patrick Morrisey
+  actual: -32.5
+  poll_avg: -16.84
+  poll_sd: 10.39
+  n_polls: 1
+  n_eff: 1.0
+  other_var: 30.025
+  error: -15.66
+  rating_scale: -3.0
+  title: 2024 West Virginia gubernatorial election
+  revid: 1382667824
+- id: governor:NJ:2025
+  year: 2025
+  chamber: governor
+  state: NJ
+  d: Mikie Sherrill
+  d_party: D
+  r: Jack Ciattarelli
+  actual: 14.45
+  poll_avg: 5.62
+  poll_sd: 3.29
+  n_polls: 42
+  n_eff: 14.471
+  other_var: 4.086
+  error: 8.83
+  rating_scale: 1.0
+  title: 2025 New Jersey gubernatorial election
+  revid: 1382576741
+- id: governor:VA:2025
+  year: 2025
+  chamber: governor
+  state: VA
+  d: Abigail Spanberger
+  d_party: D
+  r: Winsome Earle-Sears
+  actual: 15.39
+  poll_avg: 10.61
+  poll_sd: 3.08
+  n_polls: 40
+  n_eff: 16.77
+  other_var: 3.509
+  error: 4.78
+  rating_scale: 1.6666666666666667
+  title: 2025 Virginia gubernatorial election
+  revid: 1382658487
