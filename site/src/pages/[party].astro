@@ -31,7 +31,8 @@ const withPolls = p.contests.filter((c: any) => c.polls);
     <p class="eyebrow">The {p.adjective} primary · {p.first_assumed ? "first vote probably" : "first vote"} {fmtDate(p.first)}</p>
     <h1>{headline}</h1>
     <p class="lede">
-      The average of the national polls. {num(p.delegates)} delegates are at stake in {p.contests.length} contests, and {num(p.needed)} win the nomination.
+      The average of the national polls. {num(p.delegates)} delegates are at stake in the 50 states and D.C., and {num(p.needed)} are a
+      majority of them. The territories add a few more.
     </p>
     <p class="updated">Updated <Ago iso={file.generated} /> · {num(p.n_polls)} national polls in today's average, the newest from {fmtDate(p.latest_poll)}</p>
   </section>

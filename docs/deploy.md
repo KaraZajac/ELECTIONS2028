@@ -40,9 +40,9 @@ a user of its own, can write only to `/var/lib/elections-chat/` (the messages, i
 Caddy passes it three paths, `/chat/stream`, `/chat/send` and `/chat/delete`. `/chat/` itself is
 a page of the site. For the limits per visitor, Caddy sets `X-Forwarded-For`:
 
-- on the website, to `CF-Connecting-IP`, but only for requests that come from Cloudflare's own
-  addresses. The server can be reached without Cloudflare, and there anyone could write anything
-  in that header, so such a visitor counts as the address they connect from;
+- on the website, to `CF-Connecting-IP`, but only when the request comes from one of Cloudflare's
+  own addresses. From anywhere else that header could say anything, so the address the request
+  came from counts;
 - on the onion, to the word `onion`: visitors there can't be told apart.
 
 **The host.** `CHAT_HOST_KEY` in `/etc/elections-chat/env` (root only) lets its holder delete
