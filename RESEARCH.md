@@ -271,8 +271,8 @@ became the nominee in 4 of the 7 open races since 2008, and the runner-up in 2. 
 ([script](research/primary_early.py)). So the model keeps 14% for someone nobody
 polls yet, shrinking to nothing as voting starts.
 
-**Where it stands** (`make primaries`, polls through December 14, 2026). A test of
-the model, not a forecast to publish:
+**Where it stands** (`make primaries`, polls through December 14, 2026). An early
+test of the model, not yet a forecast:
 
 | Democrats | Polls | Most delegates | Republicans | Polls | Most delegates |
 |---|---:|---:|---|---:|---:|
@@ -482,9 +482,10 @@ Decided on December 21, 2026:
 
 - **Chat:** through the website, open to anyone on it, no accounts, no rIRCd.
 - **Primaries:** forecast them, as well as the general election.
-
-Still open: the address. `elections.karazajac.io` fits the pattern, and the
-wildcard DNS and certificate already cover it, so it's the default.
+- **The site:** `elections.karazajac.io`, built like the midterms'. It goes public
+  once Kara has seen it. It shows the primary odds from the start, marked as an
+  early test of the model.
+- **The code:** public on GitHub, like MIDTERMS2026.
 
 ## Sources
 

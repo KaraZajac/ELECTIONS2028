@@ -7,9 +7,9 @@ model, frozen before the polls open and scored after.
 **Where it stands (December 2026):** the 2026 code is here with the year taken
 out of it, and it still makes the 2026 forecast exactly. The presidential and
 primary models are built and tested on 2008–2024, and primary nights have been
-rehearsed on 2020 and 2024. There is no 2028 forecast to publish yet: no major
-candidate has declared. What was found, what comes next and when is in
-[RESEARCH.md](RESEARCH.md).
+rehearsed on 2020 and 2024. There is no 2028 forecast yet, only early odds from
+testing the primary model: no major candidate has declared. What was found, what
+comes next and when is in [RESEARCH.md](RESEARCH.md).
 
 ## How it's laid out
 
