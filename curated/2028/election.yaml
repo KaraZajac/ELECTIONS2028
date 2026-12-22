@@ -3,8 +3,8 @@
 
 name: 2028 U.S. elections
 model: elections2028-0.1
-site: https://elections.karazajac.io      # the planned address; nothing is there yet
-repo:                                     # none yet
+site: https://elections.karazajac.io
+repo: https://github.com/KaraZajac/ELECTIONS2028
 
 day: "2028-11-07"
 # The first polls open (5 a.m. Eastern). Nothing generated later can be the

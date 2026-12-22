@@ -1,0 +1,106 @@
+"""What the website reads before there is a forecast: the committed files are
+the ones this code makes, and they say what docs/site-data.md promises. On
+2028's data, so in its own process."""
+
+import copy
+import datetime as dt
+import json
+import os
+import re
+import unittest
+from unittest import mock
+
+os.environ["ELECTION"] = "2028"
+import elections.one_thread  # noqa: E402,F401
+
+from elections import paths  # noqa: E402
+
+if paths.ELECTION != "2028":
+    raise unittest.SkipTest("run this file by itself (as `make test` does)")
+
+from elections.pipeline import site_early, validate  # noqa: E402
+
+DOCS = {name: json.loads((paths.SITE / f"{name}.json").read_text()) for name in site_early.FILES}
+
+
+class TestSite(unittest.TestCase):
+    def test_the_committed_files_are_this_codes(self):
+        self.assertEqual(json.loads(json.dumps(site_early.build())), DOCS)
+
+    def test_the_contract(self):
+        """Every key in the files is explained in docs/site-data.md, and every
+        key it explains is there."""
+        text = (paths.ROOT / "docs" / "site-data.md").read_text()
+        for name, doc in DOCS.items():
+            told = set(re.findall(r'"(\w+)":', text.split(f"## {name}.json")[1].split("\n## ")[0])) | {"generated", "asof"}
+            d = doc["parties"]["D"] if name == "primaries" else {}
+            lists = {"meta": [doc, doc["polls"], *doc["events"]] if name == "meta" else [],
+                     "primaries": [doc, d, *(x for k in ("candidates", "out", "contests") for x in d.get(k, [])), d.get("trend", {}),
+                                   *doc.get("tests", []), doc.get("state_test", {})],
+                     "primary_polls": [doc, *(doc["polls"] if name == "primary_polls" else [])],
+                     "map": [doc, *doc.get("contests", []), *doc.get("d_wins_at_national_margin", {}).values()]}[name]
+            keys = {k for x in lists for k in x}
+            self.assertLessEqual(keys, told, f"{name}: not in the contract")
+            values = {"D", "R", "Kamala Harris", "Pete Buttigieg", "PA", "0", "p10", "p50", "p90", "said", "n", "happened", "pollsters", "latest"}
+            self.assertLessEqual(told - values, keys, f"{name}: in the contract, not in the file")
+
+    def test_the_odds_are_marked_as_a_test(self):
+        self.assertEqual((DOCS["primaries"]["status"], DOCS["meta"]["phase"]), ("test", "early"))
+
+    def test_a_party(self):
+        for party, n, first in (("D", 51, "SC"), ("R", 51, "IA")):
+            x = DOCS["primaries"]["parties"][party]
+            self.assertEqual((len(x["contests"]), x["contests"][0]["state"], x["contests"][0]["date"]), (n, first, x["first"]))
+            self.assertEqual(x["needed"], x["delegates"] // 2 + 1)
+            self.assertEqual(x["contests"][0]["assumed"], x["first_assumed"])
+            now = {c: v[-1] for c, v in x["trend"]["avg"].items()}                    # the trend ends at today's average
+            for c in x["candidates"][:4]:
+                self.assertAlmostEqual(now[c["name"]], c["polls"], delta=0.051)
+            for c in x["out"]:
+                self.assertNotIn(c["name"], [y["name"] for y in x["candidates"]])
+        self.assertIn("Alexandria Ocasio-Cortez", DOCS["primaries"]["parties"]["D"]["trend"]["avg"])      # out, but still in the polls
+        days = [dt.date.fromisoformat(d) for d in DOCS["primaries"]["parties"]["R"]["trend"]["dates"]]
+        self.assertEqual({(b - a).days for a, b in zip(days, days[1:])}, {7})
+
+    def test_past_races(self):
+        tests = {t["race"]: t for t in DOCS["primaries"]["tests"]}
+        self.assertEqual({k: t["nominee"] for k, t in tests.items()}, {"2008D": "Obama", "2008R": "McCain", "2012R": "Romney", "2016D": "Clinton",
+                                                                        "2016R": "Trump", "2020D": "Biden", "2024R": "Trump"})
+        self.assertLess(tests["2020D"]["before_super"], 0.2)                          # its worst miss isn't left out
+
+    def test_polls_newest_first(self):
+        polls = DOCS["primary_polls"]["polls"]
+        self.assertEqual([p["end"] for p in polls], sorted((p["end"] for p in polls), reverse=True))
+        self.assertEqual((len(polls), polls[0]["end"]), (DOCS["meta"]["polls"]["n"], DOCS["meta"]["polls"]["latest"]))
+        for p in polls:
+            self.assertEqual([v for _, v in p["shares"]], sorted((v for _, v in p["shares"]), reverse=True))
+
+    def test_events_are_the_calendar_in_the_notes(self):
+        notes = (paths.ROOT / "RESEARCH.md").read_text().split("## Calendar")[1].split("\n## ")[0]
+        for e in DOCS["meta"]["events"]:
+            if "approx" not in e:
+                day = dt.date.fromisoformat(e["date"])
+                self.assertIn(f"{day:%B} {day.day}", notes, e)
+
+    def test_what_the_checks_catch(self):
+        def errors(change):
+            docs = copy.deepcopy(DOCS)
+            change(docs)
+            g = validate.Gate()
+            with mock.patch.object(site_early, "FILES", tuple(docs)), mock.patch.object(validate.json, "loads", side_effect=lambda text, real=json.loads: next(
+                    (docs[n] for n, d in DOCS.items() if real(text) == d), real(text))):
+                validate.check_site_early(g)
+            return g.errors
+        self.assertEqual(errors(lambda d: None), [])
+        contest = lambda d: d["primaries"]["parties"]["D"]["contests"][0]
+        for change, words in ((lambda d: d["meta"].update(generated="2026-01-01T00:00:00Z"), "isn't from the latest odds"),
+                              (lambda d: contest(d).update(date="2028-01-23"), "not the calendar"),
+                              (lambda d: d["primaries"].update(status="forecast"), "isn't marked as a test"),
+                              (lambda d: d["primaries"]["parties"]["D"]["trend"]["avg"].update({"JD Vance": d["primaries"]["parties"]["D"]["trend"]["avg"]["Kamala Harris"]}), "from the other party"),
+                              (lambda d: d["primary_polls"]["polls"].pop(), "not every poll")):
+            got = errors(change)
+            self.assertTrue(got and any(words in e for e in got), (words, got))
+
+
+if __name__ == "__main__":
+    unittest.main()

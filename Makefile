@@ -4,7 +4,7 @@
 ELECTION ?= 2028
 export ELECTION
 
-.PHONY: help pull build verify test reproduce web-test map primaries freeze night forecast snapshot backtest score export chat install-hooks
+.PHONY: help pull build verify test reproduce web-test map primary-polls primaries freeze night refresh forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -31,16 +31,22 @@ web-test:            ## the browser simulator must reproduce the Python forecast
 
 map:                 ## the 2028 electoral map before any polls
 	@python3 -m elections map
+	@python3 -m elections export
 
-primaries:           ## both 2028 nominations, from the newest primary polls
-	@python3 -m elections pull --only primaries --force-polls
+primary-polls:
+	@python3 -m elections pull --polls
 	@python3 -m elections build --only primaries
+
+primaries: primary-polls  ## both 2028 nominations, from the newest primary polls
 	@python3 -m elections primaries
+	@python3 -m elections export
 
-freeze:              ## the evening before a primary: the newest polls, and a forecast on record
-	@python3 -m elections pull --only primaries --force-polls
-	@python3 -m elections build --only primaries
+freeze: primary-polls     ## the evening before a primary: the newest polls, and a forecast on record
 	@python3 -m elections primaries --freeze
+	@python3 -m elections export
+
+refresh: primaries        ## what a daily job runs: the newest polls, the odds, the website's data, the checks
+	@python3 -m elections verify
 
 night:               ## a primary night: counts, calls and the nominations, every 3 minutes until Ctrl-C
 	@python3 -m elections night --every 3

@@ -93,19 +93,24 @@ def load() -> Inputs:
     return Inputs(src.definition(), polls, params(), states, quality_of(polls))
 
 
+def weighed(inp: Inputs, party: str, day: str) -> dict[str, list[tuple[dict, float]]]:
+    """{'US' or a state: [(poll, what it counts for)]} on a day."""
+    p = inp.params
+    near = M.days_between(day, min(c["date"] for c in inp.spec[party]["contests"])) <= VOTING
+    half_life = p["half_life_voting" if near else "half_life_days"]
+    return {place: M.weigh(v, day, inp.quality, half_life, p["max_age_days"])
+            for (who, place), v in inp.polls.items() if who == party}
+
+
 def averages(inp: Inputs, party: str, day: str) -> tuple[dict, dict]:
     """The polls as they stood on a day: ({'US' or a state: {candidate still
     in: average}}, {place: how much of it is with people no longer in})"""
     if (party, day) not in inp.seen:
-        spec, p = inp.spec[party], inp.params
+        spec, polls = inp.spec[party], weighed(inp, party, day)
         gone = set(spec["out"]) | {c for c, quit in (spec.get("quit") or {}).items() if str(quit) <= day}
-        near = M.days_between(day, min(c["date"] for c in spec["contests"])) <= VOTING
-        half_life = p["half_life_voting" if near else "half_life_days"]
-        weighed = {place: M.weigh(v, day, inp.quality, half_life, p["max_age_days"])
-                   for (who, place), v in inp.polls.items() if who == party}
         inp.seen[party, day] = (
-            {place: {c: x for c, x in M.average(v).items() if c not in gone} for place, v in weighed.items()},
-            {place: x for place, v in weighed.items() if (x := M.freed(v, gone))})
+            {place: {c: x for c, x in M.average(v).items() if c not in gone} for place, v in polls.items()},
+            {place: x for place, v in polls.items() if (x := M.freed(v, gone))})
     return inp.seen[party, day]
 
 

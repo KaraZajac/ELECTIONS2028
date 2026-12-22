@@ -23,6 +23,8 @@ D:
     JB Pritzker: [Jay Robert Pritzker]
     Jon Ossoff: [Thomas Jonathan Ossoff, T. Jonathan Ossoff]
     Phil Murphy: [Philip Murphy]
+    # VoteHub's slip in YouGov's poll of January 14, 2026; YouGov's own table has Bernie
+    Bernie Sanders: [Sarah Huckabee Sanders]
   # Where candidates have won office before, and so do far better:
   home: {Kamala Harris: CA, Gavin Newsom: CA, Pete Buttigieg: IN, Jon Ossoff: GA, Mark Kelly: AZ, Josh Shapiro: PA,
          JB Pritzker: IL, Cory Booker: NJ, Andy Beshear: KY, Wes Moore: MD, Raphael Warnock: GA, Rahm Emanuel: IL,

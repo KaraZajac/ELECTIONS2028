@@ -23,31 +23,36 @@ from elections.pipeline import fetch
 OUT = DATA / "map.json"
 SIMS = 100_000
 NEAR = 8            # states within this many points of the nation
+MARGINS = range(-8, 9)      # national margins looked at, D minus R
 
 
 def build(rows: list[dict], params: dict, seed: int) -> dict:
     c = Q.Contests(rows)
     p = {k: _v(params, "president", k) for k in ("prior_sd", "swing", "polls")}
     states = Q.estimate(c, None, {}, p, 0)
-    rng = np.random.default_rng(seed)
-    at = {}
-    for margin in range(-6, 9):
-        m, _ = states.draw(np.full(SIMS // 4, (margin - states.nation[0]) / states.nation[1]), rng)
+    at, p_d = {}, []
+    for margin in MARGINS:          # the same draws at each, so that only the margin makes a difference
+        m, _ = states.draw(np.full(SIMS, (margin - states.nation[0]) / states.nation[1]), np.random.default_rng(seed))
         votes = (m > 0) @ c.votes
         at[margin] = {"D": float((votes >= 270).mean()), "tie": float((votes == 269).mean()),
                       "votes": [int(np.percentile(votes, q)) for q in (10, 50, 90)]}
+        p_d.append((m > 0).mean(axis=0))
+    p_d = np.array(p_d)
     # over national margins of every likely size
+    rng = np.random.default_rng(seed)
     m, _ = states.draw(rng.standard_normal(SIMS), rng)
     tip = _decisive(m, c.votes, (m > 0) @ c.votes >= 270, 270)
     needed = m @ c.share - m[np.arange(SIMS), tip]
     often = np.bincount(tip, minlength=len(c.ids)) / SIMS
     return {
         "what": "each state where its last two presidential elections put it; no polls",
+        "margins": list(MARGINS),
         "d_wins_at_national_margin": at,
         "d_lead_needed": dict(zip(("p10", "p50", "p90"), (round(float(x), 2) for x in np.percentile(needed, [10, 50, 90])))),
         "tipping": {c.ids[i]: round(float(often[i]), 4) for i in np.argsort(-often) if often[i] >= 0.01},
-        "contests": [{"id": k, "votes": int(v), "lean": round(float(x), 2)}
-                     for x, k, v in sorted(zip(c.lean, c.ids, c.votes), reverse=True)]}
+        "contests": [{"id": c.ids[i], "state": c.ids[i][:2], "votes": int(c.votes[i]), "lean": round(float(c.lean[i]), 2),
+                      "p": [round(float(x), 3) for x in p_d[:, i]]}
+                     for i in sorted(range(len(c.ids)), key=lambda i: (c.lean[i], c.ids[i]), reverse=True)]}
 
 
 def main() -> None:

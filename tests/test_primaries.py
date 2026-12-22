@@ -167,9 +167,14 @@ class TestPolls(unittest.TestCase):
                                     "population": "lv", "sample_size": 500, "answers": [{"choice": n, "pct": 10} for n in names], **kw}
         rows = src.polls_table([ask("A", "B", "Undecided"), ask("A", "B", "Ocasio Cortez", "Someone else", id="y"),
                                 ask("A", "B", "C", subject="2028 New Hampshire Democratic"), ask("A", "B", "C", subject="2032 Democratic")],
-                               {src.key("Ocasio-Cortez"): "Ocasio-Cortez"})
+                               {"D": {src.key("Ocasio-Cortez"): "Ocasio-Cortez"}})
         self.assertEqual({(r["place"], r["source"]) for r in rows}, {("US", "votehub:y"), ("NH", "votehub:x")})
         self.assertIn("Ocasio-Cortez", {r["candidate"] for r in rows})
+        # a correction for one party leaves the other's polls alone
+        both = [ask("A", "B", "Sarah Huckabee Sanders"), ask("A", "B", "Sarah Huckabee Sanders", id="z", subject="2028 Republican")]
+        got = {r["race"]: r["candidate"] for r in src.polls_table(both, {p: src.spellings(x) for p, x in src.definition().items()})
+               if "Sanders" in r["candidate"]}
+        self.assertEqual(got, {"2028D": "Bernie Sanders", "2028R": "Sarah Huckabee Sanders"})
 
 
 class TestPast(unittest.TestCase):

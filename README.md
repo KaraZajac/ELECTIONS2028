@@ -19,6 +19,7 @@ curated/2028/election.yaml   the election, written by hand: the date, what's on
 curated/2028/primaries.yaml  both parties' calendars, who's out, home states
 curated/2028/primary_results.yaml
                              results entered by hand, over the feed's
+curated/2028/events.yaml     what happens when, for the website
 curated/2026/                the midterms, to check the code against
 elections/                   the code: pipeline/ (download, build, results),
                              model/ (averages, simulation), journal/ (scoring)
@@ -26,6 +27,9 @@ data/2028/                   what the pipeline builds: so far the presidential
                              contests, primary polls, past results and backtests
 data/2028/primaries/         the primaries' odds; from 2028 also the forecasts
                              frozen before each day of voting, results and grades
+data/2028/site/              what the website reads; docs/site-data.md explains it
+docs/                        the method in plain language, and the site's data
+site/                        the website
 data/2026/                   what the 2026 forecast was made from, and that forecast
 sim/                         the what-if simulator, for the browser
 chat/                        the election chat (prototype)
@@ -47,6 +51,7 @@ $ make map             # what the 2028 map says before there are any polls
 $ make primaries       # both nominations, from the newest polls
 $ make freeze          # the evening before a primary: a forecast on record
 $ make night           # a primary night: counts, calls and what they change
+$ make refresh         # the newest polls, the odds and the website's data
 $ make chat            # the chat, on this computer only
 $ python3 -m elections --election 2026 forecast     # the same, on the midterms
 ```
@@ -62,12 +67,9 @@ never committed:
 
 - **Polls for president.** The model takes them, but nothing collects 2028's yet:
   that needs nominees.
-- **Primary nights on a schedule.** `make freeze` and `make night` have to be run
-  by hand until there is a server for them.
+- **A schedule.** `make refresh`, `make freeze` and `make night` are run by hand.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
-- **The website,** the method notes and the scheduled refresh, which are still in
-  [MIDTERMS2026](https://github.com/KaraZajac/MIDTERMS2026).
 - **Refitted parameters.** 2028 needs its own backtest, with the 2026 results
   added. Until that has been run, a 2028 forecast warns that it's using unfitted
   values.

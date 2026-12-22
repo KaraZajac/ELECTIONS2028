@@ -231,9 +231,49 @@ def check_forecast(g: Gate) -> None:
                 g.check(p in (0.0, 1.0), f"{version}/{rid}: fixed race has p={p}")
 
 
+def check_site_early(g: Gate) -> None:
+    """The website's files before there is a forecast (docs/site-data.md):
+    complete, and from the odds, polls and calendar in the repository now."""
+    from elections.paths import SITE
+    from elections.pipeline import site_early
+    docs = {}
+    for name in site_early.FILES:
+        path = SITE / f"{name}.json"
+        g.check(path.exists(), f"{path.name} is missing: run `elections export`")
+        docs[name] = json.loads(path.read_text()) if path.exists() else {}
+    if not all(docs.values()):
+        return
+    latest = json.loads((DATA / "primaries" / "latest.json").read_text())
+    for name, doc in docs.items():
+        g.check((doc.get("generated"), doc.get("asof")) == (latest["generated"], latest["asof"]),
+                f"site/{name}.json isn't from the latest odds: run `elections export`")
+    g.check(docs["primaries"]["status"] == "test", "site/primaries.json isn't marked as a test")
+    for party, spec in primaries.definition().items():
+        x, where = docs["primaries"]["parties"][party], f"site/primaries.json {party}"
+        same = lambda contests: [(c["state"], c["date"], c["delegates"], bool(c.get("assumed"))) for c in contests]
+        g.check(same(x["contests"]) == same(spec["contests"]), f"{where}: not the calendar in primaries.yaml: run `elections primaries` and `export`")
+        g.check(abs(sum(c["most"] for c in x["candidates"]) + x["newcomer"] - 1) < 0.02, f"{where}: the odds don't add up to 1")
+        for c in x["contests"]:
+            g.check(sum(c["win"].values()) <= 1.01 and all(0 <= v <= 1 for v in c["win"].values()), f"{where} {c['state']}: odds")
+            g.check((c["polls"] is None) == (c["n_polls"] == 0), f"{where} {c['state']}: polls")
+        t = x["trend"]
+        g.check(all(len(v) == len(t["dates"]) for v in t["avg"].values()) and t["dates"][-1:] == [latest["asof"]], f"{where}: trend")
+        g.check(not set(x["trend"]["avg"]) & {c for p, y in primaries.definition().items() if p != party for c in y["home"]},
+                f"{where}: someone from the other party in the polls")
+    path = POLLS / "primaries.csv"
+    g.check(len(docs["primary_polls"]["polls"]) == len({(r["race"], r["place"], r["source"]) for r in _csv(path)}), "site/primary_polls.json: not every poll")
+    for c in docs["map"]["contests"]:
+        g.check(len(c["p"]) == len(docs["map"]["margins"]) and c["p"] == sorted(c["p"]), f"site/map.json {c['id']}")
+    days = [e["date"] for e in docs["meta"]["events"]]
+    g.check(days == sorted(days) and all(e.get("end", e["date"]) >= e["date"] for e in docs["meta"]["events"]), "events.yaml: out of order")
+    g.check(all(e["kind"] in ("vote", "party", "office", "law") for e in docs["meta"]["events"]), "events.yaml: a kind it doesn't explain")
+
+
 def check_site(g: Gate) -> None:
     """data/site/ must be complete and agree with the forecast it came from."""
     from elections.paths import SITE
+    if SITE.exists() and election.president and not (FORECAST / "latest.json").exists():
+        return check_site_early(g)
     want = ["summary", "races", "polls", "generic", "history", "changes", "sim", "backtest", "meta"]
     if election.president:
         want.append("president")

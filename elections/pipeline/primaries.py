@@ -109,13 +109,17 @@ def definition() -> dict:
     return yaml.safe_load(path.read_text()) if path.exists() else {}
 
 
+def pull_polls() -> None:
+    try:
+        votehub.download(VOTEHUB, ["presidential-primary"], "votehub-primary-polls")
+    except (SystemExit, ValueError, KeyError, TypeError) as e:
+        print(f"  ! {e} — keeping the polls already in the data")
+
+
 def pull(force: bool = False) -> None:
     print("primaries: this election's polls, past results by state, past averages")
     if definition() and (force or not VOTEHUB.exists()):
-        try:
-            votehub.download(VOTEHUB, ["presidential-primary"], "votehub-primary-polls")
-        except (SystemExit, ValueError, KeyError, TypeError) as e:
-            print(f"  ! {e} — keeping the polls already in the data")
+        pull_polls()
     for name, (file, url) in FILES.items():
         try:
             fetch.fetch_to(name, url, f"primaries/{file}", force=force)
@@ -292,11 +296,12 @@ def spellings(party: dict, polled=()) -> dict[str, str]:
             | {key(other): n for n, others in also.items() for other in (n, *others)})
 
 
-def polls_table(items: list[dict], spelled: dict[str, str]) -> list[dict]:
-    """VoteHub's primary polls, one row per candidate, names as `spelled`
-    (spellings()) has them. A poll that asked several ways counts by the
-    question with the most candidates: the whole field, not a head-to-head."""
-    spelled = dict(spelled)
+def polls_table(items: list[dict], spelled: dict[str, dict[str, str]]) -> list[dict]:
+    """VoteHub's primary polls, one row per candidate, names as each party's
+    `spelled` (spellings()) has them. A poll that asked several ways counts by
+    the question with the most candidates: the whole field, not a
+    head-to-head."""
+    spelled = {party: dict(spelled.get(party) or {}) for party in "DR"}
     best: dict[tuple, dict] = {}
     for p in items:
         m = re.fullmatch(r"(\d{4})(?: (.+))? (Democratic|Republican)", (p.get("subject") or "").strip())
@@ -313,7 +318,7 @@ def polls_table(items: list[dict], spelled: dict[str, str]) -> list[dict]:
     rows = []
     for (party, place, *_), p in best.items():
         for a in p["answers"]:
-            name = spelled.setdefault(key(a["choice"]), a["choice"])
+            name = spelled[party].setdefault(key(a["choice"]), a["choice"])
             rows.append({"race": f"{election.year}{party}", "place": place, "pollster": p["pollster"],
                          "start": p["start_date"], "end": p["end_date"], "n": p.get("sample_size") or "",
                          "population": votehub.POPULATION.get((p.get("population") or "").lower(), ""),
@@ -338,7 +343,7 @@ def read_polls() -> dict[tuple[str, str], list[dict]]:
 
 def build() -> None:
     if VOTEHUB.exists() and (d := definition()):
-        rows = polls_table(json.loads(VOTEHUB.read_text()), {k: n for p in d.values() for k, n in spellings(p).items()})
+        rows = polls_table(json.loads(VOTEHUB.read_text()), {party: spellings(p) for party, p in d.items()})
         _write(POLLS, rows, POLL_COLS)
         print(f"build: {len({r['source'] for r in rows})} primary polls -> {fetch.shown(POLLS)}")
     print("build: past primaries")

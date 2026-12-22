@@ -33,6 +33,8 @@ body{display:grid;grid-template-columns:1fr minmax(320px,390px);gap:1rem;padding
 #log a{color:var(--accent)}
 #log .x{position:absolute;right:0;top:.05rem;border:0;background:none;color:var(--soft);font:inherit;padding:.1rem .45rem;border-radius:6px;cursor:pointer;opacity:.55}
 #log .x:hover,#log .x:focus-visible{opacity:1;background:var(--mantle)}
+#log .out{right:1.5rem}
+#log li:has(.out){padding-right:3.2rem}
 #empty{color:var(--soft);text-align:center;margin:auto;padding:1rem}
 #down{position:absolute;left:50%;transform:translateX(-50%);bottom:8.2rem;border:0;border-radius:99px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:.85rem;padding:.35rem .9rem;cursor:pointer}
 form{border-top:1px solid var(--line);padding:.7rem .9rem;display:grid;gap:.5rem}
@@ -127,15 +129,19 @@ function add(e) {
 function deletable(id) {                 // yours, or you are the host
   const li = $("m" + id);
   if (!li || li.querySelector(".x")) return;
-  const x = el("button", "x", "×"); x.type = "button"; x.title = "Delete"; x.setAttribute("aria-label", "Delete this message");
-  x.onclick = () => post("delete", { id }); li.append(x);
+  const button = (cls, sign, title, act) => { const b = el("button", cls, sign); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.onclick = act; li.append(b); };
+  button("x", "×", "Delete this message", () => post("delete", { id }));
+  if (host && li.dataset.who && li.dataset.who !== who && !li.querySelector(".tag"))
+    button("x out", "⊘", `Remove ${li.dataset.name}`, () => {
+      if (confirm(`Delete everything from ${li.dataset.name} and keep them out for a day?`)) post("delete", { id, person: true });
+    });
 }
 
 function onEvent(e) {
   const low = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   if (e.type === "reset") log.replaceChildren();
   else if (e.type === "here") state(e.n === 1 ? "Just you" : `${e.n} here`);
-  else if (e.type === "delete") { const li = $("m" + e.ref), next = li?.nextElementSibling; li?.remove(); group(next); }
+  else if (e.type === "delete") for (const id of e.refs ?? [e.ref]) { const li = $("m" + id), next = li?.nextElementSibling; li?.remove(); group(next); }
   else {
     add(e);
     const mine = e.who && e.who === who;

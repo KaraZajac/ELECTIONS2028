@@ -1,0 +1,41 @@
+# What happens when, for the website: the calendar in RESEARCH.md, which says
+# where each of these comes from. Change both. In order, by `date`.
+#
+#   end      the last day, if it takes more than one or the day isn't set
+#   approx   what to print in place of the dates while no day is set
+#   kind     vote (people vote), party (debates, conventions, rules),
+#            office (someone takes one), law (what the law or Congress does)
+
+events:
+  - {date: "2027-01-01", end: "2027-12-31", approx: "2027", kind: law,
+     what: "States act on the popular-vote compact and on House maps"}
+  - {date: "2027-01-01", end: "2027-01-31", approx: "January 2027", kind: office,
+     what: "Amy Klobuchar and Marsha Blackburn become governors; their replacements join the Senate"}
+  - {date: "2027-06-01", end: "2027-06-30", approx: "June 2027", kind: party,
+     what: "The first of 12 planned Democratic debates"}
+  - {date: "2027-10-01", kind: party,
+     what: "Republican states must have filed their delegate rules"}
+  - {date: "2027-11-02", kind: vote,
+     what: "Kentucky and Mississippi elect governors, and Minnesota a senator"}
+  - {date: "2028-01-01", end: "2028-01-31", approx: "January 2028", kind: vote,
+     what: "The first Republican contest, Iowa; the day isn't set"}
+  - {date: "2028-01-22", kind: vote,
+     what: "The first Democratic primary, South Carolina"}
+  - {date: "2028-03-07", kind: vote,
+     what: "Super Tuesday"}
+  - {date: "2028-06-13", kind: vote,
+     what: "The last day a state may hold its Democratic primary"}
+  - {date: "2028-07-01", end: "2028-08-31", approx: "Summer 2028", kind: party,
+     what: "The Republican convention, in Houston; the days aren't set"}
+  - {date: "2028-07-20", kind: law,
+     what: "The last day for the popular-vote compact to count in 2028"}
+  - {date: "2028-08-07", end: "2028-08-10", kind: party,
+     what: "The Democratic convention, in Philadelphia"}
+  - {date: "2028-11-07", kind: vote,
+     what: "Election Day"}
+  - {date: "2028-12-19", kind: law,
+     what: "The electors vote"}
+  - {date: "2029-01-06", kind: law,
+     what: "Congress counts the electoral votes"}
+  - {date: "2029-01-20", kind: office,
+     what: "The next president takes office"}

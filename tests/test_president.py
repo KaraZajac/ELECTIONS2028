@@ -4,6 +4,7 @@ votes, and what hangs on them. On 2028's contests, so in its own process."""
 import csv
 import os
 import unittest
+from unittest import mock
 
 os.environ["ELECTION"] = "2028"
 import elections.one_thread  # noqa: E402,F401
@@ -197,9 +198,17 @@ class TestBacktest(unittest.TestCase):
 
 class TestMap(unittest.TestCase):
     def test_before_any_polls(self):
-        out = electoral_map.build(ROWS, F.load_params(), seed=1)
+        with mock.patch.object(electoral_map, "SIMS", 20_000):
+            out = electoral_map.build(ROWS, F.load_params(), seed=1)
         wins = [v["D"] for v in out["d_wins_at_national_margin"].values()]
         self.assertEqual(wins, sorted(wins))
+        self.assertEqual([int(k) for k in out["d_wins_at_national_margin"]], out["margins"])
+        by = {c["id"]: c for c in out["contests"]}
+        self.assertEqual((len(by), by["NE-02"]["state"], sum(c["votes"] for c in by.values())), (56, "NE", 538))
+        for c in by.values():                                             # a better night never costs anyone a state
+            self.assertEqual(c["p"], sorted(c["p"]), c["id"])
+            self.assertEqual(len(c["p"]), 17)
+        self.assertTrue(by["DC"]["p"][0] > 0.99 > 0.6 > by["PA"]["p"][8] > 0.3 > 0.01 > by["WY"]["p"][-1])
         self.assertTrue(0 < out["d_lead_needed"]["p50"] < 3)              # it leaned Republican in 2020 and a little in 2024
         self.assertIn("PA", list(out["tipping"])[:4])
 

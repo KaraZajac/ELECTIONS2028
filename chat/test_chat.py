@@ -6,6 +6,7 @@ import io
 import json
 import queue
 import socket
+import sqlite3
 import struct
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import server as chat  # noqa: E402
@@ -60,9 +62,9 @@ class Page:
 
 
 class ChatTest(unittest.TestCase):
-    def start(self, db=":memory:"):
-        s = chat.serve(0, db, "host-key")
-        threading.Thread(target=s.serve_forever, daemon=True).start()
+    def start(self, db=":memory:", **kw):
+        s = chat.serve(0, db, "host-key", **kw)
+        threading.Thread(target=s.serve_forever, args=(0.02,), daemon=True).start()       # looks for a stop 50 times a second
         self.addCleanup(s.server_close)
         self.addCleanup(s.shutdown)
         self.port = s.server_port
@@ -149,6 +151,87 @@ class ChatTest(unittest.TestCase):
         got = [self.say(f"{i}", X_Forwarded_For="198.51.100.7")[0] for i in range(chat.BURST + 2)]
         self.assertEqual(got, [200] * chat.BURST + [429, 429])
         self.assertEqual(self.say("someone else", X_Forwarded_For="198.51.100.8")[0], 200)
+
+    def test_an_address_and_whose_it_is(self):
+        self.assertEqual(chat.place("2001:db8:1:2:3::4"), chat.place("2001:db8:1:2:ffff::1"))      # one home's /64
+        self.assertNotEqual(chat.place("2001:db8:1:2::1"), chat.place("2001:db8:1:3::1"))
+        self.assertEqual(chat.place("::ffff:203.0.113.9"), ("203.0.113.9", True))
+        for anybody in ("onion", "127.0.0.1", "::1", ""):
+            self.assertFalse(chat.place(anybody)[1], anybody)
+
+    def test_the_host_removes_a_person(self):
+        """By browser and by address, whatever names they took."""
+        bad, good = {"X_Forwarded_For": "203.0.113.5"}, {"X_Forwarded_For": "203.0.113.6"}
+        with tempfile.TemporaryDirectory() as d:
+            db = str(Path(d) / "chat.sqlite3")
+            self.server = self.start(db)
+            page = self.page()
+            page.until("here")
+            _, first = self.say("spam one", **bad)
+            self.say("spam two", name="Somebody else", **bad)
+            self.say("spam three", me="a-new-browser-every-time", **bad)
+            self.say("spam from elsewhere", X_Forwarded_For="203.0.113.7")
+            self.say("a friend", me=BEN, name="Ben", **good)
+            self.say("from the host", me=ANA, X_Host_Key="host-key", **bad)
+            ask = {"id": first["id"], "me": BEN, "person": True}
+            self.assertEqual(self.post("delete", ask, **good)[0], 403)
+            self.assertEqual(self.post("delete", ask, X_Host_Key="host-key"), (200, {"ok": True, "removed": 4}))
+            self.assertEqual(len(page.until("delete")["refs"]), 4)
+            late = self.page()
+            late.until("message", text="from the host")
+            self.assertEqual([e["text"] for e in late.all if e["type"] == "message"], ["a friend", "from the host"])
+            self.assertNotIn(b"spam", Path(db).read_bytes())
+            self.assertEqual(self.say("again", X_Forwarded_For="203.0.113.8")[0], 403)                  # that browser
+            self.assertEqual(self.say("again", me="yet-another-browser-01", **bad)[0], 403)             # that address
+            self.assertEqual(self.say("still here", me=BEN, name="Ben", **good)[0], 200)
+            self.assertEqual(self.post("delete", ask, X_Host_Key="host-key")[0], 403)                   # nothing left of them
+            room = self.server.RequestHandlerClass.room
+            room.out = {k: until - chat.BAN for k, until in room.out.items()}                           # a day later
+            self.assertEqual(self.say("I'll behave", X_Forwarded_For="203.0.113.9")[0], 200)
+
+    def test_removing_someone_on_tor_leaves_the_others_there(self):
+        tor = {"X_Forwarded_For": "onion"}
+        _, spam = self.say("spam", **tor)
+        self.say("hello", me=BEN, name="Ben", **tor)
+        self.assertEqual(self.post("delete", {"id": spam["id"], "person": True}, X_Host_Key="host-key")[1]["removed"], 1)
+        self.assertEqual(self.say("more", **tor)[0], 403)
+        self.assertEqual(self.say("still here", me=BEN, name="Ben", **tor)[0], 200)
+
+    def test_what_is_too_old_to_show_leaves_the_disk(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(chat, "KEEP", 5):
+            db = str(Path(d) / "chat.sqlite3")
+            self.start(db)
+            for i in range(9):
+                self.say(f"line {i}", X_Host_Key="host-key")
+            kept = lambda: [json.loads(e)["text"] for (e,) in sqlite3.connect(db).execute("SELECT event FROM events ORDER BY id")]
+            self.assertEqual(kept(), [f"line {i}" for i in range(4, 9)])
+            self.assertNotIn(b"line 3", Path(db).read_bytes())
+            with mock.patch.object(chat, "KEEP", 3):                   # rows an older version left behind
+                self.start(db)
+                self.assertEqual(len(kept()), 3)
+            self.say("goes on", X_Host_Key="host-key")
+            self.assertEqual(kept()[-1], "goes on")
+
+    @mock.patch.object(chat, "BEAT", 0.1)          # a closed page is noticed at the next keep-alive
+    def test_no_more_pages_than_there_is_room_for(self):
+        self.start(pages=2)
+        a, b = self.page(), self.page()
+        a.until("here", n=2)
+        b.until("here", n=2)
+        self.assertEqual(self.page().reply.status, 503)
+        b.close()
+        a.until("here", n=1)
+        self.page().until("here", n=2)
+
+    def test_one_visitor_cannot_take_every_page(self):
+        room = self.server.RequestHandlerClass.room
+        with mock.patch.object(chat, "PER_VISITOR", 2):
+            self.assertEqual([room.enter("203.0.113.5", True, 300) for _ in range(3)], [True, True, False])
+            self.assertTrue(room.enter("203.0.113.6", True, 300))
+            self.assertTrue(all(room.enter("onion", False, 300) for _ in range(5)))
+            room.leave("203.0.113.5")
+            self.assertTrue(room.enter("203.0.113.5", True, 300))
+            self.assertEqual(room.here, 8)
 
     def test_a_closed_tab_is_not_an_error_but_a_bug_is(self):
         said = io.StringIO()

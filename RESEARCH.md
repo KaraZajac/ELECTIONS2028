@@ -164,7 +164,7 @@ elected in the same simulation, one vote per state), and who holds the White
 House, House and Senate together. A 50–50 Senate goes with the presidency.
 
 **The map before any polls** (`make map`): with a tied popular vote, a Democrat
-wins 27% of the time; at +2 it's 62%, at +4 it's 90%. Given only the national
+wins 27% of the time; at +2 it's 63%, at +4 it's 90%. Given only the national
 margin, that method put the electoral vote inside its 80% range in 6 of the 7
 elections since 2000.
 
@@ -454,7 +454,8 @@ rest of the site alone.
 | August 7–10, 2028 | Democratic convention, Philadelphia. The Republican one is in Houston, date not set |
 | **November 7, 2028** | **Election Day** |
 | December 19, 2028 | Electors vote |
-| January 6 and 20, 2029 | Congress counts the votes; inauguration |
+| January 6, 2029 | Congress counts the votes |
+| January 20, 2029 | The next president takes office |
 
 No major candidate had declared as of December 20, 2026.
 
@@ -482,9 +483,10 @@ Decided on December 21, 2026:
 
 - **Chat:** through the website, open to anyone on it, no accounts, no rIRCd.
 - **Primaries:** forecast them, as well as the general election.
-- **The site:** `elections.karazajac.io`, built like the midterms'. It goes public
-  once Kara has seen it. It shows the primary odds from the start, marked as an
-  early test of the model.
+- **The site:** `elections.karazajac.io`, built like the midterms', live as soon as
+  it's ready, with the chat always open. It shows the primary odds from the start,
+  marked as an early test of the model. What it reads:
+  [docs/site-data.md](docs/site-data.md).
 - **The code:** public on GitHub, like MIDTERMS2026.
 
 ## Sources

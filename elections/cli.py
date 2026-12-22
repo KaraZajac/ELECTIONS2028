@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("pull", help="download sources")
     p.add_argument("--only", action="append", help="limit to a source group (repeatable)")
     p.add_argument("--force", action="store_true", help="ignore cached copies")
-    p.add_argument("--force-polls", action="store_true", help="primaries: only the polls anew, not the past")
+    p.add_argument("--polls", action="store_true", help="this election's primary polls anew, and nothing else")
 
     p = sub.add_parser("build", help="sources -> data/")
     p.add_argument("--only", choices=["president", "primaries"], help="just the presidential contests and history, "
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.election:                      # before anything below reads a path
         os.environ["ELECTION"] = args.election
-    if args.cmd in ("backtest", "primaries", "night", "map"):
+    if args.cmd in ("backtest", "primaries", "night", "map", "export"):
         # thousands of small matrices: NumPy's threads would only wait for each other
         import elections.one_thread  # noqa: F401
     from elections.election import election
@@ -116,10 +116,12 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"data/{election.id}/ is a reference, which `{args.cmd}` would overwrite "
                  f"(frozen in curated/{election.id}/election.yaml)")
     if args.cmd == "pull":
-        from elections.pipeline import primaries, pull
-        if args.force_polls:
-            primaries.VOTEHUB.unlink(missing_ok=True)
-        pull.main(only=args.only, force=args.force)
+        if args.polls:
+            from elections.pipeline import primaries
+            primaries.pull_polls()
+        else:
+            from elections.pipeline import pull
+            pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
         if args.only:
             from elections.pipeline import president, primaries
@@ -161,8 +163,9 @@ def main(argv: list[str] | None = None) -> None:
         else:
             score.main()
     elif args.cmd == "export":
-        from elections.pipeline import site_export
-        site_export.main()
+        from elections.paths import FORECAST
+        from elections.pipeline import site_early, site_export
+        (site_export if (FORECAST / "latest.json").exists() else site_early).main()
     elif args.cmd == "live":
         if args.check:
             import json as _json
