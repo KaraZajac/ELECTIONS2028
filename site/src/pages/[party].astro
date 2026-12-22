@@ -36,7 +36,7 @@ const withPolls = p.contests.filter((c: any) => c.polls);
       {num(p.delegates)} delegates are at stake in the 50 states and D.C., and {num(p.needed)} are a
       majority of them. The territories add a few more.
     </p>
-    <p class="updated">Updated <Ago iso={file.generated} /> · {num(p.n_polls)} national polls in today's average, the newest from {fmtDate(p.latest_poll)} · who has declared: checked {fmtDate(p.checked)}</p>
+    <p class="updated">Updated <Ago iso={file.generated} /> · {num(p.n_polls)} national polls in the average, the newest from {fmtDate(p.latest_poll)} · who has declared: checked {fmtDate(p.checked)}</p>
   </section>
 
   <TestNote />
