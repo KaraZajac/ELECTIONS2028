@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Election chat (prototype)</title>
+<!-- The chat panel, as a page of its own to try it. In the site it becomes a
+     component beside the results. Colours are the midterms site's
+     (Catppuccin Latte and Mocha). Names are never blue or red: here those
+     mean a party. -->
+<style>
+:root{--base:#eff1f5;--mantle:#e6e9ef;--panel:#fff;--line:#ccd0da;--text:#4c4f69;--soft:#5c5f77;--accent:#8839ef;--on-accent:#fff;--d:#1e66f5;--r:#d20f39;
+ --c0:#8839ef;--c1:#ea76cb;--c2:#fe640b;--c3:#df8e1d;--c4:#40a02b;--c5:#179299;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--base:#1e1e2e;--mantle:#181825;--panel:#262638;--line:#45475a;--text:#cdd6f4;--soft:#a6adc8;--accent:#cba6f7;--on-accent:#1e1e2e;--d:#89b4fa;--r:#f38ba8;
+ --c0:#cba6f7;--c1:#f5c2e7;--c2:#fab387;--c3:#f9e2af;--c4:#a6e3a1;--c5:#94e2d5;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:1fr minmax(320px,390px);gap:1rem;padding:1rem;background:var(--base);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif}
+.board{display:grid;place-items:center;border:2px dashed var(--line);border-radius:12px;color:var(--soft);text-align:center;padding:1rem}
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.chat header{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+.chat h2{margin:0;font-size:1rem}
+#state{color:var(--soft);font-size:.82rem}
+#log{flex:1;min-height:0;overflow-y:auto;margin:0;padding:.6rem .9rem;list-style:none;overscroll-behavior:contain}
+#log li{position:relative;padding:.1rem 1.6rem .1rem .75rem;border-left:3px solid transparent;overflow-wrap:anywhere;white-space:pre-wrap}
+#log li:not(.more){margin-top:.65rem}
+#log .by{display:block;font-size:.84rem;white-space:normal}
+#log .more .by{display:none}
+#log time{color:var(--soft);font-size:.76rem;margin-left:.4rem;font-weight:400}
+#log .tag{font-size:.7rem;border:1px solid var(--line);border-radius:4px;padding:0 .3rem;margin-left:.35rem;font-weight:400}
+#log .call{background:var(--mantle);border-radius:8px;border-left:4px solid var(--soft);padding:.45rem .7rem;margin:.7rem 0}
+#log .call.D{border-left-color:var(--d)}#log .call.R{border-left-color:var(--r)}
+#log a{color:var(--accent)}
+#log .x{position:absolute;right:0;top:.05rem;border:0;background:none;color:var(--soft);font:inherit;padding:.1rem .45rem;border-radius:6px;cursor:pointer;opacity:.55}
+#log .x:hover,#log .x:focus-visible{opacity:1;background:var(--mantle)}
+#empty{color:var(--soft);text-align:center;margin:auto;padding:1rem}
+#down{position:absolute;left:50%;transform:translateX(-50%);bottom:8.2rem;border:0;border-radius:99px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:.85rem;padding:.35rem .9rem;cursor:pointer}
+form{border-top:1px solid var(--line);padding:.7rem .9rem;display:grid;gap:.5rem}
+form .row{display:flex;gap:.5rem;align-items:flex-end}
+input,textarea{flex:1;min-width:0;width:100%;font:inherit;font-size:16px;color:inherit;background:var(--base);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem}
+textarea{resize:none;max-height:8rem}
+.send{border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600;padding:.55rem .95rem;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.as{font-size:.82rem;color:var(--soft);display:flex;justify-content:space-between;gap:.5rem;min-height:1.3em}
+.as button{border:0;background:none;color:var(--accent);font:inherit;padding:0;cursor:pointer;text-decoration:underline}
+#oops{color:var(--r);text-align:right}
+[hidden]{display:none!important}
+@media (max-width:760px){body{grid-template-columns:1fr;padding:0;gap:0}.board{display:none}.chat{border:0;border-radius:0}}
+</style>
+</head>
+<body>
+<main class="board"><p>The results board goes here.<br>On a phone, the chat is a tab of its own.</p></main>
+<aside class="chat" aria-label="Chat">
+  <header><h2>Chat</h2><span id="state" role="status">Connecting…</span></header>
+  <p id="empty" hidden>Nobody has said anything yet.</p>
+  <ol id="log" role="log" aria-label="Messages" tabindex="0"></ol>
+  <button id="down" type="button" hidden>New messages</button>
+  <form id="form" autocomplete="off">
+    <label id="pick" hidden>Your name<input id="name" maxlength="24" autocomplete="nickname"></label>
+    <div class="row">
+      <textarea id="text" rows="1" maxlength="500" placeholder="Say something" aria-label="Message"></textarea>
+      <button class="send">Send</button>
+    </div>
+    <div class="as"><span id="as"></span><span id="oops" role="alert"></span></div>
+  </form>
+</aside>
+<script>
+// Everything anyone types enters the page as text nodes, never as HTML.
+const $ = (id) => document.getElementById(id);
+const log = $("log"), form = $("form"), nameBox = $("name"), textBox = $("text");
+const keep = {
+  get(k) { try { return localStorage.getItem("chat-" + k) || ""; } catch { return ""; } },
+  set(k, v) { try { localStorage.setItem("chat-" + k, v); } catch {} },
+};
+const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
+
+// Your link as the host: /chat/#host=KEY, once per browser.
+const link = location.hash.match(/^#host=([\w-]+)$/);
+if (link) { keep.set("host", link[1]); history.replaceState(null, "", location.pathname); }
+const host = keep.get("host");
+
+let me = keep.get("me");
+if (me.length < 16) { me = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""); keep.set("me", me); }
+let who = keep.get("who"), name = keep.get("name"), last = "", unread = 0, source, retry;
+
+function state(text) { $("state").textContent = text; }
+function showName() {
+  $("pick").hidden = !!name;
+  $("as").replaceChildren();
+  if (!name) return;
+  const change = el("button", "", "change"); change.type = "button";
+  change.onclick = () => { nameBox.value = name; $("pick").hidden = false; nameBox.focus(); };
+  $("as").append(`Talking as ${name} · `, change);
+}
+
+function withLinks(text) {
+  return text.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const a = el("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; return a;
+  });
+}
+
+function group(li) {                     // hide the name when the same person goes on
+  const prev = li?.previousElementSibling;
+  li?.classList.toggle("more", !!(prev && li.dataset.who && prev.dataset.who === li.dataset.who && prev.dataset.name === li.dataset.name && li.dataset.t - prev.dataset.t < 300000));
+}
+
+function add(e) {
+  if ($("m" + e.id)) return;
+  const at = new Date(e.t), li = el("li");
+  li.id = "m" + e.id; li.dataset.t = +at;
+  const time = el("time", "", at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); time.dateTime = e.t;
+  if (e.type === "call") {
+    li.className = "call " + (e.party === "D" || e.party === "R" ? e.party : "");
+    if (e.url) { const a = el("a", "", e.text); a.href = e.url; li.append(a); } else li.append(e.text);
+    li.append(time);
+  } else {
+    li.dataset.who = e.who; li.dataset.name = e.name;
+    li.style.borderLeftColor = `var(--c${parseInt(e.who.slice(0, 6), 16) % 6})`;
+    const by = el("strong", "by", e.name); if (e.host) by.append(el("span", "tag", "host")); by.append(time);
+    li.append(by, ...withLinks(e.text));
+  }
+  log.append(li); group(li);
+  if (host || (e.who && e.who === who)) deletable(e.id);
+}
+
+function deletable(id) {                 // yours, or you are the host
+  const li = $("m" + id);
+  if (!li || li.querySelector(".x")) return;
+  const x = el("button", "x", "×"); x.type = "button"; x.title = "Delete"; x.setAttribute("aria-label", "Delete this message");
+  x.onclick = () => post("delete", { id }); li.append(x);
+}
+
+function onEvent(e) {
+  const low = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  if (e.type === "reset") log.replaceChildren();
+  else if (e.type === "here") state(e.n === 1 ? "Just you" : `${e.n} here`);
+  else if (e.type === "delete") { const li = $("m" + e.ref), next = li?.nextElementSibling; li?.remove(); group(next); }
+  else {
+    add(e);
+    const mine = e.who && e.who === who;
+    if (low || mine) log.scrollTop = log.scrollHeight; else $("down").hidden = false;
+    if (document.hidden && !mine) document.title = `(${++unread}) Election chat`;
+  }
+  $("empty").hidden = log.children.length > 0;
+}
+
+function connect() {
+  source = new EventSource("/chat/stream" + (last ? "?after=" + encodeURIComponent(last) : ""));
+  source.onmessage = (m) => { if (m.lastEventId) last = m.lastEventId; onEvent(JSON.parse(m.data)); };
+  source.onerror = () => {               // it retries by itself, except after a refusal
+    state("Reconnecting…");
+    if (source.readyState === 2) { clearTimeout(retry); retry = setTimeout(connect, 3000); }
+  };
+}
+
+async function post(what, body) {
+  $("oops").textContent = "";
+  const headers = { "Content-Type": "application/json" }; if (host) headers["X-Host-Key"] = host;
+  try {
+    const r = await fetch("/chat/" + what, { method: "POST", headers, body: JSON.stringify({ ...body, me }) });
+    const answer = await r.json();
+    if (!r.ok) throw new Error(answer.error);
+    return answer;
+  } catch (err) { $("oops").textContent = err instanceof TypeError || err instanceof SyntaxError ? "Not sent. Try again." : err.message; return null; }
+}
+
+form.onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (!$("pick").hidden) {
+    if (!nameBox.value.trim()) { $("oops").textContent = "Pick a name first."; nameBox.focus(); return; }
+    name = nameBox.value.trim(); keep.set("name", name); showName();
+  }
+  const text = textBox.value; if (!text.trim()) { textBox.focus(); return; }
+  textBox.value = ""; size();
+  const ok = await post("send", { name, text });
+  if (ok) { who = ok.who; keep.set("who", who); deletable(ok.id); log.scrollTop = log.scrollHeight; } else if (!textBox.value) { textBox.value = text; size(); }
+  textBox.focus();
+};
+function size() { textBox.style.height = "auto"; textBox.style.height = textBox.scrollHeight + 2 + "px"; }
+textBox.oninput = size;
+textBox.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };
+$("down").onclick = () => { log.scrollTop = log.scrollHeight; };
+log.onscroll = () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 80) $("down").hidden = true; };
+document.onvisibilitychange = () => { if (!document.hidden) { unread = 0; document.title = "Election chat (prototype)"; } };
+showName(); connect();
+</script>
+</body>
+</html>
