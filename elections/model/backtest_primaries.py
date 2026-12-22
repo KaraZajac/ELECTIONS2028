@@ -8,11 +8,12 @@ Measured from the past, each on its own:
   drift               how far national support moves, 1980-2024
   surprise, win       what a day's results did to it over the next week
   quit                when candidates who trailed gave up
+  regroup             how far the others moved then, by how much was set free
   poll, poll_stale    how state averages missed, and how that grew with time
   home                what a home state was worth
 
-Set, not measured (params.yaml): the national average's own error, how much a
-quitter's voters bunch, and the shape of the drift's tails.
+Set, not measured (params.yaml): the national average's own error, and the shape
+of the drift's tails.
 
 The test leaves a race out, measures how states differ on the others, and asks
 two things. Every state, the day before it voted: who wins? And from looks(),
@@ -60,6 +61,16 @@ class History:
         i = bisect.bisect_right(days, day)
         return self._avg[race][place][days[i - 1]] if i else {}
 
+    def freed(self, race: str, place: str, day: str) -> float:
+        """How much of an average was with those who quit in the last week."""
+        out = 0.0
+        for c, quit in src.QUIT[race].items():
+            left = 1 - M.days_between(quit, day) / M.WEEK
+            if quit <= day and left > 0:
+                had = self.average(race, place, src.shift(quit, -1))
+                out += left * had.get(c, 0.0) / max(sum(had.values()), 1e-9)
+        return out
+
     def season(self, race: str, day: str, only_next: bool = False) -> M.Season:
         """What was known on the evening of a day."""
         contests = self.results[race]
@@ -75,7 +86,8 @@ class History:
             voted=[M.Voted(contest(c), c["shares"], self.average(race, "US", eve(c)),
                            self.average(race, c["state"], eve(c)), c["delegates"]) for c in contests if c["date"] <= day],
             polls={c["state"]: q for c in ahead if (q := running(self.average(race, c["state"], day)))},
-            home=src.HOME.get(race, {}))
+            home=src.HOME.get(race, {}),
+            freed={place: x for place in ["US", *(c["state"] for c in ahead)] if (x := self.freed(race, place, day))})
 
 
 # ---------------------------------------------------------------- measures
@@ -196,10 +208,43 @@ def quitting(h: History) -> dict:
     return {"quit": float(b[0]), "quit_behind": float(b[1])}
 
 
+def quits(h: History) -> list[tuple]:
+    """[(race, day, share set free (0-1), how far the others moved, days, how
+    many others)]: the national average from the day before a quitting to ten
+    days on. Quittings within five days of each other count as one."""
+    out = []
+    for race in h.results:
+        groups: list[list[str]] = []
+        for day in sorted(set(src.QUIT[race].values())):
+            if groups and M.days_between(groups[-1][-1], day) <= 5:
+                groups[-1].append(day)
+            else:
+                groups.append([day])
+        for g in groups:
+            a, b = h.average(race, "US", src.shift(g[0], -1)), h._avg[race]["US"].get(src.shift(g[-1], 9), {})
+            gone = {c for c, day in src.QUIT[race].items() if day in g}
+            freed = sum(v for c, v in a.items() if c in gone) / max(sum(a.values()), 1e-9)
+            who = [c for c in a if c not in gone and a[c] >= KNOWN and b.get(c, 0) >= 1]
+            if len(who) >= 2 and freed >= 0.005:
+                out.append((race, g[0], freed, rms(M.difference(b, a, who).values()), M.days_between(g[0], g[-1]) + 10, len(who)))
+    return out
+
+
+def regrouping(h: History) -> dict:
+    """How far the others move for each 100% set free, next to what they'd
+    have drifted anyway. Maximum likelihood."""
+    freed, moved, days, n = np.array([x[2:] for x in quits(h)], dtype=float).T
+
+    def f(x):
+        var = x[0] ** 2 * freed ** 2 + x[1] ** 2 * days
+        return -float(np.sum((n - 1) * np.log(var) + n * moved ** 2 / var)) / 2
+    return {"regroup": climb(f, [1.0, 0.06])[0]}
+
+
 def measure(h: History) -> dict:
     home, home_sd = home_bonus(h)
     return {"home": home, "home_sd": home_sd, **poll_miss(h), "drift": drift(h, -200, -14),
-            "drift_late": drift(h, 45, 120), **reactions(h), **quitting(h)}
+            "drift_late": drift(h, 45, 120), **reactions(h), **quitting(h), **regrouping(h)}
 
 
 # -------------------------------------------------------------------- test

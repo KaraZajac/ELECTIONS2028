@@ -5,13 +5,15 @@ import copy
 import csv
 import os
 import unittest
+from pathlib import Path
 
 os.environ["ELECTION"] = "2028"
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # small matrices: threads only get in the way
+import elections.one_thread  # noqa: E402,F401
 
 import numpy as np  # noqa: E402
 
 from elections import paths  # noqa: E402
+from elections.journal.primaries import Book  # noqa: E402
 
 if paths.ELECTION != "2028":
     raise unittest.SkipTest("run this file by itself (as `make test` does)")
@@ -119,6 +121,16 @@ class TestPlay(unittest.TestCase):
         self.assertGreater(soon, early + 0.05)
         self.assertGreater(early, 0.5)
 
+    def test_nobody_knows_where_a_quitters_voters_go(self):
+        """The more of them, and the more in a state, the less certain it is."""
+        ahead = [M.Contest("2028-02-02", "MN", 75), M.Contest("2028-02-02", "GA", 105)]
+        odds = lambda **freed: {st: v["win"]["A"] for st, v in M.play(
+            season({"A": 40.0, "B": 25.0}, ahead, freed=freed), STATES, P, sims=8000, seed=4)["states"].items()}
+        none, us, mn = odds(), odds(US=0.4), odds(US=0.4, MN=0.8)
+        self.assertLess(us["MN"], none["MN"] - 0.03)
+        self.assertLess(mn["MN"], us["MN"] - 0.03)
+        self.assertAlmostEqual(mn["GA"], us["GA"], delta=0.02)
+
     def test_same_seed_same_season(self):
         s = season({"A": 40.0, "B": 30.0, "C": 10.0}, [M.Contest("2028-02-08", "NH", 23), M.Contest("2028-03-07", "CA", 426)])
         self.assertEqual(M.play(s, STATES, P, sims=300, seed=5), M.play(s, STATES, P, sims=300, seed=5))
@@ -129,15 +141,23 @@ class TestPolls(unittest.TestCase):
         polls = [{"pollster": "One", "end": "2026-12-14", "n": 600, "shares": {"A": 30.0, "B": 20.0}},
                  {"pollster": "Two", "end": "2026-11-02", "n": 600, "shares": {"A": 10.0, "B": 20.0}},
                  {"pollster": "Two", "end": "2025-11-02", "n": 600, "shares": {"A": 90.0, "Old": 9.0}}]
-        a = M.average(polls, "2026-12-14", {}, 21, 120)
+        a = M.average(M.weigh(polls, "2026-12-14", {}, 21, 120))
         self.assertEqual(list(a), ["A", "B"])                               # by size; the old poll is out
         self.assertAlmostEqual(a["A"], (30 + 0.25 * 10) / 1.25)            # two half-lives ago: a quarter
         rare = [{**polls[0], "pollster": f"P{i}", "shares": {"A": 30.0, **({"C": 9.0} if i == 0 else {})}} for i in range(9)]
-        self.assertNotIn("C", M.average(rare, "2026-12-14", {}, 21, 120))   # one poll in nine asked
+        self.assertNotIn("C", M.average(M.weigh(rare, "2026-12-14", {}, 21, 120)))   # one poll in nine asked
+
+    def test_voters_of_people_no_longer_running(self):
+        weighed = [({"shares": {"A": 30.0, "B": 20.0, "Gone": 50.0}}, 1.0), ({"shares": {"A": 60.0, "B": 40.0}}, 3.0)]
+        self.assertAlmostEqual(M.freed(weighed, {"Gone"}), 50 / 400)       # new polls without them count
+        self.assertEqual((M.freed(weighed, set()), M.freed([], {"Gone"})), (0.0, 0.0))
 
     def test_names(self):
         self.assertEqual(src.key("Alexandria Ocasio Cortez"), src.key("Alexandria Ocasio-Cortez"))
         self.assertEqual(src.key("J.B. Pritzker"), src.key("JB Pritzker"))
+        self.assertEqual(src.key("J. B. Pritzker"), src.key("JB Pritzker"))
+        self.assertEqual(src.key("Raúl Labrador"), "raul labrador")
+        self.assertEqual(src.key("X Y"), "x y")
         for name, want in {"Hillary Rodham Clinton": "Clinton", "Jon M. Huntsman, Jr.": "Huntsman", "Nikki Haley (withdrawn)": "Haley",
                            "Joseph R. Biden Jr.": "Biden"}.items():
             self.assertEqual(src.surname(name), want)
@@ -147,7 +167,7 @@ class TestPolls(unittest.TestCase):
                                     "population": "lv", "sample_size": 500, "answers": [{"choice": n, "pct": 10} for n in names], **kw}
         rows = src.polls_table([ask("A", "B", "Undecided"), ask("A", "B", "Ocasio Cortez", "Someone else", id="y"),
                                 ask("A", "B", "C", subject="2028 New Hampshire Democratic"), ask("A", "B", "C", subject="2032 Democratic")],
-                               ["Ocasio-Cortez"])
+                               {src.key("Ocasio-Cortez"): "Ocasio-Cortez"})
         self.assertEqual({(r["place"], r["source"]) for r in rows}, {("US", "votehub:y"), ("NH", "votehub:x")})
         self.assertIn("Ocasio-Cortez", {r["candidate"] for r in rows})
 
@@ -168,6 +188,12 @@ class TestPast(unittest.TestCase):
         self.assertEqual((nh["date"], round(nh["shares"]["Sanders"])), ("2016-02-09", 61))
         self.assertEqual(max(r["2020D", "SC", False]["shares"], key=r["2020D", "SC", False]["shares"].get), "Biden")
         self.assertTrue(r["2024R", "IA", True])
+        # Washington, D.C. isn't Washington
+        for race, winner in (("2008D", "Obama"), ("2008R", "McCain"), ("2012R", "Romney"), ("2016D", "Clinton"), ("2016R", "Rubio"),
+                             ("2020D", "Biden"), ("2024R", "Haley")):
+            dc = next(c for k, c in r.items() if k[:2] == (race, "DC"))
+            self.assertEqual(max(dc["shares"], key=dc["shares"].get), winner, race)
+        self.assertEqual([c["date"] for k, c in r.items() if k[:2] == ("2024R", "WA")], ["2024-03-12"])
 
     def test_the_committed_backtest_is_this_codes(self):
         import yaml
@@ -192,7 +218,7 @@ class Test2028(unittest.TestCase):
         self.assertEqual(len(g.errors), 1, g.errors)
 
     def test_who_is_out_is_out(self):
-        out = nomination.estimate("2026-12-21", 400)["parties"]
+        out = nomination.estimate(nomination.load(), Book(Path("no such folder")), "2026-12-21", 400)["parties"]
         for party, spec in src.definition().items():
             names = {c["name"] for c in out[party]["candidates"]}
             self.assertFalse(names & set(spec["out"]))

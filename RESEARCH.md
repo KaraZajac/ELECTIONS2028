@@ -218,7 +218,7 @@ primaries`):
   It moves twice as fast in the first six weeks of voting, then settles.
 - **Early surprises carry.** On the first two days of voting, a candidate who beats
   expectations keeps about 40% of the surprise in national polls a week later.
-  After that it's under 10%, plus a little for winning.
+  After that it's about 12%, plus a little for winning.
 - **States with similar voters move together** here too: how Black, how
   college-educated and how urban, plus the region. So each result teaches the model
   about states still to vote.
@@ -227,6 +227,9 @@ primaries`):
   months they say no more than having none.
 - **Trailing candidates quit** at about one in ten per day of voting, almost
   whatever their standing.
+- **Nobody knows where a quitter's voters will go.** For every 10% of the vote set
+  free, the others' shares have moved by about 7% of themselves. So the odds widen
+  when someone quits, most of all in states where that person was strong.
 - **Delegates follow simple curves.** The Democrats' 15% rule, applied to the
   statewide vote, lands within 4 points of the real split. Republican states before
   March 15 have split about by the square of the vote; after it, close to
@@ -235,25 +238,25 @@ primaries`):
 **Test 1: who wins each state?** Seven open races since 2008, each by a model that
 never saw how its states differed ([script](research/primary_models.py)):
 
-| The day before, knowing | Called right, of 295 |
+| The day before, knowing | Called right, of 299 |
 |---|---:|
-| National polls only | 62% |
-| … and the results so far | 71% |
-| … and the state's own polls | 72% |
-| Everything | 79% |
+| National polls only | 63% |
+| … and the results so far | 72% |
+| … and the state's own polls | 73% |
+| Everything | 81% |
 
 The odds are honest: favorites given 90% or more won 96% of the time, and those
-given 50–70% won 63%.
+given 50–70% won 66%.
 
 **Test 2: who wins the nomination?** The eventual nominee's chance:
 
 | | 2008 D | 2008 R | 2012 R | 2016 D | 2016 R | 2020 D | 2024 R |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | | Obama | McCain | Romney | Clinton | Trump | Biden | Trump |
-| 90 days before voting | 16% | 16% | 53% | 82% | 57% | 50% | 92% |
-| Eve of the first contest | 15% | 14% | 47% | 71% | 86% | 56% | 96% |
-| Eve of Super Tuesday | 43% | 86% | 78% | 86% | 92% | 12% | 100% |
-| After Super Tuesday | 56% | 94% | 76% | 80% | 89% | 28% | 100% |
+| 90 days before voting | 15% | 15% | 55% | 81% | 57% | 52% | 92% |
+| Eve of the first contest | 14% | 13% | 50% | 71% | 90% | 57% | 96% |
+| Eve of Super Tuesday | 43% | 86% | 81% | 85% | 96% | 12% | 100% |
+| After Super Tuesday | 56% | 94% | 78% | 80% | 94% | 32% | 100% |
 
 - **Before voting starts, all this machinery adds nothing** to watching national
   polls drift. It pays off once states vote: after Super Tuesday its error is a
@@ -284,14 +287,67 @@ People who say they aren't running are left out: Ocasio-Cortez, Whitmer, Trump J
 Haley and Bannon.
 
 **The 2028 calendar** is [`primaries.yaml`](curated/2028/primaries.yaml). 18
-Democratic contests have dates. The other 33, and all 50 Republican ones, are past
+Democratic contests have dates. The other 33, and all 51 Republican ones, are past
 dates moved forward (2024's, or 2016's where a state had no 2024 contest to go by)
-and marked `assumed`. Democratic delegates are official, from
-the convention call. Republican delegates and rules are 2024's until the states
-file theirs, by October 1, 2027.
+and marked `assumed`. Democratic delegates are official, from the convention call.
+Republican delegates and rules are 2024's until the states file theirs, by
+October 1, 2027.
 
-**Before publishing it, by October 2027:** the real Republican rules, a second look
-at quitters' voters (2020), and each primary night scored as in November 2026.
+**Before publishing it, by October 2027:** the real Republican dates and rules.
+
+### Primary nights, built in December 2026
+
+1. **The evening before,** `make freeze` fetches the newest polls and puts a
+   forecast on record. The one that counts is the last one frozen before midnight
+   Eastern as the day of voting begins. It also asks the results feed whether it
+   has every contest, on the right day, with every serious candidate.
+2. **On the night,** `make night` looks at the feed every three minutes. It records
+   counts and calls, plays the rest of the season with them in, and shows both
+   parties' odds before and now.
+3. **As states are called,** it grades the forecast on record against the leader in
+   national polls and in the state's own (`elections primaries --score`).
+
+If the feed is down, late or wrong, results go into
+[`primary_results.yaml`](curated/2028/primary_results.yaml) by hand, with who called
+them, and stand over the feed's. Delegates are estimated from the vote until
+someone enters the official split.
+
+**Can the feed do it?** Probably. civicAPI had contested primaries in 34 of the 35
+states electing senators in 2026 and 32 of the 36 electing governors, and called
+nearly all of them. For president in 2024 it had few, but the eight Republican
+results it has match Wikipedia's to within 0.2 points.
+
+**Two dress rehearsals** ([script](research/rehearse_primaries.py)) ran the 2020
+Democratic and 2024 Republican seasons through the same code, from the polls of the
+time: a freeze before each day of voting, its results after.
+
+| The evening before | 2020 Democrats | 2024 Republicans |
+|---|---:|---:|
+| States called right | 22 of 28 | 21 of 23 |
+| The leader in national polls won | 15 of 28 | 21 of 23 |
+| With state polls: called right by the model | 22 of 28 | 17 of 18 |
+| – by the leader in those polls | 23 of 28 | 17 of 18 |
+| – shares off by, the model | 5.0 points | 6.0 points |
+| – shares off by, the polls | 5.2 points | 5.6 points |
+
+- **Where a state has its own polls, the model is as good as they are, no better.**
+  What it adds is odds, the states without polls, and the race for delegates.
+- **It can still be too sure when a race turns within days.** On Super Tuesday 2020 it
+  gave Biden 5% or less in Massachusetts, Maine and Minnesota, and Biden won all
+  three. Its favorites at 90% or more won 33 of 37.
+
+They also changed the model:
+
+- Voters set free by people who have quit now count as uncertain (above). Before,
+  that was so only for people who quit inside the simulation.
+- Polls age faster once voting is on: they lose half their weight in 3 days
+  instead of 21. In 2020 that beat a week on every measure; in 2024 it hardly
+  mattered.
+- The parser had read Washington, D.C. as Washington state. All seven races have
+  D.C. now, and so does the 2028 Republican calendar.
+- *Tried and dropped:* letting the national average miss by the same amount in all
+  of a day's states. It fits the past much better, but predicts a race it hasn't
+  seen no better.
 
 ## Rules that could change before 2028
 
@@ -409,13 +465,13 @@ No major candidate had declared as of December 20, 2026.
 2. **The president: the model is done**, on December 21, 2026, tested on
    2008–2024. By mid-2027, put up a tracker: polls, candidates, maps and the
    compact. Collecting 2028's polls waits for nominees.
-3. **The primary model: built** on December 21, 2026, and tested on the open races
-   since 2008. By October 2027, once Republican states have filed their rules:
-   finish the calendar and publish it.
+3. **The primaries: model and primary nights built** on December 21, 2026, tested
+   on the open races since 2008 and rehearsed on 2020 and 2024. By October 2027,
+   once Republican states have filed their rules: finish the calendar and publish.
 4. **November 2, 2027: rehearsal.** Live results and chat with friends, on real
    races with nothing at stake.
-5. **January–June 2028: primary nights.** Forecast, results and chat, and a
-   first look at civicAPI's presidential coverage.
+5. **January–June 2028: primary nights.** Forecast, results and chat on the
+   website, and a first look at civicAPI's presidential coverage.
 6. **After the conventions: the general election forecast.** Freeze it the
    weekend before, as in 2026.
 7. **November 7, 2028.**

@@ -1,0 +1,13 @@
+# Primary results entered by hand, for when the feed is down, late or wrong. An
+# entry here stands over the feed's, and `elections night` reads this file every
+# time it looks. Write names as the polls do; `make verify` checks that.
+#
+#   - party: D                       # or R
+#     state: NH
+#     winner: Jon Ossoff             # once a desk you trust has called it
+#     source: AP                     # whose call or count it is
+#     shares: {Jon Ossoff: 31.2, Pete Buttigieg: 27.0}       # % of the vote; optional
+#     reporting: 97                  # % counted; without it, shares are complete
+#     delegates: {Jon Ossoff: 14, Pete Buttigieg: 9}         # the official split; optional
+
+results: []

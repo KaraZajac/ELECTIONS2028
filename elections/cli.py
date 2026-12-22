@@ -7,7 +7,11 @@
                                             run the model -> data/forecast/
     elections backtest                      House fundamentals over past midterms
     elections show RACE                     one race, with every input shown
-    elections primaries [--asof DATE]       both parties' nominations, from today's polls
+    elections primaries                     both nominations, from the polls and results so
+                                            far; --freeze puts the forecast on record
+                                            before a day of voting, --score grades it
+    elections night [--every MINUTES]       a primary night: counts, calls, and what they
+                                            do to the nominations
     elections map                           the electoral map before any polls: who
                                             wins at each national margin
     elections score                         after results: the arena scorecard
@@ -62,6 +66,12 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("primaries", help="both parties' nominations, from today's polls")
     p.add_argument("--asof", help="ISO date to stand on (default today)")
     p.add_argument("--sims", type=int, default=20_000)
+    p.add_argument("--freeze", action="store_true", help="also keep it as a forecast on record")
+    p.add_argument("--score", action="store_true", help="grade the forecasts on record against the results")
+
+    p = sub.add_parser("night", help="a primary night: results on record, and the nominations with them in")
+    p.add_argument("--date", help="ISO date of the voting (default today)")
+    p.add_argument("--every", type=float, metavar="MINUTES", help="keep looking until stopped")
 
     sub.add_parser("map", help="the electoral map before any polls")
 
@@ -98,9 +108,9 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.election:                      # before anything below reads a path
         os.environ["ELECTION"] = args.election
-    if args.cmd in ("backtest", "primaries", "map"):
+    if args.cmd in ("backtest", "primaries", "night", "map"):
         # thousands of small matrices: NumPy's threads would only wait for each other
-        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+        import elections.one_thread  # noqa: F401
     from elections.election import election
     if election.frozen and args.cmd in ("build", "backtest"):
         sys.exit(f"data/{election.id}/ is a reference, which `{args.cmd}` would overwrite "
@@ -134,7 +144,10 @@ def main(argv: list[str] | None = None) -> None:
             backtest_primaries.main()
     elif args.cmd == "primaries":
         from elections.model import nomination
-        nomination.main(asof=args.asof, sims=args.sims)
+        nomination.main(asof=args.asof, sims=args.sims, freeze=args.freeze, score=args.score)
+    elif args.cmd == "night":
+        from elections.model import nomination
+        nomination.watch(args.every, date=args.date) if args.every else nomination.night(date=args.date)
     elif args.cmd == "map":
         from elections.model import electoral_map
         electoral_map.main()

@@ -4,7 +4,7 @@
 ELECTION ?= 2028
 export ELECTION
 
-.PHONY: help pull build verify test reproduce web-test map primaries forecast snapshot backtest score export chat install-hooks
+.PHONY: help pull build verify test reproduce web-test map primaries freeze night forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -36,6 +36,14 @@ primaries:           ## both 2028 nominations, from the newest primary polls
 	@python3 -m elections pull --only primaries --force-polls
 	@python3 -m elections build --only primaries
 	@python3 -m elections primaries
+
+freeze:              ## the evening before a primary: the newest polls, and a forecast on record
+	@python3 -m elections pull --only primaries --force-polls
+	@python3 -m elections build --only primaries
+	@python3 -m elections primaries --freeze
+
+night:               ## a primary night: counts, calls and the nominations, every 3 minutes until Ctrl-C
+	@python3 -m elections night --every 3
 
 forecast:            ## run the model -> data/<election>/forecast/latest.json
 	@python3 -m elections forecast

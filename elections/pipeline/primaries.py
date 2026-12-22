@@ -25,6 +25,7 @@ import csv
 import datetime as dt
 import json
 import re
+import unicodedata
 from collections import defaultdict
 
 import yaml
@@ -39,6 +40,9 @@ from elections.pipeline.wikipolls import MONTHS
 RAW = SOURCES / "primaries"
 POLLS, VOTEHUB = DATA / "polls" / "primaries.csv", RAW / "votehub.json"
 POLL_COLS = ["race", "place", "pollster", "start", "end", "n", "population", "candidate", "share", "source", "url"]
+# the longer names first: Washington, D.C. isn't Washington
+PLACES = dict(sorted({**ABBR, "District of Columbia": "DC", "Washington, D.C.": "DC", "Washington D.C.": "DC"}.items(),
+                     key=lambda kv: -len(kv[0])))
 RESULTS, AVERAGES = DATA / "history" / "primary_results.csv", DATA / "history" / "primary_averages.csv"
 RESULT_COLS = ["race", "date", "state", "caucus", "candidate", "share", "delegates"]
 AVERAGE_COLS = ["race", "day", "place", "candidate", "share"]
@@ -100,7 +104,7 @@ HOME = {
 
 
 def definition() -> dict:
-    """curated/<election>/primaries.yaml: {'D': {contests, out, home}, 'R': …}"""
+    """curated/<election>/primaries.yaml: {'D': {contests, out, quit, home, also}, 'R': …}"""
     path = election.dir / "primaries.yaml"
     return yaml.safe_load(path.read_text()) if path.exists() else {}
 
@@ -132,9 +136,9 @@ def surname(name: str) -> str:
 def _state(cell: str) -> tuple[str | None, str]:
     """'Iowa[B] Nonbinding precinct caucuses' -> ('IA', 'nonbinding precinct caucuses')"""
     cell = re.sub(r"\[.*?\]", "", cell).strip()
-    for s in sorted(ABBR, key=len, reverse=True):
-        if cell.startswith(s):
-            return ABBR[s], cell[len(s):].strip().lower()
+    for name, state in PLACES.items():
+        if cell.startswith(name):
+            return state, cell[len(name):].strip().lower()
     return None, ""
 
 
@@ -248,7 +252,7 @@ def averages_table(results: dict[str, list[dict]]) -> list[dict]:
         with open(RAW / file, newline="") as f:
             for r in csv.DictReader(f):
                 race, share = race_of(r), r["pct_trend_adjusted"] or r["pct_estimate"]
-                place = "US" if r["state"] == "National" else ABBR.get(r["state"], "")
+                place = "US" if r["state"] == "National" else PLACES.get(r["state"], "")
                 if race not in OPEN or not place or share in ("", "NA") or float(share) < 0.5:
                     continue
                 if place == "US" or r[day] in want[race, place]:
@@ -274,21 +278,31 @@ def _write(path, rows: list[dict], cols: list[str]) -> None:
 
 
 def key(name: str) -> str:
-    """One spelling per candidate: 'Ocasio Cortez' and 'Ocasio-Cortez', 'J.B.' and 'JB'"""
-    return " ".join(re.sub(r"[^a-z ]", "", name.lower().replace("-", " ")).split())
+    """One spelling per candidate: 'Ocasio Cortez' and 'Ocasio-Cortez', 'J. B.' and 'JB'"""
+    plain = unicodedata.normalize("NFKD", name).lower().replace("-", " ")
+    plain = " ".join(re.sub(r"[^a-z ]", "", plain).split())
+    return re.sub(r"^(?:[a-z] ){2,}", lambda m: m[0].replace(" ", "") + " ", plain)
 
 
-def polls_table(items: list[dict], known: list[str]) -> list[dict]:
-    """VoteHub's primary polls, one row per candidate. `known` names are
-    spelled as they are there. A poll that asked several ways counts by the
+def spellings(party: dict, polled=()) -> dict[str, str]:
+    """{key: the name as we write it}, for everyone in the polls or in a
+    party's part of primaries.yaml, whose `also` lists other spellings."""
+    also = party.get("also") or {}
+    return ({key(n): n for n in (*polled, *party["out"], *party["home"])}
+            | {key(other): n for n, others in also.items() for other in (n, *others)})
+
+
+def polls_table(items: list[dict], spelled: dict[str, str]) -> list[dict]:
+    """VoteHub's primary polls, one row per candidate, names as `spelled`
+    (spellings()) has them. A poll that asked several ways counts by the
     question with the most candidates: the whole field, not a head-to-head."""
-    spelled = {key(n): n for n in known}
+    spelled = dict(spelled)
     best: dict[tuple, dict] = {}
     for p in items:
         m = re.fullmatch(r"(\d{4})(?: (.+))? (Democratic|Republican)", (p.get("subject") or "").strip())
         if not m or m[1] != str(election.year):
             continue
-        place = "US" if m[2] is None else ABBR.get(m[2])
+        place = "US" if m[2] is None else PLACES.get(m[2])
         answers = [a for a in p.get("answers") or [] if a.get("choice") and isinstance(a.get("pct"), (int, float))
                    and not votehub.UNDECIDED.search(a["choice"]) and not re.match(r"other|someone|none|would", a["choice"], re.I)]
         if place is None or len(answers) < 3 or excluded.match(p.get("pollster") or ""):
@@ -324,7 +338,7 @@ def read_polls() -> dict[tuple[str, str], list[dict]]:
 
 def build() -> None:
     if VOTEHUB.exists() and (d := definition()):
-        rows = polls_table(json.loads(VOTEHUB.read_text()), [n for p in d.values() for n in (*p["out"], *p["home"])])
+        rows = polls_table(json.loads(VOTEHUB.read_text()), {k: n for p in d.values() for k, n in spellings(p).items()})
         _write(POLLS, rows, POLL_COLS)
         print(f"build: {len({r['source'] for r in rows})} primary polls -> {fetch.shown(POLLS)}")
     print("build: past primaries")

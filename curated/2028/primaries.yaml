@@ -14,6 +14,15 @@ D:
   out:
     Alexandria Ocasio-Cortez: running for the Senate
     Gretchen Whitmer: has said no
+  # Who has ended a campaign, and the day: {Name: "2028-01-24"}. Polls keep
+  # counting them until then.
+  quit: {}
+  # Other spellings, a poll's or a ballot's, that code can't tell are the same
+  # person (it knows Josh from Joshua and Andy from Andrew):
+  also:
+    JB Pritzker: [Jay Robert Pritzker]
+    Jon Ossoff: [Thomas Jonathan Ossoff, T. Jonathan Ossoff]
+    Phil Murphy: [Philip Murphy]
   # Where candidates have won office before, and so do far better:
   home: {Kamala Harris: CA, Gavin Newsom: CA, Pete Buttigieg: IN, Jon Ossoff: GA, Mark Kelly: AZ, Josh Shapiro: PA,
          JB Pritzker: IL, Cory Booker: NJ, Andy Beshear: KY, Wes Moore: MD, Raphael Warnock: GA, Rahm Emanuel: IL,
@@ -81,6 +90,10 @@ R:
     Donald Trump Jr.: has said no; endorsed Vance
     Nikki Haley: has said no
     Steve Bannon: has said no
+  quit: {}
+  also:
+    JD Vance: [James David Vance]
+    Ted Cruz: [Rafael Edward Cruz, Rafael Cruz]
   home: {JD Vance: OH, Marco Rubio: FL, Ron DeSantis: FL, Ted Cruz: TX, Greg Abbott: TX, Josh Hawley: MO,
          Rand Paul: KY, Tim Scott: SC, Sarah Huckabee Sanders: AR, Thomas Massie: KY, Glenn Youngkin: VA,
          John Kennedy: LA, Brian Kemp: GA, Marjorie Taylor Greene: GA, Kristi Noem: SD}
@@ -90,6 +103,7 @@ R:
     - {date: "2028-02-10", state: NV, delegates: 26, caucus: true, assumed: true}
     - {date: "2028-02-26", state: SC, delegates: 50, assumed: true}
     - {date: "2028-02-29", state: MI, delegates: 39, assumed: true}
+    - {date: "2028-03-03", state: DC, delegates: 19, assumed: true}
     - {date: "2028-03-04", state: ID, delegates: 32, caucus: true, assumed: true}
     - {date: "2028-03-06", state: ND, delegates: 29, caucus: true, assumed: true}
     - {date: "2028-03-07", state: AK, delegates: 28, caucus: true, assumed: true}

@@ -91,6 +91,9 @@ president:
 primaries:
   least: {value: 0.7, basis: prior}             # % in the national average to be in the race
   half_life_days: {value: 21, basis: prior}     # of a poll's weight, before voting starts
+  # ... and from two weeks before it on. Rehearsed (research/rehearse_primaries.py): in 2020 two or three
+  # days beat a week on every measure; in 2024 it made no difference.
+  half_life_voting: {value: 3, basis: fit}
   max_age_days: {value: 120, basis: prior}
   # Someone nobody polls yet. 13 months before voting, the nominee was in the
   # national polls in 6 of the 7 open races since 2008; in 2016, he was in none.
@@ -105,12 +108,12 @@ primaries:
   surprise: {value: 0.08, basis: fit}
   win: {value: 0.10, basis: fit}
   average: {value: 0.10, basis: prior}          # the national average's own error
-  regroup: {value: 1.5, basis: prior}           # a quitter's voters bunch: 10% freed moves the rest by 0.15
+  regroup: {value: 0.70, basis: fit}            # a quitter's voters bunch: 10% freed moves the rest by 0.07
   quit: {value: -2.5, basis: fit}               # about one in ten a day of voting, for anyone behind
   quit_behind: {value: 0.28, basis: fit}
   poll: {value: 0.33, basis: fit}               # how state averages miss, up to 60 days before
   poll_stale: {value: 0.0017, basis: fit}       # ... and the variance each day earlier adds
   home: {value: 0.75, basis: fit}               # a home state is worth about double
   home_sd: {value: 0.40, basis: fit}
-  D: {value: {own: 0.12, similar: 0.33, length: 1.2, region: 0.14, level: 0.07, caucus: 0.37}, basis: fit}
-  R: {value: {own: 0.37, similar: 0.40, length: 2.4, region: 0.15, level: 0.14, caucus: 0.50}, basis: fit}
+  D: {value: {own: 0.13, similar: 0.34, length: 1.23, region: 0.13, level: 0.17, caucus: 0.38}, basis: fit}
+  R: {value: {own: 0.37, similar: 0.51, length: 2.60, region: 0.16, level: 0.23, caucus: 0.46}, basis: fit}

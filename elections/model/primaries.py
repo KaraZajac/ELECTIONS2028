@@ -70,6 +70,9 @@ class Season:
     voted: list[Voted] = field(default_factory=list)
     polls: dict[str, dict[str, float]] = field(default_factory=dict)     # state -> its average
     home: dict[str, str] = field(default_factory=dict)                   # candidate -> state
+    # 'US' or a state -> how much of its average (0-1) is with people no longer
+    # running: where it goes, the polls can't say yet
+    freed: dict[str, float] = field(default_factory=dict)
 
 
 class States:
@@ -113,22 +116,32 @@ def days_between(a: str, b: str) -> int:
     return (dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days
 
 
-def average(polls: list[dict], asof: str, quality: dict, half_life: float, max_age: int) -> dict[str, float]:
-    """Each candidate's average share over the polls that asked about them,
-    with the weights of model/polls.py: recent, large and good polls count for
-    more, and a pollster's many for less each. A name that polls making up
-    under a fifth of the weight asked about is left out. `polls`: {pollster,
-    end, n, shares}."""
+def weigh(polls: list[dict], asof: str, quality: dict, half_life: float, max_age: int) -> list[tuple[dict, float]]:
+    """[(poll, weight)] with the weights of model/polls.py: recent, large and
+    good polls count for more, and a pollster's many for less each. `polls`:
+    {pollster, end, n, shares}."""
     use = [p for p in polls if 0 <= days_between(p["end"], asof) <= max_age]
     who = [P.canonical_pollster(p["pollster"]) for p in use]
-    weight = [0.5 ** (days_between(p["end"], asof) / half_life) * math.sqrt(min(max(p["n"] or 500, 200), 3000) / 600)
-              * quality.get(w, 0.75) / math.sqrt(who.count(w)) for p, w in zip(use, who)]
-    out = {}
-    for c in {c for p in use for c in p["shares"]}:
-        asked = sum(w for p, w in zip(use, weight) if c in p["shares"])
-        if asked >= 0.2 * sum(weight) > 0:
-            out[c] = sum(w * p["shares"][c] for p, w in zip(use, weight) if c in p["shares"]) / asked
+    return [(p, 0.5 ** (days_between(p["end"], asof) / half_life) * math.sqrt(min(max(p["n"] or 500, 200), 3000) / 600)
+             * quality.get(w, 0.75) / math.sqrt(who.count(w))) for p, w in zip(use, who)]
+
+
+def average(weighed: list[tuple[dict, float]]) -> dict[str, float]:
+    """Each candidate's average share over the polls that asked about them. A
+    name that polls making up under a fifth of the weight asked about is left
+    out."""
+    out, total = {}, sum(w for _, w in weighed)
+    for c in {c for p, _ in weighed for c in p["shares"]}:
+        asked = sum(w for p, w in weighed if c in p["shares"])
+        if asked >= 0.2 * total > 0:
+            out[c] = sum(w * p["shares"][c] for p, w in weighed if c in p["shares"]) / asked
     return dict(sorted(out.items(), key=lambda kv: -kv[1]))
+
+
+def freed(weighed: list[tuple[dict, float]], gone: set[str]) -> float:
+    """How much of the polls' vote (0-1) is with people who aren't running."""
+    total = sum(w * sum(p["shares"].values()) for p, w in weighed)
+    return sum(w * v for p, w in weighed for c, v in p["shares"].items() if c in gone) / total if total else 0.0
 
 
 def difference(shares: dict, against: dict, who: list[str]) -> dict[str, float]:
@@ -175,8 +188,7 @@ def by_state(s: Season, states: States, who: list[str], p: dict) -> tuple[np.nda
             gain = np.linalg.solve(both, v[ix]).T
             m = m + gain @ (np.array([z for _, z, _ in seen]) - m[ix])
             v = v - gain @ v[ix]
-        val, vec = np.linalg.eigh((v + v.T) / 2)
-        mean[j], root[j] = m, vec * np.sqrt(np.clip(val, 0.0, None))
+        mean[j], root[j] = m, np.linalg.cholesky((v + v.T) / 2 + 1e-9 * np.eye(n))
     return mean, root
 
 
@@ -186,12 +198,14 @@ def momentum(p: dict, nth: int) -> tuple[float, float]:
     return (p["surprise_early"] if nth < 2 else p["surprise"]), p["win"]
 
 
+WEEK = 7                     # days the national average takes to show what has happened
+
+
 def catching_up(s: Season, who: list[str], p: dict) -> np.ndarray:
-    """What the last week's results will still do to the national average,
-    which takes about a week to show them."""
+    """What the last week's results will still do to the national average."""
     out = np.zeros(len(who))
     for nth, day in enumerate(sorted({v.contest.date for v in s.voted})):
-        left = 1 - days_between(day, s.day) / 7
+        left = 1 - days_between(day, s.day) / WEEK
         if left <= 0:
             continue
         votes = [v for v in s.voted if v.contest.date == day]
@@ -220,6 +234,11 @@ def allocate(shares: np.ndarray, party: str, late: bool) -> np.ndarray:
         return 0.35 * state / state.sum(axis=1, keepdims=True) + 0.65 * district / district.sum(axis=1, keepdims=True)
     w = np.where(shares >= np.minimum(0.10, top), shares / top, 0.0) ** (6 if late else 2)
     return w / w.sum(axis=1, keepdims=True)
+
+
+def late(date: str) -> bool:
+    """Is this day late enough for a Republican state to give the winner all?"""
+    return tuple(int(x) for x in date[5:].split("-")) >= LATE
 
 
 def _spread(p: dict, first: str, a: str, b: str) -> float:
@@ -259,6 +278,10 @@ def play(s: Season, states: States, p: dict, *, sims: int = 4000, seed: int = 1)
     apart = np.stack([rng.standard_normal((sims, len(states.ids))) @ root[j].T for j in range(n)], axis=1)
     support = (centered([s.national[c] for c in who]) + catching_up(s, who, p)
                + rng.standard_normal((sims, n)) * p["average"])
+    # where the voters of those who quit will go: to the same people in every
+    # state, and the further the more of them a state had
+    gains, freed_us = rng.standard_normal((sims, n)) * p["regroup"], s.freed.get("US", 0.0)
+    support = support + gains * freed_us
     running, got = np.ones((sims, n), dtype=bool), np.tile(held, (sims, 1))
     nth, day, out = len({v.contest.date for v in s.voted}), s.day, {}
     caucus = p[s.party]["caucus"]
@@ -268,12 +291,11 @@ def play(s: Season, states: States, p: dict, *, sims: int = 4000, seed: int = 1)
         surprise, wins = np.zeros((sims, n)), np.zeros((sims, n))
         for c in today:
             i = states.at.get(c.state)
-            noise = apart[:, :, i] if i is not None else np.zeros((sims, n))
+            noise = (apart[:, :, i] if i is not None else 0.0) + gains * (s.freed.get(c.state, freed_us) - freed_us)
             if c.caucus:
                 noise = noise + rng.standard_normal((sims, n)) * caucus
             vote = _shares(support + (mean[:, i] if i is not None else 0.0) + noise, running)
-            late = tuple(int(x) for x in date[5:].split("-")) >= LATE
-            got += c.delegates * allocate(vote, s.party, late)
+            got += c.delegates * allocate(vote, s.party, late(date))
             first = vote.argmax(axis=1)
             wins[np.arange(sims), first] += 1 / len(today)
             surprise += noise / len(today)

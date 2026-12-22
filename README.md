@@ -6,9 +6,10 @@ model, frozen before the polls open and scored after.
 
 **Where it stands (December 2026):** the 2026 code is here with the year taken
 out of it, and it still makes the 2026 forecast exactly. The presidential and
-primary models are built and tested on 2008–2024. There is no 2028 forecast to
-publish yet: nobody has declared, let alone been nominated. What was found, what
-comes next and when is in [RESEARCH.md](RESEARCH.md).
+primary models are built and tested on 2008–2024, and primary nights have been
+rehearsed on 2020 and 2024. There is no 2028 forecast to publish yet: no major
+candidate has declared. What was found, what comes next and when is in
+[RESEARCH.md](RESEARCH.md).
 
 ## How it's laid out
 
@@ -16,11 +17,15 @@ comes next and when is in [RESEARCH.md](RESEARCH.md).
 curated/2028/election.yaml   the election, written by hand: the date, what's on
                              the ballot, who holds what, the voting rules
 curated/2028/primaries.yaml  both parties' calendars, who's out, home states
+curated/2028/primary_results.yaml
+                             results entered by hand, over the feed's
 curated/2026/                the midterms, to check the code against
 elections/                   the code: pipeline/ (download, build, results),
                              model/ (averages, simulation), journal/ (scoring)
 data/2028/                   what the pipeline builds: so far the presidential
                              contests, primary polls, past results and backtests
+data/2028/primaries/         the primaries' odds; from 2028 also the forecasts
+                             frozen before each day of voting, results and grades
 data/2026/                   what the 2026 forecast was made from, and that forecast
 sim/                         the what-if simulator, for the browser
 chat/                        the election chat (prototype)
@@ -40,6 +45,8 @@ $ make verify          # the 2028 definition, any data, and all the tests
 $ make reproduce       # does it still make the forecast sealed on Nov 3, 2026?
 $ make map             # what the 2028 map says before there are any polls
 $ make primaries       # both nominations, from the newest polls
+$ make freeze          # the evening before a primary: a forecast on record
+$ make night           # a primary night: counts, calls and what they change
 $ make chat            # the chat, on this computer only
 $ python3 -m elections --election 2026 forecast     # the same, on the midterms
 ```
@@ -55,8 +62,8 @@ never committed:
 
 - **Polls for president.** The model takes them, but nothing collects 2028's yet:
   that needs nominees.
-- **Primary nights.** The model plays from any day, but nothing records results,
-  freezes a forecast before each vote or scores it after.
+- **Primary nights on a schedule.** `make freeze` and `make night` have to be run
+  by hand until there is a server for them.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
 - **The website,** the method notes and the scheduled refresh, which are still in

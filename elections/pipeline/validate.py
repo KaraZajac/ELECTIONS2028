@@ -18,13 +18,15 @@ import csv
 import datetime
 import json
 import math
+import re
 from collections import Counter, defaultdict
 
 import yaml
 
 from elections.election import Election, election
+from elections.journal.primaries import Book, eastern
 from elections.paths import DATA, FORECAST, POLLS, RACES
-from elections.pipeline import civic, excluded, primaries, votehub
+from elections.pipeline import civic, excluded, primaries, primary_night, votehub
 
 APPORTIONMENT_2020 = {
     "AL": 7, "AK": 1, "AZ": 9, "AR": 4, "CA": 52, "CO": 8, "CT": 5, "DE": 1,
@@ -99,10 +101,12 @@ def check_president(g: Gate) -> None:
 
 def check_primaries(g: Gate, spec: dict) -> None:
     """curated/<id>/primaries.yaml: every state once per party, in order, on
-    days that can be; and the polls built with it."""
+    days that can be; the polls built with it; and what's on record."""
+    path = POLLS / "primaries.csv"
+    polls = _csv(path) if path.exists() else []
     for party, p in spec.items():
         where, contests = f"primaries {party}", p["contests"]
-        want = set(APPORTIONMENT_2020) | ({"DC"} if party == "D" else set())
+        want = {*APPORTIONMENT_2020, "DC"}
         g.check(Counter(c["state"] for c in contests) == Counter(want), f"{where}: not every state exactly once")
         g.check([c["date"] for c in contests] == sorted(c["date"] for c in contests), f"{where}: contests out of order")
         for c in contests:
@@ -112,10 +116,32 @@ def check_primaries(g: Gate, spec: dict) -> None:
             lo, hi = p["window"]
             g.check(all(lo <= c["date"] <= hi for c in contests if c.get("assumed")), f"{where}: assumed dates outside {lo} to {hi}")
         g.check(set(p["home"].values()) <= want and not set(p["home"]) & set(p["out"]), f"{where}: homes")
-    path = POLLS / "primaries.csv"
-    for i, r in enumerate(_csv(path) if path.exists() else []):
+        polled, quit = {r["candidate"] for r in polls if r["race"][-1] == party}, p.get("quit") or {}
+        strange = {*p["out"], *quit} - polled
+        g.check(not polls or not strange, f"{where}: out or quit, but in no poll: {sorted(strange)}")
+        for name, day in quit.items():
+            g.check(re.fullmatch(r"\d{4}-\d\d-\d\d", str(day)) is not None, f"{where}: {name} quit on {day!r}, not a date")
+        check_primary_record(g, party, {c["state"]: c for c in contests})
+    if spec:
+        known = {party: primaries.spellings(p, {r["candidate"] for r in polls if r["race"][-1] == party}) for party, p in spec.items()}
+        for bad in primary_night.by_hand({(party, c["state"]): c["delegates"] for party, p in spec.items() for c in p["contests"]}, known)[1]:
+            g.check(False, bad)
+    for i, r in enumerate(polls):
         g.check(0 <= float(r["share"]) <= 100 and r["race"][-1] in spec and r["source"].startswith("votehub:")
                 and excluded.match(r["pollster"]) is None, f"primaries.csv:{i + 2}: {r['pollster']} {r['share']}")
+
+
+def check_primary_record(g: Gate, party: str, contests: dict[str, dict]) -> None:
+    """The primaries' forecasts and results on record."""
+    book = Book(DATA / "primaries")
+    for f in sorted(book.snapshots.glob("*.json")):
+        x = json.loads(f.read_text())
+        g.check(x["generated"].replace(":", "") == f.stem and x["asof"] == eastern(x["generated"]), f"{f.name}: dated otherwise inside")
+        for st, v in ((x["parties"].get(party) or {}).get("states") or {}).items():
+            g.check(st in contests and sum(v["win"].values()) <= 1.01, f"{f.name}: {party} {st}")
+    for (who, st), r in book.results().items():
+        if who == party:
+            g.check(st in contests and r["date"] == contests[st]["date"], f"primaries/results.csv: {party} {st} on {r['date']}")
 
 
 def check_races(g: Gate) -> None:

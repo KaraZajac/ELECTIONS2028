@@ -8,12 +8,13 @@ fit:
   poll_stale: 0.0018
   drift: 0.034
   drift_late: 0.028
-  surprise_early: 0.401
-  surprise: 0.088
-  win: 0.102
+  surprise_early: 0.4
+  surprise: 0.118
+  win: 0.104
   drift_voting: 0.063
-  quit: -2.511
-  quit_behind: 0.271
+  quit: -2.518
+  quit_behind: 0.274
+  regroup: 0.705
   D:
     own: 0.13
     similar: 0.34
@@ -23,15 +24,15 @@ fit:
     caucus: 0.38
   R:
     own: 0.37
-    similar: 0.51
-    length: 2.6
+    similar: 0.63
+    length: 3.51
     region: 0.16
     level: 0.23
     caucus: 0.46
 fit_without:
   2008D:
-    poll: 0.3505993147869735
-    poll_stale: 0.002001085105312883
+    poll: 0.3508054556733641
+    poll_stale: 0.0019989697390004613
     D:
       own: 0.14170996582230436
       similar: 0.34428319057002316
@@ -40,106 +41,106 @@ fit_without:
       level: 0.2013752707470477
       caucus: 0.38049176980028565
   2008R:
-    poll: 0.32207639446884906
-    poll_stale: 0.00187487292960807
+    poll: 0.3220527665909124
+    poll_stale: 0.0018746581538071697
     R:
       own: 0.3315512754226943
-      similar: 0.6594885082800513
-      length: 3.3383113927387016
-      region: 0.14816364413634356
-      level: 0.25857096593158463
-      caucus: 0.5136101666750966
+      similar: 0.7662163316055585
+      length: 4.07742274268857
+      region: 0.155760156614281
+      level: 0.24596031111569494
+      caucus: 0.5136101666750967
   2012R:
-    poll: 0.3223803912151522
-    poll_stale: 0.0005482287897950537
+    poll: 0.32225869454168893
+    poll_stale: 0.0005493578832504605
     R:
       own: 0.3664208274480509
-      similar: 0.38049176980028565
-      length: 2.024788211364005
-      region: 0.18096748360719192
-      level: 0.22255409284924677
+      similar: 0.5136101666750967
+      length: 2.8733112435208445
+      region: 0.18096748360719195
+      level: 0.21170000166126746
       caucus: 0.5399435230304013
   2016D:
-    poll: 0.3533146151115801
-    poll_stale: 0.0020869401256475404
+    poll: 0.3533931261284247
+    poll_stale: 0.002085891488429012
     D:
-      own: 0.10498132473334668
-      similar: 0.28187523588748536
-      length: 0.7448779556871142
+      own: 0.11036383235143275
+      similar: 0.2963272882726871
+      length: 0.7830686651415241
       region: 0.18096748360719192
       level: 0.21170000166126746
       caucus: 0.38049176980028565
   2016R:
-    poll: 0.31347205772276876
-    poll_stale: 0.001784485508945656
+    poll: 0.313412602579292
+    poll_stale: 0.001784486544174513
     R:
       own: 0.3664208274480509
-      similar: 0.5399435230304013
-      length: 2.7331782005857637
-      region: 0.13406400920712785
-      level: 0.2339646851925991
+      similar: 0.6273248741960675
+      length: 3.3383113927387016
+      region: 0.12752563032435463
+      level: 0.22255409284924677
       caucus: 0.3274923012311927
   2020D:
-    poll: 0.33379580401229647
-    poll_stale: 0.0018796921186149374
+    poll: 0.3338133931679316
+    poll_stale: 0.0018791781696530275
     D:
-      own: 0.11036383235143271
-      similar: 0.4420683672302591
-      length: 1.8321041372402547
+      own: 0.1160223070363503
+      similar: 0.5136101666750967
+      length: 2.0247882113640046
       region: 0.08131393194811982
       level: 0.049787068367863944
       caucus: 0.38049176980028565
   2024R:
-    poll: 0.336188596458978
-    poll_stale: 0.001801633364237872
+    poll: 0.33621076211321027
+    poll_stale: 0.0018010899923340546
     R:
       own: 0.3664208274480509
-      similar: 0.46473369709131335
-      length: 2.3524682782352535
-      region: 0.17214159528501155
+      similar: 0.5136101666750966
+      length: 2.7331782005857637
+      region: 0.16374615061559636
       level: 0.2339646851925991
       caucus: 0.488561103264068
 states_on_the_eve:
-  n: 295
-  right: 0.78
-  national_leader_right: 0.614
-  log_loss: 0.534
+  n: 299
+  right: 0.806
+  national_leader_right: 0.612
+  log_loss: 0.509
   share_off: 7.2
   by_race:
-    2008D: 39/51
-    2008R: 40/50
-    2012R: 42/51
-    2016D: 37/52
-    2016R: 30/39
+    2008D: 41/52
+    2008R: 43/51
+    2012R: 43/51
+    2016D: 39/53
+    2016R: 33/40
     2020D: 20/28
     2024R: 22/24
   favorites:
   - said: 0%-50%
-    n: 11
-    average: 0.457
-    happened: 0.455
+    n: 15
+    average: 0.468
+    happened: 0.8
   - said: 50%-70%
-    n: 98
-    average: 0.595
-    happened: 0.633
+    n: 95
+    average: 0.602
+    happened: 0.663
   - said: 70%-90%
-    n: 76
-    average: 0.805
-    happened: 0.763
+    n: 73
+    average: 0.798
+    happened: 0.753
   - said: 90%-100%
-    n: 110
-    average: 0.977
-    happened: 0.955
+    n: 116
+    average: 0.973
+    happened: 0.957
 nomination:
   log_loss:
     90 days before: 0.84
-    30 days before: 0.88
-    eve of the first contest: 0.82
-    after 1 day of voting: 0.76
-    after 2: 0.74
+    30 days before: 0.89
+    eve of the first contest: 0.83
+    after 1 day of voting: 0.78
+    after 2: 0.73
     after 4: 0.8
-    eve of Super Tuesday: 0.52
-    after it: 0.36
+    eve of Super Tuesday: 0.5
+    after it: 0.33
   log_loss_drift_alone:
     90 days before: 0.87
     30 days before: 0.87
@@ -153,231 +154,231 @@ nomination:
     2008D:
       nominee: Obama
       90 days before:
-        nominee: 0.159
-        favorite: Clinton 79%
-        no_majority: 0.013
+        nominee: 0.152
+        favorite: Clinton 81%
+        no_majority: 0.008
       30 days before:
-        nominee: 0.144
-        favorite: Clinton 82%
-        no_majority: 0.012
+        nominee: 0.138
+        favorite: Clinton 84%
+        no_majority: 0.01
       eve of the first contest:
-        nominee: 0.146
-        favorite: Clinton 82%
-        no_majority: 0.015
+        nominee: 0.136
+        favorite: Clinton 84%
+        no_majority: 0.012
       after 1 day of voting:
-        nominee: 0.283
-        favorite: Clinton 68%
-        no_majority: 0.021
+        nominee: 0.267
+        favorite: Clinton 71%
+        no_majority: 0.018
       after 2:
-        nominee: 0.15
-        favorite: Clinton 83%
+        nominee: 0.138
+        favorite: Clinton 85%
         no_majority: 0.026
       after 4:
-        nominee: 0.172
+        nominee: 0.174
         favorite: Clinton 83%
-        no_majority: 0.019
+        no_majority: 0.012
       eve of Super Tuesday:
-        nominee: 0.427
+        nominee: 0.432
         favorite: Clinton 57%
-        no_majority: 0.015
+        no_majority: 0.014
       after it:
-        nominee: 0.565
+        nominee: 0.561
         favorite: Obama 56%
-        no_majority: 0.019
+        no_majority: 0.014
     2008R:
       nominee: McCain
       90 days before:
-        nominee: 0.16
-        favorite: Giuliani 44%
-        no_majority: 0.052
+        nominee: 0.15
+        favorite: Giuliani 46%
+        no_majority: 0.049
       30 days before:
-        nominee: 0.151
-        favorite: Giuliani 49%
-        no_majority: 0.095
+        nominee: 0.145
+        favorite: Giuliani 51%
+        no_majority: 0.093
       eve of the first contest:
-        nominee: 0.141
-        favorite: Huckabee 35%
-        no_majority: 0.106
+        nominee: 0.132
+        favorite: Huckabee 38%
+        no_majority: 0.093
       after 1 day of voting:
-        nominee: 0.188
-        favorite: Huckabee 50%
-        no_majority: 0.142
+        nominee: 0.163
+        favorite: Huckabee 56%
+        no_majority: 0.131
       after 2:
-        nominee: 0.376
-        favorite: McCain 38%
-        no_majority: 0.182
+        nominee: 0.392
+        favorite: McCain 39%
+        no_majority: 0.171
       after 4:
-        nominee: 0.707
-        favorite: McCain 71%
-        no_majority: 0.183
+        nominee: 0.734
+        favorite: McCain 73%
+        no_majority: 0.151
       eve of Super Tuesday:
         nominee: 0.857
         favorite: McCain 86%
-        no_majority: 0.092
+        no_majority: 0.079
       after it:
-        nominee: 0.945
-        favorite: McCain 95%
+        nominee: 0.943
+        favorite: McCain 94%
         no_majority: 0.167
     2012R:
       nominee: Romney
       90 days before:
-        nominee: 0.526
-        favorite: Romney 53%
-        no_majority: 0.009
+        nominee: 0.549
+        favorite: Romney 55%
+        no_majority: 0.007
       30 days before:
-        nominee: 0.249
-        favorite: Gingrich 71%
-        no_majority: 0.004
+        nominee: 0.25
+        favorite: Gingrich 73%
+        no_majority: 0.003
       eve of the first contest:
-        nominee: 0.471
-        favorite: Romney 47%
-        no_majority: 0.005
+        nominee: 0.495
+        favorite: Romney 50%
+        no_majority: 0.001
       after 1 day of voting:
-        nominee: 0.536
-        favorite: Romney 54%
-        no_majority: 0.006
+        nominee: 0.552
+        favorite: Romney 55%
+        no_majority: 0.003
       after 2:
-        nominee: 0.765
-        favorite: Romney 77%
+        nominee: 0.794
+        favorite: Romney 79%
         no_majority: 0.007
       after 4:
-        nominee: 0.412
-        favorite: Gingrich 51%
-        no_majority: 0.014
+        nominee: 0.44
+        favorite: Gingrich 53%
+        no_majority: 0.01
       eve of Super Tuesday:
-        nominee: 0.781
-        favorite: Romney 78%
-        no_majority: 0.061
+        nominee: 0.809
+        favorite: Romney 81%
+        no_majority: 0.047
       after it:
-        nominee: 0.763
-        favorite: Romney 76%
-        no_majority: 0.078
+        nominee: 0.776
+        favorite: Romney 78%
+        no_majority: 0.067
     2016D:
       nominee: Clinton
       90 days before:
-        nominee: 0.817
-        favorite: Clinton 82%
+        nominee: 0.812
+        favorite: Clinton 81%
         no_majority: 0.0
       30 days before:
-        nominee: 0.801
-        favorite: Clinton 80%
+        nominee: 0.793
+        favorite: Clinton 79%
         no_majority: 0.0
       eve of the first contest:
-        nominee: 0.708
+        nominee: 0.706
         favorite: Clinton 71%
         no_majority: 0.0
       after 1 day of voting:
-        nominee: 0.742
-        favorite: Clinton 74%
+        nominee: 0.759
+        favorite: Clinton 76%
         no_majority: 0.0
       after 2:
-        nominee: 0.643
-        favorite: Clinton 64%
+        nominee: 0.648
+        favorite: Clinton 65%
         no_majority: 0.0
       after 4:
         nominee: 0.806
         favorite: Clinton 81%
         no_majority: 0.0
       eve of Super Tuesday:
-        nominee: 0.865
-        favorite: Clinton 87%
+        nominee: 0.851
+        favorite: Clinton 85%
         no_majority: 0.0
       after it:
-        nominee: 0.805
+        nominee: 0.799
         favorite: Clinton 80%
         no_majority: 0.0
     2016R:
       nominee: Trump
       90 days before:
-        nominee: 0.566
+        nominee: 0.57
         favorite: Trump 57%
-        no_majority: 0.019
+        no_majority: 0.014
       30 days before:
-        nominee: 0.758
-        favorite: Trump 76%
-        no_majority: 0.012
-      eve of the first contest:
-        nominee: 0.857
-        favorite: Trump 86%
+        nominee: 0.804
+        favorite: Trump 80%
         no_majority: 0.01
+      eve of the first contest:
+        nominee: 0.901
+        favorite: Trump 90%
+        no_majority: 0.005
       after 1 day of voting:
-        nominee: 0.781
-        favorite: Trump 78%
-        no_majority: 0.022
+        nominee: 0.833
+        favorite: Trump 83%
+        no_majority: 0.013
       after 2:
-        nominee: 0.849
-        favorite: Trump 85%
-        no_majority: 0.019
+        nominee: 0.875
+        favorite: Trump 88%
+        no_majority: 0.013
       after 4:
-        nominee: 0.926
-        favorite: Trump 93%
-        no_majority: 0.026
+        nominee: 0.954
+        favorite: Trump 95%
+        no_majority: 0.017
       eve of Super Tuesday:
-        nominee: 0.92
-        favorite: Trump 92%
-        no_majority: 0.031
+        nominee: 0.957
+        favorite: Trump 96%
+        no_majority: 0.02
       after it:
-        nominee: 0.888
-        favorite: Trump 89%
-        no_majority: 0.055
+        nominee: 0.939
+        favorite: Trump 94%
+        no_majority: 0.035
     2020D:
       nominee: Biden
       90 days before:
-        nominee: 0.505
-        favorite: Biden 51%
+        nominee: 0.523
+        favorite: Biden 52%
         no_majority: 0.022
       30 days before:
-        nominee: 0.654
-        favorite: Biden 65%
-        no_majority: 0.033
+        nominee: 0.664
+        favorite: Biden 66%
+        no_majority: 0.024
       eve of the first contest:
-        nominee: 0.557
-        favorite: Biden 56%
-        no_majority: 0.041
+        nominee: 0.568
+        favorite: Biden 57%
+        no_majority: 0.032
       after 1 day of voting:
-        nominee: 0.296
-        favorite: Sanders 53%
-        no_majority: 0.08
+        nominee: 0.294
+        favorite: Sanders 56%
+        no_majority: 0.061
       after 2:
-        nominee: 0.236
-        favorite: Sanders 63%
-        no_majority: 0.146
+        nominee: 0.246
+        favorite: Sanders 66%
+        no_majority: 0.125
       after 4:
-        nominee: 0.1
-        favorite: Sanders 82%
-        no_majority: 0.202
+        nominee: 0.086
+        favorite: Sanders 87%
+        no_majority: 0.159
       eve of Super Tuesday:
-        nominee: 0.119
-        favorite: Sanders 83%
-        no_majority: 0.133
+        nominee: 0.12
+        favorite: Sanders 84%
+        no_majority: 0.122
       after it:
-        nominee: 0.284
-        favorite: Sanders 68%
-        no_majority: 0.132
+        nominee: 0.319
+        favorite: Sanders 66%
+        no_majority: 0.108
     2024R:
       nominee: Trump
       90 days before:
-        nominee: 0.919
+        nominee: 0.922
         favorite: Trump 92%
         no_majority: 0.003
       30 days before:
-        nominee: 0.948
-        favorite: Trump 95%
-        no_majority: 0.003
-      eve of the first contest:
-        nominee: 0.955
+        nominee: 0.956
         favorite: Trump 96%
-        no_majority: 0.001
+        no_majority: 0.002
+      eve of the first contest:
+        nominee: 0.963
+        favorite: Trump 96%
+        no_majority: 0.002
       after 1 day of voting:
         nominee: 0.976
         favorite: Trump 98%
-        no_majority: 0.002
+        no_majority: 0.0
       after 2:
-        nominee: 0.98
+        nominee: 0.977
         favorite: Trump 98%
         no_majority: 0.0
       after 4:
-        nominee: 1.0
+        nominee: 0.999
         favorite: Trump 100%
         no_majority: 0.0
       eve of Super Tuesday:
