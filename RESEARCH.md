@@ -2,13 +2,16 @@
 
 *December 21, 2026. Election Day is Tuesday, November 7, 2028, 687 days away.
 These notes cover what carries over from MIDTERMS2026, what has to be new, and
-what could change before 2028. The groundwork is done: the 2026 code runs here
-with the year taken out of it ([README](README.md)). The chat has a prototype.*
+what could change before 2028. The groundwork is done, the presidential model is
+built and tested, and the chat has a prototype ([README](README.md)).*
 
 ## In short
 
-- **Most of MIDTERMS2026 carries over.** The big new pieces are a presidential
-  model with an electoral map, a primary model, and the chat.
+- **Most of MIDTERMS2026 carries over.** The big new pieces are the presidential
+  model, which now exists, a primary model, and the chat.
+- **The map leans slightly Republican.** Judged by the last two elections, a
+  Democrat needs to win the popular vote by about 1.3 points for even odds.
+  Pennsylvania is the likeliest tipping point (`make map`).
 - **Track early, forecast late.** Until about September, the leader in a close
   state's polls has gone on to win only about seven times in ten. Publish a
   tracker from 2027, the primary forecast from October 2027, and the general
@@ -35,12 +38,12 @@ with the year taken out of it ([README](README.md)). The chat has a prototype.*
 
 - **Senate math.** 40 seats on the Democratic side and 25 Republican seats
   aren't up. Democrats need 11 of the 35 races, or 10 with the vice
-  presidency. Republicans need 26, or 25 with it. So the tie-break has to come
-  from the same simulation as the presidency; in 2026 it was a constant.
+  presidency. Republicans need 26, or 25 with it. So the tie-break comes from
+  the same simulation as the presidency; in 2026 it was a constant.
 - **2027 can still change this.** Minnesota votes in November 2027 on the rest
   of Amy Klobuchar's term. That seat isn't up in 2028, but its holder counts.
 - **A 269–269 tie** goes to the House, one vote per state delegation. The model
-  already simulates every House seat, so it can answer that too.
+  simulates every House seat, so it answers that too.
 
 ## What carries over
 
@@ -48,7 +51,7 @@ with the year taken out of it ([README](README.md)). The chat has a prototype.*
 |---|---|
 | Poll parser | Works today, unchanged, on Wikipedia's 2028 pages: 99 general-election and 385 primary poll entries |
 | House, Senate, governor models | Carry over. Refit with 2026 as a third midterm |
-| Simulator | Needs the presidency as a fourth body, with electoral votes instead of seats |
+| Simulator | Has the presidency now. The browser's copy and the live view don't yet |
 | Site | Same design. New: president and primary pages, electoral map, chat panel |
 | Live results, county maps | The code carries over; the data source is the question (below). County outlines are missing for IN, MO, ND, UT and WA, which had no statewide race in 2026 |
 | Snapshots, sealed forecast, scorecard | As they are |
@@ -114,24 +117,64 @@ How early polls did, in states decided by under 10 points, 2000–2024:
 | 7 | October 31 | 3.6 | 82% |
 | 1 | November 6 | 3.3 | 86% |
 
-What that means for the design:
+So: **launch after the conventions**, in late August or September 2028. Before
+that, show polls and say plainly how little they predict.
 
-1. **Launch after the conventions**, in late August or September 2028. Before
-   that, show polls and say plainly how little they predict.
-2. **Shared national error of 3 to 3.5 points, no direction assumed.** It is
-   about 3 since 2000, and it has flipped sign repeatedly. 2026's 3.5 holds up.
-3. **Link states by similarity, not just region.** Census regions explained
-   about 1 point of the state misses, against about 4 left over. FiveThirtyEight
-   and The Economist link states by demographics and past votes instead.
-4. **Keep economic inputs small.** There are only about 20 postwar elections to
-   learn from. FRED's terms rule it out, but BEA and BLS publish the same series
-   in the public domain.
-5. **Make the electoral rules data, not code**, since they may change (next
-   section). Maine and Alaska use ranked-choice voting for president.
+### The model, built in December 2026
 
-Everything a backtest needs is free to use: MEDSL's 1976–2024 results by state
-(CC0), FiveThirtyEight's polls and averages (CC BY, via the Internet Archive),
-and The Economist's 2020 model code (MIT).
+[`president.py`](elections/model/president.py) estimates all 56 contests at once
+instead of one at a time. It starts each state from its last two elections, moves
+it by the polls, and lets three findings shape the errors
+([script](research/president_models.py)):
+
+- **A national lead is worth about 0.7 of what it looks like,** even on the eve.
+  Since 1988, five of the six final leads over 4 points shrank in the count, for
+  either party, and one held. So the model treats modest margins as normal and
+  shrinks big leads.
+- **States with similar voters miss together.** How white, how college-educated
+  and how urban a state is explains shared misses far better than its region.
+  Tested on elections left out of the fit, that held on the eve, 30 days out and
+  60 days out.
+- **Senate polls miss with the state's presidential polls,** by about 0.6 points
+  per point (40 close races, correlation 0.74). Governors' polls don't (only 14
+  races, so that's weaker evidence).
+
+**The test.** Each election was forecast from the polls of the day by a model
+fitted on the other four (`elections backtest --only president`):
+
+| Democrat's chance | 2008 | 2012 | 2016 | 2020 | 2024 |
+|---|---:|---:|---:|---:|---:|
+| 60 days out | 72% | 67% | 78% | 79% | 46% |
+| 30 days out | 81% | 89% | 84% | 88% | 48% |
+| On the eve | 96% | 73% | 81% | 90% | 36% |
+| Won? | yes | yes | **no** | yes | no |
+
+- It would have missed 2016, at 81%, along with nearly everyone.
+- On the eve, the electoral vote landed inside the 80% range in 4 of 5
+  elections, and in 3 of 5 a month or more out. Five elections can't say much more.
+- States it gave 90% or better went that way 98% of the time.
+- **It beats 2026's recipe,** but mostly because it doesn't take big leads at face
+  value. Give 2026's recipe that one change and it picks states as well, or
+  slightly better. What linking similar states adds is getting the close ones
+  right *together*, which matters for the electoral vote, ties and election night.
+
+**What it can answer:** the winner, the electoral votes, the tipping point, the
+popular vote and the chance that they split, a 269–269 tie (settled by the House
+elected in the same simulation, one vote per state), and who holds the White
+House, House and Senate together. A 50–50 Senate goes with the presidency.
+
+**The map before any polls** (`make map`): with a tied popular vote, a Democrat
+wins 27% of the time; at +2 it's 62%, at +4 it's 90%. Given only the national
+margin, that method put the electoral vote inside its 80% range in 6 of the 7
+elections since 2000.
+
+**Left out on purpose, for now:**
+
+- *Expert ratings.* They didn't help in 2026 and haven't been tested here.
+- *The economy.* There are only about 20 postwar elections to learn from. FRED's
+  terms rule it out, but BEA and BLS publish the same series in the public domain.
+- *Ranked choice.* Maine and Alaska rank choices for president. It matters only if
+  a third candidate does well there.
 
 ## The primaries
 
@@ -192,8 +235,8 @@ agreed to give them to the national popular-vote winner, once states with 270
 have joined. Virginia joined in April 2026. Arizona, Michigan, Nevada,
 Pennsylvania and Wisconsin hold 61 more, and Democrats won full control of all
 five in November. It counts for 2028 only if it reaches 270 by July 20, 2028,
-and lawsuits are likely. The model should compute the winner both ways and use
-whichever rule is in force.
+and lawsuits are likely. The model reports the popular-vote winner alongside the
+electoral-vote winner, so it can use whichever rule is in force.
 
 **House maps:**
 
@@ -298,8 +341,9 @@ No major candidate had declared as of December 20, 2026.
 
 1. **The foundation: done** on December 21, 2026. The code is copied, the year is
    out of it, VoteHub is fixed, and it still makes the 2026 forecast exactly.
-2. **By mid-2027: the president.** Backtest 2000–2024, then the electoral-vote
-   simulator. Put up a tracker: polls, candidates, maps and the compact.
+2. **The president: the model is done**, on December 21, 2026, tested on
+   2008–2024. By mid-2027, put up a tracker: polls, candidates, maps and the
+   compact. Collecting 2028's polls waits for nominees.
 3. **By October 2027: the primary model**, backtested on the open races since
    1980, then published.
 4. **November 2, 2027: rehearsal.** Live results and chat with friends, on real
@@ -346,6 +390,7 @@ recheck before relying on them.
   [Nebraska's 2026 ballot](https://en.wikipedia.org/wiki/2026_United_States_ballot_measures)
 - Data: [VoteHub API](https://votehub.com/polls/api/), [civicAPI](https://civicapi.org/),
   [MEDSL results](https://doi.org/10.7910/DVN/42MVDX),
+  [Census Bureau](https://www.census.gov/data/developers.html),
   [FiveThirtyEight data](https://github.com/fivethirtyeight/data),
   [The Economist's 2020 model](https://github.com/TheEconomist/us-potus-model)
 - 2026 figures: `~/Projects/MIDTERMS2026` (scorecard, live results, changelog)

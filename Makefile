@@ -4,7 +4,7 @@
 ELECTION ?= 2028
 export ELECTION
 
-.PHONY: help pull build verify test reproduce web-test forecast snapshot backtest score export chat install-hooks
+.PHONY: help pull build verify test reproduce web-test map forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -29,13 +29,16 @@ web-test:            ## the browser simulator must reproduce the Python forecast
 	@dir=$$(mktemp -d); trap "rm -r $$dir" EXIT; \
 	 python3 -m tests.sealed $$dir && node sim/simulator.test.mjs $$dir/site
 
+map:                 ## the 2028 electoral map before any polls
+	@python3 -m elections map
+
 forecast:            ## run the model -> data/<election>/forecast/latest.json
 	@python3 -m elections forecast
 
 snapshot:            ## run the model and freeze a dated snapshot
 	@python3 -m elections forecast --snapshot
 
-backtest:            ## refit the House fundamentals and the statewide polling error
+backtest:            ## refit the model on past elections, and test it on them
 	@python3 -m elections backtest
 
 score:               ## after results land: Brier/log score vs every challenger

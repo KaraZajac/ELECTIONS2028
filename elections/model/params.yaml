@@ -62,3 +62,25 @@ ratings:
   sd: {value: 5.5, basis: prior}      # race-level; deliberately not fit (backtest ratings_fit.sd_note)
   k: {value: 1.0, basis: prior}       # anchor rescale; fit overrides (~1.25)
   raters: [Cook, Sabato, Inside Elections]
+
+# The presidential race (model/president.py), where every state is estimated
+# at once. Fitted by `elections backtest --only president`, whose values in
+# data/<election>/backtest_president.yaml replace these. Points of margin.
+president:
+  prior_sd: {value: 5.6, basis: fit}    # national margins since 1988, around 0
+  swing:                                # how states leave their past lean
+    value: {own: 4.0, similar: 8.2, length: 2.6, region: 2.5}
+    basis: fit
+  polls:                                # how averages miss, on the eve
+    # growth: the misses' variance is 1 + growth times as large 120 days out.
+    # Set, not fitted: national averages have missed by 3.1 points on the eve
+    # since 2000 and 4.8 from 120 days out (that is 1.4), but the states' since
+    # 2008 by hardly more early than late.
+    value: {national: 3.4, growth: 1.2, similar: 4.7, length: 2.4, own: 2.0, per_poll: 3.7}
+    basis: fit
+  half_life_days: {value: 14, basis: prior}
+  max_age_days: {value: 150, basis: prior}
+  # when a state's presidential margin comes in a point off, how far its other
+  # races do. Senate: 0.6 on 40 races decided by under 15 in 2016, 2020 and 2024
+  # (correlation 0.73). Governors: none seen (14 races). House: assumed.
+  with_state: {value: {senate: 0.6, house: 0.5, governor: 0.0}, basis: fit-informed}

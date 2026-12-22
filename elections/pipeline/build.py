@@ -241,7 +241,7 @@ def lean_tables() -> tuple[dict, dict]:
     """Recompute lean when its raw sources are present (writing the derived
     tables to data/lean/), else reuse the committed derived tables — so CI
     refreshes never need the ~125 MB of block files."""
-    if lean.SHEET.exists():
+    if lean.SHEET.exists() and lean.SHEET_BEFORE.exists():
         dist, st = lean.build()
         _write(LEAN_DIR / "districts.csv", [{"id": k, **v} for k, v in dist.items()], LEAN_COLS)
         _write(LEAN_DIR / "states.csv", [{"id": k, **v} for k, v in st.items()],

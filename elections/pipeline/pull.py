@@ -18,14 +18,16 @@ Groups (select with --only):
              fails, the build keeps the committed filings.
   lean       2024/2020 presidential results by congressional district on
              the lines this election uses.
-  history    Past results for calibration (MEDSL; FEC official results).
+  history    Past results for calibration (FEC official results).
+  president  Presidential results since 1976, the polls of 2008-2024, and
+             voter traits from the Census (needs CENSUS_API_KEY in .env).
   markets    Prediction-market prices (Kalshi, Polymarket), recorded as
              challengers for the scorecard — never model inputs.
 """
 
 from __future__ import annotations
 
-from elections.pipeline import fetch, finance, lean, states, votehub, wiki
+from elections.pipeline import fetch, finance, lean, president, states, votehub, wiki
 
 SB_RATINGS = "https://www.natesilver.net/api/v1/file/9e28b3fd-62d8-4d41-bdd2-04d40a1b2eef.xlsx"
 FTE_RATINGS = ("https://raw.githubusercontent.com/fivethirtyeight/data/master/"
@@ -112,6 +114,7 @@ GROUPS = {
     "lean": lean.pull,
     "votehub": pull_votehub,
     "history": pull_history,
+    "president": president.pull,
 }
 
 

@@ -7,6 +7,10 @@ Three versions, as FiveThirtyEight published them:
   classic  lite + fundamentals: incumbency, fundraising, lean
   deluxe   classic + expert ratings (Cook, Sabato, Inside Elections)
 
+The presidential race is estimated as a whole instead (president.py): `lite`
+ignores the past where there are polls, and `deluxe` is `classic`, because
+ratings haven't been tested for it.
+
 Within a version, each available component is an independent noisy
 measurement of the race's two-party margin and they are precision-weighted.
 The simulator then adds the error the races share (national, regional,
@@ -29,6 +33,7 @@ import yaml
 
 from elections.election import election
 from elections.model import polls as P
+from elections.model import president as Q
 from elections.model import ratings as R
 from elections.model.simulate import Chamber, Race, Shared, simulate
 from elections.paths import DATA, FORECAST, POLLS, RACES, ROOT
@@ -103,7 +108,16 @@ def load_inputs() -> dict:
     quality = {}
     for r in _csv(DATA / "pollster_quality.csv"):
         quality[P.canonical_pollster(r["pollster"])] = float(r["weight"])
-    return {"races": races, "polls": polls, "generic": generic, "ratings": ratings,
+    president = None
+    if election.president and (RACES / "president.csv").exists():
+        president = {"contests": _csv(RACES / "president.csv"), "day": election.day,
+                     "polls": [P.Poll(race=r["race"], pollster=r["pollster"], start=r["start"] or None, end=r["end"],
+                                      n=int(r["n"]) if r.get("n") else None, population=r.get("population") or None,
+                                      partisan=r.get("partisan") or None, d=float(r["d"]), r=float(r["r"]),
+                                      margin=P.two_party(float(r["d"]), float(r["r"])),
+                                      source=r.get("source", ""), url=r.get("url", ""))
+                               for r in _csv(POLLS / "president.csv")]}
+    return {"races": races, "polls": polls, "generic": generic, "ratings": ratings, "president": president,
             "finance": finance, "quality": quality,
             "chambers": election.chambers,
             "meta": yaml.safe_load((DATA / "meta.yaml").read_text()) if (DATA / "meta.yaml").exists() else {}}
@@ -128,26 +142,6 @@ def national(inp: dict, asof: str, params: dict, adj: P.Adjustments) -> dict:
         "_band": {d: [round(v[0], 2), round(v[0] - Z80 * v[3], 2), round(v[0] + Z80 * v[3], 2)]
                   for d, v in series.items()},
     }
-
-
-def make_trend(series: dict):
-    days = sorted(series)
-
-    def trend(date: str) -> float | None:
-        if not days:
-            return None
-        if date <= days[0]:
-            return series[days[0]]
-        # last day on or before `date`
-        lo, hi = 0, len(days) - 1
-        while lo < hi:
-            mid = (lo + hi + 1) // 2
-            if days[mid] <= date:
-                lo = mid
-            else:
-                hi = mid - 1
-        return series[days[lo]]
-    return trend
 
 
 # ------------------------------------------------------------- components
@@ -281,30 +275,55 @@ def combine(named: list[tuple[str, dict | None]]) -> dict:
 
 # ------------------------------------------------------------------- run
 
-def chambers_from(cur: dict) -> dict:
+def presidential(inp: dict, asof: str, params: dict, adj: P.Adjustments) -> tuple[dict, dict]:
+    """The presidential contests: ({contest: what it rests on}, {version: Joint})."""
+    pres = inp["president"]
+    c = Q.Contests(pres["contests"])
+    p = {k: _v(params, "president", k) for k in ("prior_sd", "swing", "polls")}
+    avg = Q.averages(pres["polls"], adj, asof, inp["quality"], _v(params, "president", "half_life_days"),
+                     _v(params, "president", "max_age_days")) if pres["polls"] else {}
+    us = avg.pop("US", None)
+    states = {v: Q.estimate(c, us, avg, p, P.days_between(asof, pres["day"]), ignore_past_where_polled=(v == "lite"))
+              for v in VERSIONS}
+    basis = {i: {"lean": float(r["lean"]), "polls": avg.get(i),
+                 "versions": {v: {"mu": round(float(j.mu[k]), 3), "sd": round(float(j.sd[k]), 3)}
+                              for v, j in states.items()}}
+             for k, (i, r) in enumerate(zip(c.ids, pres["contests"]))}
+    return {"national_polls": us, "contests": basis}, states
+
+
+def chambers_from(cur: dict, president: bool = False) -> dict:
     # 'IND' = an independent who has not said whom they would caucus with
     # (Nebraska's Osborn, 2026). Headline control counts them as neither; the
     # alt tally reports control if they sided with Democrats.
-    return {name: Chamber(name, seats_not_up=dict(c.get("seats_not_up") or {}),
-                          majority=c["majority"], tie_breaker=c.get("tie_breaker"),
-                          caucus=dict(c.get("caucus") or {}),
-                          alt_caucus={**c["caucus"], "IND": "D"} if c.get("caucus") else None)
-            for name, c in cur.items()}
+    out = {name: Chamber(name, seats_not_up=dict(c.get("seats_not_up") or {}),
+                         majority=c["majority"], tie_breaker=c.get("tie_breaker"),
+                         caucus=dict(c.get("caucus") or {}),
+                         alt_caucus={**c["caucus"], "IND": "D"} if c.get("caucus") else None)
+           for name, c in cur.items()}
+    if not president:
+        return out
+    # after the House, which settles a tie, and before the Senate, whose ties it settles
+    house = {"house": out.pop("house")} if "house" in out else {}
+    return {**house, "president": Chamber("president", majority=270), **out}
 
 
 def run(inp: dict, asof: str, params: dict, *, sims: int, seed: int) -> dict:
     all_polls = [p for ps in inp["polls"].values() for p in ps] + inp["generic"]
+    if inp.get("president"):
+        all_polls = all_polls + inp["president"]["polls"]
     adj = P.fit_adjustments(all_polls)
     nat = national(inp, asof, params, adj)
     nat_mu = nat["environment"]["mu"]
-    trend = make_trend(nat["series"])
+    trend = P.make_trend(nat["series"])
     shared = Shared(sd_national=_v(params, "national", "sd"),
                     nu_national=_v(params, "national", "nu"),
                     sd_region=_v(params, "shared", "sd_region"),
                     sd_state=_v(params, "shared", "sd_state"),
                     nu_race=_v(params, "shared", "nu_race"),
-                    sd_chamber={"house": _v(params, "house", "translation_sd")})
-    chambers = chambers_from(inp["chambers"])
+                    sd_chamber={"house": _v(params, "house", "translation_sd")},
+                    with_state=_v(params, "president", "with_state") if inp.get("president") else {})
+    chambers = chambers_from(inp["chambers"], president=bool(inp.get("president")))
 
     detail = {}
     ledgers = {"generic": nat.pop("_ledger")}
@@ -346,24 +365,41 @@ def run(inp: dict, asof: str, params: dict, *, sims: int, seed: int) -> dict:
             sim_races[v].append(Race(rid, race["chamber"], race["state"],
                                      mu=versions[v]["mu"], sd=versions[v]["sd"],
                                      lam=lam, d_side=d_side))
+    basis, states = presidential(inp, asof, params, adj) if inp.get("president") else (None, {})
+    for v, joint in states.items():
+        sim_races[v] += [Race(f"president:{c['id']}", "president", c["state"], votes=int(c["votes"]))
+                         for c in inp["president"]["contests"]]
     # the versions run side by side; each has its own random stream, so the
     # numbers are the same as one after another
     with warnings.catch_warnings(), ThreadPoolExecutor(len(VERSIONS)) as pool:
         warnings.simplefilter("ignore", RuntimeWarning)      # simulate()'s all-NaN fixed races
         out_versions = dict(zip(VERSIONS, pool.map(
-            lambda v: simulate(sim_races[v], shared, chambers, n_sims=sims, seed=seed), VERSIONS)))
+            lambda v: simulate(sim_races[v], shared, chambers, n_sims=sims, seed=seed, president=states.get(v)),
+            VERSIONS)))
     for v in VERSIONS:
         nat_q = out_versions[v].pop("national_error")
         out_versions[v]["popular_vote"] = {
             "mu": nat_mu, "p10": nat_mu + nat_q["p10"], "p90": nat_mu + nat_q["p90"]}
-    return {"national": nat, "adjustments": adj.as_dict(), "detail": detail,
-            "versions": out_versions, "_ledgers": ledgers, "_trends": trends}
+    out = {"national": nat, "adjustments": adj.as_dict(), "detail": detail,
+           "versions": out_versions, "_ledgers": ledgers, "_trends": trends}
+    if basis:                                    # the contests have a place of their own
+        for v in VERSIONS:
+            races = out_versions[v]["races"]
+            out_versions[v]["president"]["contests"] = {
+                c: races.pop(f"president:{c}") for c in basis["contests"]}
+        out["president"] = basis
+    return out
 
 
 def load_params() -> dict:
     """params.yaml, with the House fundamentals replaced by the backtest's
     fitted values when data/backtest.yaml exists (`basis: fit`)."""
     params = yaml.safe_load(PARAMS.read_text())
+    if not election.president:
+        del params["president"]
+    elif (DATA / "backtest_president.yaml").exists():
+        for key, val in yaml.safe_load((DATA / "backtest_president.yaml").read_text())["fit"].items():
+            params["president"][key] = {"value": val, "basis": "fit"}
     bt_path = DATA / "backtest.yaml"
     if bt_path.exists():
         fit = yaml.safe_load(bt_path.read_text())["fit"]
@@ -397,7 +433,7 @@ def main(*, sims: int = 50_000, seed: int | None = None, asof: str | None = None
     inp = load_inputs()
     if not inp["races"]:
         raise SystemExit(f"no races in data/{election.id}/races/ — run `elections build` first")
-    for name in ("backtest.yaml", "backtest_statewide.yaml"):
+    for name in ("backtest.yaml", "backtest_statewide.yaml", *(["backtest_president.yaml"] if election.president else [])):
         if not (DATA / name).exists():
             print(f"! no data/{election.id}/{name}: parameters it would fit stay at params.yaml's "
                   "priors — run `elections backtest`")
@@ -522,6 +558,11 @@ def summarize(doc: dict) -> None:
     if nat["margin"] is not None:
         print(f"  generic ballot: D{nat['margin']:+.1f} (two-party) from {nat['n_polls']} polls, "
               f"latest {nat['latest']}")
+    if d.get("president"):
+        c, x = d["chambers"]["president"], d["president"]
+        print(f"  President D votes {c['d_seats_p50']} (80%: {c['d_seats_p10']}–{c['d_seats_p90']})"
+              f"   P(D wins) {c['p_control'].get('D', 0):.1%}  P(R) {c['p_control'].get('R', 0):.1%}"
+              f"   popular vote D{x['popular_vote']['p50']:+.1f}")
     names = {"house": "House", "senate": "Senate", "governor": "Governors"}
     for cname in election.chambers:
         if cname not in d["chambers"]:
@@ -541,9 +582,14 @@ def show(rid: str) -> None:
     if not (FORECAST / "latest.json").exists():
         raise SystemExit(f"no forecast in data/{election.id}/forecast/ — run `elections forecast` first")
     doc = json.loads((FORECAST / "latest.json").read_text())
+    contest = rid.removeprefix("president:")
+    if rid.startswith("president:") and contest in (doc.get("president") or {}).get("contests", {}):
+        print(json.dumps({"contest": contest, "basis": doc["president"]["contests"][contest],
+                          "result": {v: doc["versions"][v]["president"]["contests"][contest] for v in VERSIONS}}, indent=1))
+        return
     meta = doc["races"].get(rid)
     if not meta:
-        raise SystemExit(f"no race {rid!r}; ids look like house:PA-07, senate:ME, governor:AZ")
+        raise SystemExit(f"no race {rid!r}; ids look like house:PA-07, senate:ME, governor:AZ, president:NE-02")
     print(json.dumps({"race": meta, "detail": doc["detail"].get(rid),
                       "result": {v: doc["versions"][v]["races"][rid] for v in VERSIONS}},
                      indent=1))

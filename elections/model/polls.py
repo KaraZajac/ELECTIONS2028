@@ -139,13 +139,14 @@ def fit_adjustments(polls_all: list[Poll], *, window_days: int = 21,
         adj.population_n[pop] = len(xs)
 
     polls = pick_versions(polls_all)
-    by_race: dict[str, list[Poll]] = defaultdict(list)
+    by_race: dict[str, list[tuple]] = defaultdict(list)      # (poll, who, the day it ended)
     for p in polls:
-        by_race[p.race].append(p)
+        by_race[p.race].append((p, canonical_pollster(p.pollster),
+                                datetime.date.fromisoformat(p.end).toordinal()))
 
-    def adjusted(p: Poll) -> float:
+    def adjusted(p: Poll, who: str) -> float:
         m = p.margin + adj.population.get(p.population, 0.0)
-        m -= adj.house.get(canonical_pollster(p.pollster), 0.0)
+        m -= adj.house.get(who, 0.0)
         if p.partisan:
             m -= adj.sponsor.get(p.partisan, 0.0)
         return m
@@ -156,11 +157,9 @@ def fit_adjustments(polls_all: list[Poll], *, window_days: int = 21,
         for race, ps in by_race.items():
             if len(ps) < 3:
                 continue
-            for p in ps:
-                cp = canonical_pollster(p.pollster)
-                comps = [adjusted(q) for q in ps
-                         if canonical_pollster(q.pollster) != cp
-                         and abs(days_between(q.end, p.end)) <= window_days]
+            others = [(adjusted(q, who), who, day) for q, who, day in ps]
+            for p, cp, day in ps:
+                comps = [m for m, who, d in others if who != cp and abs(d - day) <= window_days]
                 if len(comps) < 2:
                     continue
                 base = sum(comps) / len(comps)
@@ -257,6 +256,28 @@ def average(polls: list[Poll], asof: str, adj: Adjustments, *,
     se = max(disp, math.sqrt(samp_var))
     return Average(mean, max(sd, sd_floor), len(rows), n_eff, latest,
                    len(counts), rows, partisan_share, se, samp_var + stale_var + partisan_var)
+
+
+def make_trend(series: dict):
+    """{iso date: average} -> trend(date): the average on that day, or on the
+    last day before it that has one (the first, for anything earlier)."""
+    days = sorted(series)
+
+    def trend(date: str) -> float | None:
+        if not days:
+            return None
+        if date <= days[0]:
+            return series[days[0]]
+        # last day on or before `date`
+        lo, hi = 0, len(days) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if days[mid] <= date:
+                lo = mid
+            else:
+                hi = mid - 1
+        return series[days[lo]]
+    return trend
 
 
 def daily_series(polls: list[Poll], adj: Adjustments, start: str, end: str, **kw) -> dict:

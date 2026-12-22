@@ -11,9 +11,8 @@ day: "2028-11-07"
 # forecast of record.
 deadline: "2028-11-07T10:00:00Z"
 
-# The model has no presidential race yet: that is the next piece of work, and
-# this is what it will read. Votes are House seats plus two (2020 census). Maine
-# and Nebraska give two to the statewide winner and one per district.
+# Votes are House seats plus two (2020 census). Maine and Nebraska give two to
+# the statewide winner and one per district.
 # CHECK: the National Popular Vote compact, 48 votes short of taking effect
 # (deadline July 20, 2028); Nebraska's repeated tries at winner-take-all.
 president:
@@ -39,19 +38,19 @@ chambers:
   senate:
     seats: 100
     majority: 51
-    # A 50-50 Senate goes to the party that wins the presidency. Until the model
-    # has that race, an even split counts as 'unclear'.
-    tie_breaker:
+    # A 50-50 Senate goes to the party that wins the presidency, in the same
+    # simulated election.
+    tie_breaker: president
     seats_not_up: {D: 38, I: 2, R: 25}
     caucus: {I: D}
     up: [AL, AK, AZ, AR, CA, CO, CT, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, MD,
          MO, NV, NH, NY, NC, ND, OH, OK, OR, PA, SC, SD, UT, VT, WA, WI]
     specials: [TN]
     note: >-
-      Control takes 51 seats, or 50 with the vice presidency, which the
-      presidential race decides (Sanders and King caucus with Democrats). An
-      even split counts as 'unclear' for now, and so does an independent who
-      hasn't picked a caucus; p_control_alt counts the independent with Democrats.
+      Control takes 51 seats, or 50 with the vice presidency, which goes with
+      the presidential race (Sanders and King caucus with Democrats). An
+      independent who hasn't picked a caucus counts as neither ('unclear');
+      p_control_alt counts them with Democrats.
 
   # 11 races: D hold DE, NC, WA; R hold the other eight.
   # CHECK: Kentucky, Louisiana and Mississippi elect governors in 2027.

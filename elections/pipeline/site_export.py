@@ -17,6 +17,8 @@ never more than one refresh behind. Every file is an object carrying
   generic.json    the generic-ballot daily average (80% band) and its polls
   history.json    the topline across frozen snapshots (the ex-ante record)
   changes.json    what each refresh changed: new polls, races that moved
+  president.json  in a presidential year: every contest's odds and margin, the
+                  electoral votes, the popular vote, and who holds everything
   sim.json        parameters for the in-browser simulator (sim/simulator.mjs)
   backtest.json   out-of-sample accuracy: Brier, log loss, calibration bins
   meta.json       phase, provenance, counts, licensing, state reference data
@@ -187,6 +189,8 @@ def summary(fc: dict, meta: dict, cur: dict, averages: list[dict], ph: str) -> d
             "outside_averages": gen_avgs,
         },
         "chambers": {c: _chamber(fc, c, cur) for c in cur},
+        **({"president": {v: {k: _r(p, 4) for k, p in fc["versions"][v]["chambers"]["president"]["p_control"].items()}
+                          for v in VERSIONS}} if fc.get("president") else {}),
         "joint": _joint(head["joint"]),
         "adjustments": {
             "population_shift": adj["population_shift"], "population_pairs": adj["population_pairs"],
@@ -307,6 +311,27 @@ def races(fc: dict, ratings: list[dict], averages: list[dict], finance: list[dic
     return out
 
 
+def president(fc: dict) -> dict:
+    """The presidential race, by version, and each contest's basis."""
+    contests = {r["id"]: r for r in _csv(RACES / "president.csv")}
+    out = {"majority": 270, "national_polls": fc["president"]["national_polls"], "versions": {}, "contests": []}
+    for v in VERSIONS:
+        x, c = fc["versions"][v]["president"], fc["versions"][v]["chambers"]["president"]
+        out["versions"][v] = {"p_control": {k: _r(p, 4) for k, p in c["p_control"].items()},
+                              "votes": {"mean": _r(c["d_seats_mean"], 1), "p10": c["d_seats_p10"],
+                                        "p50": c["d_seats_p50"], "p90": c["d_seats_p90"]},
+                              "hist": _hist(c["hist"]), **{k: x[k] for k in x if k != "contests"}}
+    for cid, b in fc["president"]["contests"].items():
+        r = contests[cid]
+        out["contests"].append({
+            "id": cid, "state": r["state"], "votes": int(r["votes"]), "lean": _r(b["lean"], 2), "polls": b["polls"],
+            "forecast": {v: {"p_d": _r(w["p_d_side"], 4), "margin": {"mean": _r(w["margin_mean"], 2),
+                             "sd": _r(w["margin_sd"], 2), **(w.get("margin_q") or {})},
+                             "tipping": _r(w["tipping"]["president"], 4)}
+                         for v in VERSIONS for w in [fc["versions"][v]["president"]["contests"][cid]]}})
+    return out
+
+
 def polls(led: dict, trends: dict, race_rows: dict) -> dict:
     out = {}
     for rid, rows in led.items():
@@ -363,7 +388,10 @@ def sim_params(fc: dict, cur: dict, race_rows: dict) -> dict:
                    "sd_chamber": {"house": p["house"]["translation_sd"]}, "floor_idio": 0.5},
         "regions": {k: v.split() for k, v in REGIONS.items()},
         "chambers": {name: {"majority": c["majority"], "seats_not_up": c.get("seats_not_up") or {},
-                            "tie_breaker": c.get("tie_breaker"), "caucus": c.get("caucus") or {},
+                            # the browser's simulator and the live view don't know the
+                            # presidency yet: a tie it would break stays unclear there
+                            "tie_breaker": None if c.get("tie_breaker") == "president" else c.get("tie_breaker"),
+                            "caucus": c.get("caucus") or {},
                             "alt_caucus": {**c["caucus"], "IND": "D"} if c.get("caucus") else None}
                      for name, c in cur.items()},
         "reference": {v: {c: fc["versions"][v]["chambers"][c]["p_control"] for c in cur} for v in VERSIONS},
@@ -429,6 +457,8 @@ def main() -> None:
     w("changes.json", {"basis": "each refresh against the one before; p = P(D-side wins), "
                                 "chambers = P(Democratic control), headline version",
                        "entries": changes.load()["entries"]})
+    if fc.get("president"):
+        w("president.json", president(fc))
     w("sim.json", sim_params(fc, cur, race_rows))
     w("backtest.json", backtest())
     if scorecard:

@@ -77,6 +77,26 @@ def check_definition(g: Gate, e: Election) -> None:
         g.check(set(by_district) == {"ME", "NE"}, f"{where}: states that split by district")
 
 
+def check_president(g: Gate) -> None:
+    """data/<id>/races/president.csv against the definition."""
+    path = RACES / "president.csv"
+    if not election.president or not path.exists():
+        return
+    rows = _csv(path)
+    split = election.president["by_district"]
+    n = {s: APPORTIONMENT_2020[s] for s in split}
+    want = set(election.president["votes"]) | {f"{s}-{k:02d}" for s in split for k in range(1, n[s] + 1)}
+    g.check({r["id"] for r in rows} == want and len(rows) == len(want),
+            f"president.csv has {len(rows)} contests, want {len(want)}")
+    votes = Counter()
+    for r in rows:
+        votes[r["state"]] += int(r["votes"])
+        g.check(all(0 < float(r[t]) <= 1 for t in ("white", "college", "urban")), f"president {r['id']}: bad traits")
+    g.check(dict(votes) == election.president["votes"], "president.csv: electoral votes differ from the definition")
+    share = sum(float(r["share"]) for r in rows if "-" not in r["id"])
+    g.check(abs(share - 1) < 1e-3, f"president.csv: the states' shares of the vote sum to {share:.4f}")
+
+
 def check_races(g: Gate) -> None:
     house = RACES / "house.csv"
     if house.exists():
@@ -168,6 +188,8 @@ def check_site(g: Gate) -> None:
     """data/site/ must be complete and agree with the forecast it came from."""
     from elections.paths import SITE
     want = ["summary", "races", "polls", "generic", "history", "changes", "sim", "backtest", "meta"]
+    if election.president:
+        want.append("president")
     if not SITE.exists():
         return
     for name in want:
@@ -257,6 +279,7 @@ def main() -> int:
         meta = yaml.safe_load(meta_path.read_text()) or {}
         asof = max(asof, str(meta.get("asof", asof)))
     check_definition(g, election)
+    check_president(g)
     check_races(g)
     check_polls(g, asof)
     check_forecast(g)
@@ -267,5 +290,6 @@ def main() -> int:
         for e in g.errors[:40]:
             print("  -", e)
         return 1
-    print(f"✓ verify {election.id}: {g.checks} checks passed" + ("" if RACES.exists() else " (nothing built yet)"))
+    built = (FORECAST / "latest.json").exists() or election.frozen
+    print(f"✓ verify {election.id}: {g.checks} checks passed" + ("" if built else " (no forecast yet)"))
     return 0

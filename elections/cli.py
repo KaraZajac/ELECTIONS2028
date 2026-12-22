@@ -7,6 +7,8 @@
                                             run the model -> data/forecast/
     elections backtest                      House fundamentals over past midterms
     elections show RACE                     one race, with every input shown
+    elections map                           the electoral map before any polls: who
+                                            wins at each national margin
     elections score                         after results: the arena scorecard
     elections export                        data/site/*.json for the Astro site
     elections cadence                       what this refresh run does, and when
@@ -40,7 +42,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--only", action="append", help="limit to a source group (repeatable)")
     p.add_argument("--force", action="store_true", help="ignore cached copies")
 
-    sub.add_parser("build", help="sources -> data/")
+    p = sub.add_parser("build", help="sources -> data/")
+    p.add_argument("--only", choices=["president"], help="just the presidential contests and history")
     sub.add_parser("verify", help="validation gate")
 
     p = sub.add_parser("forecast", help="run the model")
@@ -50,7 +53,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--snapshot", action="store_true",
                    help="also freeze data/forecast/snapshots/<timestamp>.json")
 
-    sub.add_parser("backtest", help="House fundamentals walk-forward")
+    p = sub.add_parser("backtest", help="fit the model on past elections, and test it on them")
+    p.add_argument("--only", choices=["president"], help="just the presidential model")
+
+    sub.add_parser("map", help="the electoral map before any polls")
 
     p = sub.add_parser("show", help="one race in detail")
     p.add_argument("race", help="e.g. senate:ME, house:PA-07, governor:AZ")
@@ -93,8 +99,12 @@ def main(argv: list[str] | None = None) -> None:
         from elections.pipeline import pull
         pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
-        from elections.pipeline import build
-        build.main()
+        if args.only == "president":
+            from elections.pipeline import president
+            president.build()
+        else:
+            from elections.pipeline import build
+            build.main()
     elif args.cmd == "verify":
         from elections.pipeline import validate
         sys.exit(validate.main())
@@ -102,9 +112,15 @@ def main(argv: list[str] | None = None) -> None:
         from elections.model import forecast
         forecast.main(sims=args.sims, seed=args.seed, asof=args.asof, snapshot=args.snapshot)
     elif args.cmd == "backtest":
-        from elections.model import backtest, backtest_statewide
-        backtest.main()
-        backtest_statewide.main()
+        from elections.model import backtest, backtest_president, backtest_statewide
+        if args.only != "president":
+            backtest.main()
+            backtest_statewide.main()
+        if election.president:
+            backtest_president.main()
+    elif args.cmd == "map":
+        from elections.model import electoral_map
+        electoral_map.main()
     elif args.cmd == "show":
         from elections.model import forecast
         forecast.show(args.race)

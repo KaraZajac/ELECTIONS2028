@@ -4,10 +4,11 @@ An open forecast of the 2028 U.S. elections, by the code that forecast the
 [2026 midterms](https://midterms.karazajac.io): the same polls-plus-fundamentals
 model, frozen before the polls open and scored after.
 
-**Where it stands (December 2026):** the groundwork. The 2026 code is here with
-the year taken out of it, and it still makes the 2026 forecast exactly. There is
-no 2028 forecast yet, because there are no nominees and hardly any polls. What
-comes next, and when, is in [RESEARCH.md](RESEARCH.md).
+**Where it stands (December 2026):** the 2026 code is here with the year taken
+out of it, and it still makes the 2026 forecast exactly. The presidential model
+is built and tested on 2008–2024. There is no 2028 forecast yet, because there
+are no nominees and hardly any polls. What was found, what comes next and when
+is in [RESEARCH.md](RESEARCH.md).
 
 ## How it's laid out
 
@@ -17,7 +18,8 @@ curated/2028/election.yaml   the election, written by hand: the date, what's on
 curated/2026/                the midterms, to check the code against
 elections/                   the code: pipeline/ (download, build, results),
                              model/ (averages, simulation), journal/ (scoring)
-data/2028/                   what the pipeline builds (nothing yet)
+data/2028/                   what the pipeline builds: so far the presidential
+                             contests, past results and the model's backtest
 data/2026/                   what the 2026 forecast was made from, and that forecast
 sim/                         the what-if simulator, for the browser
 chat/                        the election chat (prototype)
@@ -35,20 +37,25 @@ new special election, a redrawn map or a new voting rule, only its
 $ make help            # every command
 $ make verify          # the 2028 definition, any data, and all the tests
 $ make reproduce       # does it still make the forecast sealed on Nov 3, 2026?
+$ make map             # what the 2028 map says before there are any polls
 $ make chat            # the chat, on this computer only
 $ python3 -m elections --election 2026 forecast     # the same, on the midterms
 ```
 
-Python 3.11 or later with PyYAML and NumPy. Before the first full `make pull`,
-put a contact address in `.env` (`ELECTIONS_CONTACT=https://…`): Wikipedia turns
-away anonymous clients after a few dozen pages.
+Python 3.11 or later with PyYAML and NumPy. Two settings go in `.env`, which is
+never committed:
+
+- `ELECTIONS_CONTACT=https://…`, before the first full `make pull`. Wikipedia
+  turns away anonymous clients after a few dozen pages.
+- `CENSUS_API_KEY=…`, to download the voter traits again.
 
 ## Not here yet
 
-- **The president.** The electoral votes are in the 2028 definition, but the
-  model doesn't have the race. Until it does, a 50–50 Senate counts as "unclear",
-  because the new vice president breaks the tie.
+- **Polls for president.** The model takes them, but nothing collects 2028's yet:
+  that needs nominees.
 - **The primaries.**
+- **Election night for president.** The live results and the browser simulator
+  don't know the race yet, so they leave a 50–50 Senate "unclear".
 - **The website,** the method notes and the scheduled refresh, which are still in
   [MIDTERMS2026](https://github.com/KaraZajac/MIDTERMS2026).
 - **Refitted parameters.** 2028 needs its own backtest, with the 2026 results

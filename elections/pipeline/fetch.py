@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import time
 from http.client import HTTPException
 from pathlib import Path
@@ -30,6 +31,11 @@ from elections.paths import ROOT, SOURCES
 CONTACT = os.environ.get("ELECTIONS_CONTACT", "").strip()
 UA = "elections-pipeline/0.1" + (f" (+{CONTACT})" if CONTACT else "")
 MANIFEST = SOURCES / "manifest.yaml"
+
+
+def public(url: str) -> str:
+    """A URL as it may be printed or recorded: without an API key in it."""
+    return re.sub(r"([?&](?:api_)?key=)[^&]+", r"\1…", url)
 
 
 def shown(path: Path) -> str:
@@ -86,7 +92,7 @@ def get(url: str, *, params: dict | None = None, timeout: int = 120, retries: in
                 delay *= 2
                 continue
             ra = _retry_after(e)
-            raise DownloadFailed(f"download failed: {url} (HTTP {e.code}"
+            raise DownloadFailed(f"download failed: {public(url)} (HTTP {e.code}"
                                  f"{'' if ra is None else f', Retry-After {ra:g} s'})", e.code, ra)
         except (OSError, EOFError, HTTPException) as e:
             # URLError, timeouts, resets, a cut-off or corrupt gzip body
@@ -94,8 +100,8 @@ def get(url: str, *, params: dict | None = None, timeout: int = 120, retries: in
                 time.sleep(delay)
                 delay *= 2
                 continue
-            raise DownloadFailed(f"download failed: {url} ({e})")
-    raise DownloadFailed(f"download failed: {url}")
+            raise DownloadFailed(f"download failed: {public(url)} ({public(str(e))})")
+    raise DownloadFailed(f"download failed: {public(url)}")
 
 
 def get_json(url: str, **kw) -> object:
@@ -119,7 +125,7 @@ def record(name: str, url: str, path: Path, **extra) -> dict:
     """Register a downloaded file in the manifest (sha256 + size + time)."""
     blob = path.read_bytes()
     entry = {
-        "url": url,
+        "url": public(url),
         "file": str(path.relative_to(SOURCES)),
         "fetched": now_utc(),
         "bytes": len(blob),
@@ -150,7 +156,7 @@ def fetch_to(name: str, url: str, rel: str, *, force: bool = False,
         print(f"  cached {shown(dest)}")
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    print(f"  GET {url}")
+    print(f"  GET {public(url)}")
     blob = get(url, params=params)
     dest.write_bytes(blob)
     record(name, url, dest, **extra)

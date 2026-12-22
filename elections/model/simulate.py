@@ -21,6 +21,14 @@ preserved exactly and the shared terms add correlation, not double counting.
 Races decided before Election Day (uncontested; same-party top-two generals)
 carry `fixed`: the party that will win with certainty.
 
+In a presidential year the 56 contests come as one estimate (`president`, a
+president.Joint) and are drawn together, from the same national error as
+every other race. What a state then does by itself for president, its Senate
+and House races partly do too, in place of some of their own region's and
+state's error: the spread of each race stays what it was. A president needs
+270 electoral votes; if nobody has them, the new House chooses, one vote per
+state. The winner's vice president breaks ties in the Senate.
+
 Outputs are summaries: per-race win probabilities and margin quantiles, the
 seat-count distribution per chamber, control probabilities, tipping-point
 frequencies, and joint House x Senate outcomes. Draws are processed in
@@ -29,6 +37,7 @@ chunks so memory stays flat at any simulation count.
 
 from __future__ import annotations
 
+import math
 import warnings
 from dataclasses import dataclass, field
 
@@ -55,6 +64,7 @@ class Race:
     fixed: str | None = None   # 'D' / 'R' / other: decided with certainty
     d_side: str = "D"          # party of the D-side candidate ('D', or 'I' e.g. Osborn)
     r_side: str = "R"
+    votes: int = 1             # what it is worth: a seat, or electoral votes
 
 
 @dataclass
@@ -68,6 +78,9 @@ class Shared:
     # an extra shared shift per chamber, e.g. {'house': 2.1}: the year-to-year
     # instability of the national-vote -> district-baseline translation
     sd_chamber: dict = field(default_factory=dict)
+    # points a chamber's races move per point their state's presidential
+    # margin moves beyond the national error, e.g. {'senate': 0.6}
+    with_state: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -76,13 +89,15 @@ class Chamber:
     name: str
     seats_not_up: dict = field(default_factory=dict)   # party -> count
     majority: int = 218
-    tie_breaker: str | None = None   # party that wins a tie (Senate: VP's party)
+    tie_breaker: str | None = None   # party that wins a tie (Senate: VP's party), or 'president'
     caucus: dict = field(default_factory=dict)          # party -> caucus ('I' -> 'D')
     alt_caucus: dict | None = None   # a second mapping to report control under
 
 
-def _control(totals: dict, ch: "Chamber", caucus: dict, S: int):
-    """Roll party seat totals into blocs and decide control per simulation."""
+def _control(totals: dict, ch: "Chamber", caucus: dict, S: int, president: np.ndarray | None = None):
+    """Roll party seat totals into blocs and decide control per simulation.
+    `president`: each simulation's winner ('D', 'R' or '?'), whose vice
+    president breaks a Senate tie."""
     blocs = {}
     for p, cnt in totals.items():
         b = caucus.get(p, p)
@@ -96,7 +111,11 @@ def _control(totals: dict, ch: "Chamber", caucus: dict, S: int):
     if ch.tie_breaker:
         half = maj - 1   # e.g. 50 of 100
         tie = (dseats == half) & (rseats == half)
-        if ch.tie_breaker == "D":
+        if ch.tie_breaker == "president":
+            if president is not None:
+                d_ctrl = d_ctrl | (tie & (president == "D"))
+                r_ctrl = r_ctrl | (tie & (president == "R"))
+        elif ch.tie_breaker == "D":
             d_ctrl = d_ctrl | tie
         else:
             r_ctrl = r_ctrl | tie
@@ -110,9 +129,25 @@ def _t(rng: np.random.Generator, nu: float, size) -> np.ndarray:
     return rng.standard_t(nu, size) * np.sqrt((nu - 2.0) / nu)
 
 
+def _decisive(margins: np.ndarray, votes: np.ndarray, d_wins: np.ndarray, need: int) -> np.ndarray:
+    """The tipping point where contests differ in votes: line them up from
+    the winner's best, and it's the one that brings the count to `need`."""
+    order = np.argsort(np.where(d_wins[:, None], -margins, margins), axis=1)
+    k = (np.cumsum(votes[order], axis=1) >= need).argmax(axis=1)
+    return order[np.arange(len(margins)), k]
+
+
+def _by_the_house(wins: np.ndarray, d: int, r: int, state: np.ndarray) -> np.ndarray:
+    """No majority of electoral votes: the new House chooses, one vote per
+    state's delegation, 26 to win. `wins`: each House seat's winning party."""
+    lead = ((wins == d).astype(int) - (wins == r).astype(int)) @ np.eye(state.max() + 1, dtype=int)[state]
+    for_d, for_r = (lead > 0).sum(axis=1), (lead < 0).sum(axis=1)
+    return np.where(for_d >= 26, "D", np.where(for_r >= 26, "R", "?"))
+
+
 def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
              n_sims: int = 40_000, seed: int, chunk: int = 5_000,
-             keep_hist: bool = True) -> dict:
+             keep_hist: bool = True, president=None) -> dict:
     rng = np.random.default_rng(seed)
     R = len(races)
     states = sorted({r.state for r in races})
@@ -135,6 +170,22 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
     pcode = {p: i for i, p in enumerate(all_parties)}
     d_party = np.array([pcode[r.d_side] for r in races], dtype=np.int16)
     r_party = np.array([pcode[r.r_side] for r in races], dtype=np.int16)
+    votes = np.array([r.votes for r in races])
+    if president is not None:
+        if [r.id for r in races if r.chamber == "president"] != [f"president:{c}" for c in president.ids]:
+            raise ValueError("the presidential contests and their estimate differ")
+        at = {c: k for k, c in enumerate(president.ids)}
+        # the other races that follow their state, by how much, and how much
+        # of their region's and state's own error that leaves
+        follow = np.array([i for i, r in enumerate(races) if r.chamber != "president" and r.state in at
+                           and shared.with_state.get(r.chamber)], dtype=int)
+        their = np.array([at[races[i].state] for i in follow], dtype=int)
+        own = math.hypot(shared.sd_region, shared.sd_state)
+        away_sd = np.sqrt((president.root ** 2).sum(axis=1))[their]
+        part = np.minimum([shared.with_state[races[i].chamber] for i in follow], own / away_sd)
+        left = np.sqrt(np.maximum(1 - (part * away_sd / own) ** 2, 0.0))
+        nation, gap, by_house, three = [], [], {"D": 0, "R": 0, "?": 0}, {}
+        popular = {"D": 0, "R": 0, "D_only": 0, "R_only": 0}
 
     win_sum = np.zeros(R)
     margin_samples = []               # thin sample for quantiles
@@ -159,13 +210,17 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
             cmask = by_chamber.get(cname)
             if cmask is not None and sdc > 0:
                 m[:, cmask] += (rng.standard_normal(S) * sdc)[:, None]
+        if president is not None:
+            drawn, away = president.draw(nat / shared.sd_national, rng)
+            m[:, follow] += away[:, their] * part + (left - 1) * (reg[:, g_idx[follow]] + st[:, s_idx[follow]])
+            m[:, by_chamber["president"]] = drawn
         m[:, fixed_mask] = fixed_val[fixed_mask]
         dwin = m > 0
         win_sum += dwin.sum(axis=0)
         margin_samples.append(np.where(np.isfinite(m[::keep_every]), m[::keep_every], np.nan))
         national_draws.append(nat)
 
-        outcome = {}
+        outcome, house_wins = {}, None
         for cname, ch in chambers.items():
             mask = by_chamber[cname]
             if not mask.any():
@@ -173,18 +228,35 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
             wins_party = np.where(dwin[:, mask], d_party[mask], r_party[mask])  # S x Rc
             totals = {}
             for p in all_parties:
-                totals[p] = (wins_party == pcode[p]).sum(axis=1) + ch.seats_not_up.get(p, 0)
-            dseats, rseats, d_ctrl, r_ctrl = _control(totals, ch, ch.caucus, S)
+                totals[p] = (wins_party == pcode[p]) @ votes[mask] + ch.seats_not_up.get(p, 0)
+            dseats, rseats, d_ctrl, r_ctrl = _control(totals, ch, ch.caucus, S, outcome.get("president"))
             maj = ch.majority
             # histogram of D-bloc seats
             vals, cnts = np.unique(dseats, return_counts=True)
             for v, c in zip(vals.tolist(), cnts.tolist()):
                 seat_hist[cname][v] = seat_hist[cname].get(v, 0) + c
             other = ~(d_ctrl | r_ctrl)
+            if cname == "president":
+                tp = np.flatnonzero(mask)[_decisive(drawn, votes[mask], d_ctrl, maj)]
+                np.add.at(tipping[cname], tp, 1)
+                us = drawn @ president.share
+                nation.append(us)
+                gap.append(us - m[np.arange(S), tp])
+                popular["D"] += int((us > 0).sum())
+                popular["R"] += int((us < 0).sum())
+                popular["D_only"] += int(((us > 0) & r_ctrl).sum())
+                popular["R_only"] += int(((us < 0) & d_ctrl).sum())
+                if other.any() and house_wins is not None:
+                    chosen = np.full(S, "?")
+                    chosen[other] = _by_the_house(house_wins[other], pcode["D"], pcode["R"], s_idx[by_chamber["house"]])
+                    for key in by_house:
+                        by_house[key] += int((chosen[other] == key).sum())
+                    d_ctrl, r_ctrl = d_ctrl | (chosen == "D"), r_ctrl | (chosen == "R")
+                    other = ~(d_ctrl | r_ctrl)
             for key, arr in (("D", d_ctrl), ("R", r_ctrl), ("unclear", other)):
                 control[cname][key] = control[cname].get(key, 0) + int(arr.sum())
             if ch.alt_caucus is not None:     # e.g. 'if Osborn caucuses with D'
-                _, _, ad, ar = _control(totals, ch, ch.alt_caucus, S)
+                _, _, ad, ar = _control(totals, ch, ch.alt_caucus, S, outcome.get("president"))
                 alt = control_alt.setdefault(cname, {})
                 for key, arr in (("D", ad), ("R", ar), ("unclear", ~(ad | ar))):
                     alt[key] = alt.get(key, 0) + int(arr.sum())
@@ -193,6 +265,10 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
                     party_seats.setdefault(cname, {}).setdefault(p, 0)
                     party_seats[cname][p] += int(cnt.sum()) if hasattr(cnt, "sum") else cnt * S
             outcome[cname] = np.where(d_ctrl, "D", np.where(r_ctrl, "R", "?"))
+            if cname == "house":
+                house_wins = wins_party
+            if cname == "president":
+                continue
             # tipping point: the race whose outcome delivers the decisive seat.
             # Order this chamber's races by D margin; the decisive race for D
             # is the k-th best, k = majority - D seats not up for election.
@@ -215,6 +291,10 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
             vals, cnts = np.unique(pairs, return_counts=True)
             for v, c in zip(vals.tolist(), cnts.tolist()):
                 joint[v] = joint.get(v, 0) + c
+            if "president" in outcome:            # president, House, Senate: 'DDD' is a trifecta
+                vals, cnts = np.unique(np.char.add(outcome["president"].astype(str), pairs), return_counts=True)
+                for v, c in zip(vals.tolist(), cnts.tolist()):
+                    three[v] = three.get(v, 0) + c
         done += S
 
     ms = np.concatenate(margin_samples, axis=0)
@@ -266,6 +346,21 @@ def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
             "p_control": {k: v / n_sims for k, v in control[cname].items()},
             "majority": ch.majority,
         }
+        if cname == "president":
+            us, lead = np.concatenate(nation), np.concatenate(gap)
+            out["president"] = {
+                "popular_vote": {"mean": float(us.mean()), "sd": float(us.std()),
+                                 **{f"p{k}": float(np.percentile(us, k)) for k in (10, 50, 90)}},
+                "p_popular": {k: popular[k] / n_sims for k in ("D", "R")},
+                # wins the popular vote and loses the presidency's 270
+                "p_popular_only": {k: popular[f"{k}_only"] / n_sims for k in ("D", "R")},
+                # how far ahead nationally the Democrat has to be to win the deciding contest
+                "d_lead_needed": {"p50": float(np.percentile(lead, 50)), "p10": float(np.percentile(lead, 10)),
+                                  "p90": float(np.percentile(lead, 90))},
+                "p_no_majority": sum(p for x, p in zip(xs, ps) if x < ch.majority and x > int(votes[by_chamber[cname]].sum()) - ch.majority),
+                "p_chosen_by_house": {k: v / n_sims for k, v in by_house.items()},
+                "with_house_and_senate": {k: v / n_sims for k, v in sorted(three.items())},
+            }
         if cname in control_alt:
             out["chambers"][cname]["p_control_alt"] = {
                 k: v / n_sims for k, v in control_alt[cname].items()}
