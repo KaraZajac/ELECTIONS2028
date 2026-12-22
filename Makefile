@@ -34,7 +34,7 @@ map:                 ## the 2028 electoral map before any polls
 	@python3 -m elections export
 
 primary-polls:
-	@python3 -m elections pull --polls
+	@python3 -m elections pull --polls || true
 	@python3 -m elections build --only primaries
 
 primaries: primary-polls  ## both 2028 nominations, from the newest primary polls
@@ -45,7 +45,11 @@ freeze: primary-polls     ## the evening before a primary: the newest polls, and
 	@python3 -m elections primaries --freeze
 	@python3 -m elections export
 
-refresh: primaries        ## what a daily job runs: the newest polls, the odds, the website's data, the checks
+refresh:             ## the daily job: the newest polls or nothing, the odds, the website's data, the checks
+	@python3 -m elections pull --polls
+	@python3 -m elections build --only primaries
+	@python3 -m elections primaries --freeze-eve
+	@python3 -m elections export
 	@python3 -m elections verify
 
 night:               ## a primary night: counts, calls and the nominations, every 3 minutes until Ctrl-C

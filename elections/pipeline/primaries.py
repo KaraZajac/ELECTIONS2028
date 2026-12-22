@@ -109,11 +109,14 @@ def definition() -> dict:
     return yaml.safe_load(path.read_text()) if path.exists() else {}
 
 
-def pull_polls() -> None:
+def pull_polls() -> bool:
+    """Fetch VoteHub's primary polls. False if it couldn't be done."""
     try:
         votehub.download(VOTEHUB, ["presidential-primary"], "votehub-primary-polls")
     except (SystemExit, ValueError, KeyError, TypeError) as e:
         print(f"  ! {e} — keeping the polls already in the data")
+        return False
+    return True
 
 
 def pull(force: bool = False) -> None:
@@ -341,11 +344,27 @@ def read_polls() -> dict[tuple[str, str], list[dict]]:
     return dict(out)
 
 
+def believable(rows: list[dict], path=POLLS) -> int:
+    """How many polls a new table has. One that has lost a tenth of the polls
+    of the last one is a list cut short, not news: nobody would see the
+    website's averages change for no reason."""
+    ids = lambda table: {(r["race"], r["place"], r["source"]) for r in table}
+    had, has = 0, len(ids(rows))
+    if path.exists():
+        with open(path, newline="") as f:
+            had = len(ids(csv.DictReader(f)))
+    if has < 0.9 * had:
+        raise SystemExit(f"VoteHub lists {has} primary polls, and there were {had}: the old table stands. If the new list "
+                         f"is right, delete {fetch.shown(path)} and build again")
+    return has
+
+
 def build() -> None:
     if VOTEHUB.exists() and (d := definition()):
         rows = polls_table(json.loads(VOTEHUB.read_text()), {party: spellings(p) for party, p in d.items()})
+        n = believable(rows)
         _write(POLLS, rows, POLL_COLS)
-        print(f"build: {len({r['source'] for r in rows})} primary polls -> {fetch.shown(POLLS)}")
+        print(f"build: {n} primary polls -> {fetch.shown(POLLS)}")
     print("build: past primaries")
     if not (RAW / "averages-2020-2024.csv").exists():
         if RESULTS.exists():

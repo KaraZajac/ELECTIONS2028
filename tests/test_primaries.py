@@ -4,6 +4,7 @@ and the 2028 calendar. On 2028's data, so in its own process."""
 import copy
 import csv
 import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -161,6 +162,16 @@ class TestPolls(unittest.TestCase):
         for name, want in {"Hillary Rodham Clinton": "Clinton", "Jon M. Huntsman, Jr.": "Huntsman", "Nikki Haley (withdrawn)": "Haley",
                            "Joseph R. Biden Jr.": "Biden"}.items():
             self.assertEqual(src.surname(name), want)
+
+    def test_a_list_cut_short_is_not_believed(self):
+        table = lambda n: [{"race": "2028D", "place": "US", "source": f"votehub:{i}"} for i in range(n) for _ in "ab"]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "primaries.csv"
+            self.assertEqual(src.believable(table(100), path), 100)                 # nothing to compare with
+            src._write(path, table(100), ["race", "place", "source"])
+            self.assertEqual((src.believable(table(103), path), src.believable(table(95), path)), (103, 95))
+            with self.assertRaisesRegex(SystemExit, "lists 60 primary polls, and there were 100"):
+                src.believable(table(60), path)
 
     def test_votehub_questions(self):
         ask = lambda *names, **kw: {"id": "x", "subject": "2028 Democratic", "pollster": "Z", "start_date": "2026-12-01", "end_date": "2026-12-03",

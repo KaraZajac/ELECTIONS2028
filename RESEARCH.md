@@ -297,10 +297,11 @@ October 1, 2027.
 
 ### Primary nights, built in December 2026
 
-1. **The evening before,** `make freeze` fetches the newest polls and puts a
-   forecast on record. The one that counts is the last one frozen before midnight
-   Eastern as the day of voting begins. It also asks the results feed whether it
-   has every contest, on the right day, with every serious candidate.
+1. **The day before,** the daily job on GitHub puts a forecast on record. If there
+   are newer polls by the evening, `make freeze` does it again: the one that counts
+   is the last one frozen before midnight Eastern as the day of voting begins. It
+   also asks the results feed whether it has every contest, on the right day, with
+   every serious candidate.
 2. **On the night,** `make night` looks at the feed every three minutes. It records
    counts and calls, plays the rest of the season with them in, and shows both
    parties' odds before and now.
@@ -488,6 +489,7 @@ Decided on December 21, 2026:
   marked as an early test of the model. What it reads:
   [docs/site-data.md](docs/site-data.md).
 - **The code:** public on GitHub, like MIDTERMS2026.
+- **Updates:** once a day, by a job on GitHub.
 
 ## Sources
 

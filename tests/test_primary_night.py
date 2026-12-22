@@ -274,6 +274,13 @@ class TestNight(unittest.TestCase):
             N.watch(3)
         self.assertEqual((looks.call_count, sleep.call_args_list), (3, [mock.call(180), mock.call(180)]))
 
+    def test_the_daily_job_freezes_the_day_before(self):
+        frozen = lambda: sorted(p.name for p in (self.folder / "snapshots").glob("*"))
+        for self.now, want in (("2028-01-20T10:17:00Z", 0), ("2028-01-21T10:17:00Z", 1), ("2028-01-22T10:17:00Z", 1), ("2028-01-31T10:17:00Z", 2)):
+            N.main(freeze_eve=True, sims=200)
+            self.assertEqual(len(frozen()), want, self.now)
+        self.assertEqual(J.Book(self.folder).of_record("2028-01-22")[1], "2028-01-21T101700Z.json")
+
     def test_a_contest_the_calendar_has_later(self):
         self.now = "2028-01-23T01:00:00Z"
         self.answer = [race("NV", "2028-01-22", {"Ann One": 60, "Bob Two": 40}, "Ann One")]

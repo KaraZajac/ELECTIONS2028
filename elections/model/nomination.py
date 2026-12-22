@@ -6,8 +6,9 @@ the results on record go into the model (primaries.py), which plays both
 seasons forward. curated/<election>/primaries.yaml has the calendars, who is
 out and when others quit; the record is journal/primaries.py's.
 
-A day of voting goes like this. The evening before, `primaries --freeze` puts
-the forecast on record and asks the feed whether it's ready. On the night,
+A day of voting goes like this. The day before, `primaries --freeze` puts the
+forecast on record and asks the feed whether it's ready: the daily job in the
+morning, and anyone with newer polls until midnight Eastern. On the night,
 `night` records counts and calls, plays the rest of the season with them in,
 and grades the forecast.
 """
@@ -162,16 +163,17 @@ def estimate(inp: Inputs, book: Book, asof: str, sims: int) -> dict:
 
 # ------------------------------------------------------ `elections primaries`
 
-def main(*, asof: str | None = None, sims: int = 20_000, freeze: bool = False, score: bool = False) -> dict:
+def main(*, asof: str | None = None, sims: int = 20_000, freeze: bool = False, freeze_eve: bool = False, score: bool = False) -> dict:
     book = Book(FOLDER)
     if score:
         out = book.score()
         show_scores(out)
         return out
-    if freeze and asof:
+    if (freeze or freeze_eve) and asof:
         raise SystemExit("a forecast is frozen as of now: --freeze takes no --asof")
     inp, now = load(), fetch.now_utc()
     out = estimate(inp, book, asof or eastern(now), sims)
+    freeze = freeze or freeze_eve and src.shift(out["asof"], 1) in inp.calendar().values()
     show(out)
     if not asof:                                  # a look back leaves the latest alone
         FOLDER.mkdir(parents=True, exist_ok=True)

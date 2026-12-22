@@ -18,6 +18,8 @@ The research behind them, with every test and its script, is in
 the most delegates. It isn't a share of the vote. Someone at 18% in the polls can
 have a 31% chance if everyone else is further back.
 
+The polls and the odds are updated once a day.
+
 **This far out, the odds are little more than a careful reading of the polls.**
 Tested on past races, the model does no better than following national polls until
 voting starts. Expect the numbers to move a lot.

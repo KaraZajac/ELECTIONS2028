@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--asof", help="ISO date to stand on (default today)")
     p.add_argument("--sims", type=int, default=20_000)
     p.add_argument("--freeze", action="store_true", help="also keep it as a forecast on record")
+    p.add_argument("--freeze-eve", action="store_true", help="the same, but only the day before a contest")
     p.add_argument("--score", action="store_true", help="grade the forecasts on record against the results")
 
     p = sub.add_parser("night", help="a primary night: results on record, and the nominations with them in")
@@ -118,7 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "pull":
         if args.polls:
             from elections.pipeline import primaries
-            primaries.pull_polls()
+            sys.exit(0 if primaries.pull_polls() else 1)
         else:
             from elections.pipeline import pull
             pull.main(only=args.only, force=args.force)
@@ -146,7 +147,7 @@ def main(argv: list[str] | None = None) -> None:
             backtest_primaries.main()
     elif args.cmd == "primaries":
         from elections.model import nomination
-        nomination.main(asof=args.asof, sims=args.sims, freeze=args.freeze, score=args.score)
+        nomination.main(asof=args.asof, sims=args.sims, freeze=args.freeze, freeze_eve=args.freeze_eve, score=args.score)
     elif args.cmd == "night":
         from elections.model import nomination
         nomination.watch(args.every, date=args.date) if args.every else nomination.night(date=args.date)
