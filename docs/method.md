@@ -86,8 +86,8 @@ the method put the electoral vote inside its 80% range six times.
 
 - **The general election.** The presidential model is built and tested, but it
   waits for nominees and polls. The House, Senate and governors come after that.
-- **Most primary dates.** States marked "assumed" haven't set one. Their past date
-  is used until they do.
+- **Most primary dates.** States that haven't set one are marked, and their past
+  date is used until they do.
 - **The Republicans' delegate rules,** which states must file by October 1, 2027.
   Until then they are estimated from past races.
 - **The territories.** Their delegates are few and nobody polls them, so delegate

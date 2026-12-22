@@ -163,6 +163,17 @@ class TestPolls(unittest.TestCase):
                            "Joseph R. Biden Jr.": "Biden"}.items():
             self.assertEqual(src.surname(name), want)
 
+    def test_a_poll_filed_under_the_wrong_party(self):
+        """VoteHub had McLaughlin's Republican poll of November 2026 twice, once
+        as a Democratic one, with nearly as many names as the real one."""
+        ask = lambda id, subject, names: {"id": id, "subject": subject, "pollster": "Z", "start_date": "2026-11-01", "end_date": "2026-11-05",
+                                          "population": "lv", "sample_size": 500, "answers": [{"choice": n, "pct": 5} for n in names]}
+        dems, reps = ["Kamala Harris", "Gavin Newsom", "Jon Ossoff"], ["JD Vance", "Marco Rubio", "Ron DeSantis", "Ted Cruz", "Somebody New"]
+        spelled = {p: src.spellings(x) for p, x in src.definition().items()}
+        rows = src.polls_table([ask("a", "2028 Democratic", dems), ask("b", "2028 Democratic", reps), ask("c", "2028 Republican", reps),
+                                ask("d", "2028 New Hampshire Democratic", ["All", "New", "Names"])], spelled)
+        self.assertEqual({r["source"] for r in rows}, {"votehub:a", "votehub:c", "votehub:d"})
+
     def test_a_list_cut_short_is_not_believed(self):
         table = lambda n: [{"race": "2028D", "place": "US", "source": f"votehub:{i}"} for i in range(n) for _ in "ab"]
         with tempfile.TemporaryDirectory() as d:

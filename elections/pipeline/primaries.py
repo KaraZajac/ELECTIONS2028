@@ -303,8 +303,9 @@ def polls_table(items: list[dict], spelled: dict[str, dict[str, str]]) -> list[d
     """VoteHub's primary polls, one row per candidate, names as each party's
     `spelled` (spellings()) has them. A poll that asked several ways counts by
     the question with the most candidates: the whole field, not a
-    head-to-head."""
+    head-to-head. One filed under the wrong party, by its names, is left out."""
     spelled = {party: dict(spelled.get(party) or {}) for party in "DR"}
+    ours = {party: set(names) for party, names in spelled.items()}
     best: dict[tuple, dict] = {}
     for p in items:
         m = re.fullmatch(r"(\d{4})(?: (.+))? (Democratic|Republican)", (p.get("subject") or "").strip())
@@ -314,6 +315,10 @@ def polls_table(items: list[dict], spelled: dict[str, dict[str, str]]) -> list[d
         answers = [a for a in p.get("answers") or [] if a.get("choice") and isinstance(a.get("pct"), (int, float))
                    and not votehub.UNDECIDED.search(a["choice"]) and not re.match(r"other|someone|none|would", a["choice"], re.I)]
         if place is None or len(answers) < 3 or excluded.match(p.get("pollster") or ""):
+            continue
+        fits = {party: sum(key(a["choice"]) in names for a in answers) for party, names in ours.items()}
+        if fits[m[3][0]] < max(fits.values()):
+            print(f"  ! {p.get('pollster')}, {p.get('end_date')}: filed as {m[3]}, but the names are the other party's; left out")
             continue
         k = (m[3][0], place, p.get("pollster"), p.get("start_date"), p.get("end_date"), p.get("population"))
         if k not in best or len(answers) > len(best[k]["answers"]):
