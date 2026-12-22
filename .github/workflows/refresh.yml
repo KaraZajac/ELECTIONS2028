@@ -1,7 +1,10 @@
 # Once a day: the newest primary polls, the odds they give and the files the
 # website reads (`make refresh`), committed to main. The web server publishes new
-# commits within minutes. The day before a primary it also puts the forecast on
-# record.
+# commits within minutes. On each of the last three days before a primary it also
+# puts a forecast on record.
+#
+# GitHub starts it late: by 7 hours on its first day, and another project's daily
+# job by up to 21, or not at all. So nothing here can count on the time of day.
 #
 # If the polls can't be fetched, or VoteHub's list has shrunk, or a check fails,
 # the run stops there and commits nothing, so the site keeps the last good day.
@@ -11,7 +14,7 @@ name: refresh
 
 on:
   schedule:
-    - cron: "17 10 * * *"           # 5:17 a.m. Eastern in winter, 6:17 in summer; GitHub may start it late
+    - cron: "17 10 * * *"           # due 5:17 a.m. Eastern in winter, 6:17 in summer; it starts hours later
   workflow_dispatch: {}
 
 permissions:
