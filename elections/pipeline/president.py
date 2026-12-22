@@ -44,7 +44,7 @@ RAW = SOURCES / "president"
 HISTORY = DATA / "history"
 RESULTS, AVERAGES, CONTESTS = HISTORY / "results.csv", HISTORY / "averages.csv", RACES / "president.csv"
 POLLS = DATA / "polls" / "president.csv"      # this election's, once there are nominees
-CONTEST_COLS = ["id", "state", "votes", "lean", "share", *TRAITS]
+CONTEST_COLS = ["id", "state", "votes", "lean", "share", *TRAITS, "black"]      # black: for primaries.py
 AVERAGE_COLS = ["year", "days", "contest", "margin", "var", "n_eff", "n_polls"]
 
 ARCHIVE = "https://web.archive.org/web/"
@@ -60,7 +60,7 @@ FILES = {
                             "master/data/all_polls_2012.csv"),
 }
 CENSUS = "https://api.census.gov/data/"
-ACS = "2024/acs/acs5?get=B03002_001E,B03002_003E,B15003_001E,B15003_022E,B15003_023E,B15003_024E,B15003_025E"
+ACS = "2024/acs/acs5?get=B03002_001E,B03002_003E,B03002_004E,B15003_001E,B15003_022E,B15003_023E,B15003_024E,B15003_025E"
 FIPS = {**lean.FIPS, "DC": "11"}
 SPLIT = election.president["by_district"] if election.president else []
 
@@ -166,7 +166,7 @@ def _census_table(name: str) -> list[dict]:
 
 
 def traits() -> dict[str, dict]:
-    """{contest: {white, college, urban}} as shares, for the states, DC and
+    """{contest: {white, black, college, urban}} as shares, for the states, DC and
     the districts of the states that split their votes."""
     of = {code: st for st, code in FIPS.items()}
     out: dict[str, dict] = defaultdict(dict)
@@ -180,7 +180,7 @@ def traits() -> dict[str, dict]:
                 if kind == "urban":
                     x["urban"] = int(r["P2_002N"]) / int(r["P2_001N"])
                 else:
-                    x["white"] = int(r["B03002_003E"]) / int(r["B03002_001E"])
+                    x["white"], x["black"] = (int(r[f"B03002_00{i}E"]) / int(r["B03002_001E"]) for i in (3, 4))
                     x["college"] = sum(int(r[f"B15003_0{i}E"]) for i in (22, 23, 24, 25)) / int(r["B15003_001E"])
     return dict(out)
 
@@ -202,7 +202,7 @@ def contests_table() -> list[dict]:
                          + (1 - lean.W24) * (P.two_party(d20, r20) - lean.national_margin(2020))})
     rows.sort(key=lambda r: "-" in r["id"])
     return [{**r, "lean": round(r["lean"], 2), "share": round(r["share"], 6),
-             **{t: round(r[t], 4) for t in TRAITS}} for r in rows]
+             **{t: round(r[t], 4) for t in (*TRAITS, "black")}} for r in rows]
 
 
 # ------------------------------------------------- past polls, our average

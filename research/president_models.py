@@ -22,6 +22,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 os.environ["ELECTION"] = "2028"
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # small matrices: threads only get in the way
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import numpy as np  # noqa: E402

@@ -6,6 +6,7 @@ import os
 import unittest
 
 os.environ["ELECTION"] = "2028"
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # small matrices: threads only get in the way
 
 import numpy as np  # noqa: E402
 

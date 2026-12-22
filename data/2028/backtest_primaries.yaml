@@ -1,0 +1,419 @@
+generated_by: python3 -m elections backtest --only primaries
+what: seven open primaries, 2008-2024, each by a model that never saw how its states
+  differed
+fit:
+  home: 0.654
+  home_sd: 0.493
+  poll: 0.334
+  poll_stale: 0.0018
+  drift: 0.034
+  drift_late: 0.028
+  surprise_early: 0.401
+  surprise: 0.088
+  win: 0.102
+  drift_voting: 0.063
+  quit: -2.511
+  quit_behind: 0.271
+  D:
+    own: 0.13
+    similar: 0.34
+    length: 1.23
+    region: 0.13
+    level: 0.17
+    caucus: 0.38
+  R:
+    own: 0.37
+    similar: 0.51
+    length: 2.6
+    region: 0.16
+    level: 0.23
+    caucus: 0.46
+fit_without:
+  2008D:
+    poll: 0.3505993147869735
+    poll_stale: 0.002001085105312883
+    D:
+      own: 0.14170996582230436
+      similar: 0.34428319057002316
+      length: 1.2280961296169728
+      region: 0.12752563032435463
+      level: 0.2013752707470477
+      caucus: 0.38049176980028565
+  2008R:
+    poll: 0.32207639446884906
+    poll_stale: 0.00187487292960807
+    R:
+      own: 0.3315512754226943
+      similar: 0.6594885082800513
+      length: 3.3383113927387016
+      region: 0.14816364413634356
+      level: 0.25857096593158463
+      caucus: 0.5136101666750966
+  2012R:
+    poll: 0.3223803912151522
+    poll_stale: 0.0005482287897950537
+    R:
+      own: 0.3664208274480509
+      similar: 0.38049176980028565
+      length: 2.024788211364005
+      region: 0.18096748360719192
+      level: 0.22255409284924677
+      caucus: 0.5399435230304013
+  2016D:
+    poll: 0.3533146151115801
+    poll_stale: 0.0020869401256475404
+    D:
+      own: 0.10498132473334668
+      similar: 0.28187523588748536
+      length: 0.7448779556871142
+      region: 0.18096748360719192
+      level: 0.21170000166126746
+      caucus: 0.38049176980028565
+  2016R:
+    poll: 0.31347205772276876
+    poll_stale: 0.001784485508945656
+    R:
+      own: 0.3664208274480509
+      similar: 0.5399435230304013
+      length: 2.7331782005857637
+      region: 0.13406400920712785
+      level: 0.2339646851925991
+      caucus: 0.3274923012311927
+  2020D:
+    poll: 0.33379580401229647
+    poll_stale: 0.0018796921186149374
+    D:
+      own: 0.11036383235143271
+      similar: 0.4420683672302591
+      length: 1.8321041372402547
+      region: 0.08131393194811982
+      level: 0.049787068367863944
+      caucus: 0.38049176980028565
+  2024R:
+    poll: 0.336188596458978
+    poll_stale: 0.001801633364237872
+    R:
+      own: 0.3664208274480509
+      similar: 0.46473369709131335
+      length: 2.3524682782352535
+      region: 0.17214159528501155
+      level: 0.2339646851925991
+      caucus: 0.488561103264068
+states_on_the_eve:
+  n: 295
+  right: 0.78
+  national_leader_right: 0.614
+  log_loss: 0.534
+  share_off: 7.2
+  by_race:
+    2008D: 39/51
+    2008R: 40/50
+    2012R: 42/51
+    2016D: 37/52
+    2016R: 30/39
+    2020D: 20/28
+    2024R: 22/24
+  favorites:
+  - said: 0%-50%
+    n: 11
+    average: 0.457
+    happened: 0.455
+  - said: 50%-70%
+    n: 98
+    average: 0.595
+    happened: 0.633
+  - said: 70%-90%
+    n: 76
+    average: 0.805
+    happened: 0.763
+  - said: 90%-100%
+    n: 110
+    average: 0.977
+    happened: 0.955
+nomination:
+  log_loss:
+    90 days before: 0.84
+    30 days before: 0.88
+    eve of the first contest: 0.82
+    after 1 day of voting: 0.76
+    after 2: 0.74
+    after 4: 0.8
+    eve of Super Tuesday: 0.52
+    after it: 0.36
+  log_loss_drift_alone:
+    90 days before: 0.87
+    30 days before: 0.87
+    eve of the first contest: 0.81
+    after 1 day of voting: 0.78
+    after 2: 0.71
+    after 4: 0.82
+    eve of Super Tuesday: 0.51
+    after it: 0.52
+  races:
+    2008D:
+      nominee: Obama
+      90 days before:
+        nominee: 0.159
+        favorite: Clinton 79%
+        no_majority: 0.013
+      30 days before:
+        nominee: 0.144
+        favorite: Clinton 82%
+        no_majority: 0.012
+      eve of the first contest:
+        nominee: 0.146
+        favorite: Clinton 82%
+        no_majority: 0.015
+      after 1 day of voting:
+        nominee: 0.283
+        favorite: Clinton 68%
+        no_majority: 0.021
+      after 2:
+        nominee: 0.15
+        favorite: Clinton 83%
+        no_majority: 0.026
+      after 4:
+        nominee: 0.172
+        favorite: Clinton 83%
+        no_majority: 0.019
+      eve of Super Tuesday:
+        nominee: 0.427
+        favorite: Clinton 57%
+        no_majority: 0.015
+      after it:
+        nominee: 0.565
+        favorite: Obama 56%
+        no_majority: 0.019
+    2008R:
+      nominee: McCain
+      90 days before:
+        nominee: 0.16
+        favorite: Giuliani 44%
+        no_majority: 0.052
+      30 days before:
+        nominee: 0.151
+        favorite: Giuliani 49%
+        no_majority: 0.095
+      eve of the first contest:
+        nominee: 0.141
+        favorite: Huckabee 35%
+        no_majority: 0.106
+      after 1 day of voting:
+        nominee: 0.188
+        favorite: Huckabee 50%
+        no_majority: 0.142
+      after 2:
+        nominee: 0.376
+        favorite: McCain 38%
+        no_majority: 0.182
+      after 4:
+        nominee: 0.707
+        favorite: McCain 71%
+        no_majority: 0.183
+      eve of Super Tuesday:
+        nominee: 0.857
+        favorite: McCain 86%
+        no_majority: 0.092
+      after it:
+        nominee: 0.945
+        favorite: McCain 95%
+        no_majority: 0.167
+    2012R:
+      nominee: Romney
+      90 days before:
+        nominee: 0.526
+        favorite: Romney 53%
+        no_majority: 0.009
+      30 days before:
+        nominee: 0.249
+        favorite: Gingrich 71%
+        no_majority: 0.004
+      eve of the first contest:
+        nominee: 0.471
+        favorite: Romney 47%
+        no_majority: 0.005
+      after 1 day of voting:
+        nominee: 0.536
+        favorite: Romney 54%
+        no_majority: 0.006
+      after 2:
+        nominee: 0.765
+        favorite: Romney 77%
+        no_majority: 0.007
+      after 4:
+        nominee: 0.412
+        favorite: Gingrich 51%
+        no_majority: 0.014
+      eve of Super Tuesday:
+        nominee: 0.781
+        favorite: Romney 78%
+        no_majority: 0.061
+      after it:
+        nominee: 0.763
+        favorite: Romney 76%
+        no_majority: 0.078
+    2016D:
+      nominee: Clinton
+      90 days before:
+        nominee: 0.817
+        favorite: Clinton 82%
+        no_majority: 0.0
+      30 days before:
+        nominee: 0.801
+        favorite: Clinton 80%
+        no_majority: 0.0
+      eve of the first contest:
+        nominee: 0.708
+        favorite: Clinton 71%
+        no_majority: 0.0
+      after 1 day of voting:
+        nominee: 0.742
+        favorite: Clinton 74%
+        no_majority: 0.0
+      after 2:
+        nominee: 0.643
+        favorite: Clinton 64%
+        no_majority: 0.0
+      after 4:
+        nominee: 0.806
+        favorite: Clinton 81%
+        no_majority: 0.0
+      eve of Super Tuesday:
+        nominee: 0.865
+        favorite: Clinton 87%
+        no_majority: 0.0
+      after it:
+        nominee: 0.805
+        favorite: Clinton 80%
+        no_majority: 0.0
+    2016R:
+      nominee: Trump
+      90 days before:
+        nominee: 0.566
+        favorite: Trump 57%
+        no_majority: 0.019
+      30 days before:
+        nominee: 0.758
+        favorite: Trump 76%
+        no_majority: 0.012
+      eve of the first contest:
+        nominee: 0.857
+        favorite: Trump 86%
+        no_majority: 0.01
+      after 1 day of voting:
+        nominee: 0.781
+        favorite: Trump 78%
+        no_majority: 0.022
+      after 2:
+        nominee: 0.849
+        favorite: Trump 85%
+        no_majority: 0.019
+      after 4:
+        nominee: 0.926
+        favorite: Trump 93%
+        no_majority: 0.026
+      eve of Super Tuesday:
+        nominee: 0.92
+        favorite: Trump 92%
+        no_majority: 0.031
+      after it:
+        nominee: 0.888
+        favorite: Trump 89%
+        no_majority: 0.055
+    2020D:
+      nominee: Biden
+      90 days before:
+        nominee: 0.505
+        favorite: Biden 51%
+        no_majority: 0.022
+      30 days before:
+        nominee: 0.654
+        favorite: Biden 65%
+        no_majority: 0.033
+      eve of the first contest:
+        nominee: 0.557
+        favorite: Biden 56%
+        no_majority: 0.041
+      after 1 day of voting:
+        nominee: 0.296
+        favorite: Sanders 53%
+        no_majority: 0.08
+      after 2:
+        nominee: 0.236
+        favorite: Sanders 63%
+        no_majority: 0.146
+      after 4:
+        nominee: 0.1
+        favorite: Sanders 82%
+        no_majority: 0.202
+      eve of Super Tuesday:
+        nominee: 0.119
+        favorite: Sanders 83%
+        no_majority: 0.133
+      after it:
+        nominee: 0.284
+        favorite: Sanders 68%
+        no_majority: 0.132
+    2024R:
+      nominee: Trump
+      90 days before:
+        nominee: 0.919
+        favorite: Trump 92%
+        no_majority: 0.003
+      30 days before:
+        nominee: 0.948
+        favorite: Trump 95%
+        no_majority: 0.003
+      eve of the first contest:
+        nominee: 0.955
+        favorite: Trump 96%
+        no_majority: 0.001
+      after 1 day of voting:
+        nominee: 0.976
+        favorite: Trump 98%
+        no_majority: 0.002
+      after 2:
+        nominee: 0.98
+        favorite: Trump 98%
+        no_majority: 0.0
+      after 4:
+        nominee: 1.0
+        favorite: Trump 100%
+        no_majority: 0.0
+      eve of Super Tuesday:
+        nominee: 1.0
+        favorite: Trump 100%
+        no_majority: 0.0
+      after it:
+        nominee: 1.0
+        favorite: Trump 100%
+        no_majority: 0.0
+drift_alone_1980_2024:
+- said: 0%-5%
+  n: 385
+  average: 0.009
+  happened: 0.008
+- said: 5%-15%
+  n: 54
+  average: 0.1
+  happened: 0.278
+- said: 15%-30%
+  n: 36
+  average: 0.209
+  happened: 0.167
+- said: 30%-50%
+  n: 23
+  average: 0.377
+  happened: 0.174
+- said: 50%-70%
+  n: 20
+  average: 0.599
+  happened: 0.45
+- said: 70%-90%
+  n: 33
+  average: 0.787
+  happened: 0.758
+- said: 90%-100%
+  n: 18
+  average: 0.944
+  happened: 1.0

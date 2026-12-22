@@ -4,7 +4,7 @@
 ELECTION ?= 2028
 export ELECTION
 
-.PHONY: help pull build verify test reproduce web-test map forecast snapshot backtest score export chat install-hooks
+.PHONY: help pull build verify test reproduce web-test map primaries forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -31,6 +31,11 @@ web-test:            ## the browser simulator must reproduce the Python forecast
 
 map:                 ## the 2028 electoral map before any polls
 	@python3 -m elections map
+
+primaries:           ## both 2028 nominations, from the newest primary polls
+	@python3 -m elections pull --only primaries --force-polls
+	@python3 -m elections build --only primaries
+	@python3 -m elections primaries
 
 forecast:            ## run the model -> data/<election>/forecast/latest.json
 	@python3 -m elections forecast

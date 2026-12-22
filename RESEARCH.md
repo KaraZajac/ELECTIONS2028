@@ -2,13 +2,13 @@
 
 *December 21, 2026. Election Day is Tuesday, November 7, 2028, 687 days away.
 These notes cover what carries over from MIDTERMS2026, what has to be new, and
-what could change before 2028. The groundwork is done, the presidential model is
-built and tested, and the chat has a prototype ([README](README.md)).*
+what could change before 2028. The groundwork is done, the presidential and primary
+models are built and tested, and the chat has a prototype ([README](README.md)).*
 
 ## In short
 
 - **Most of MIDTERMS2026 carries over.** The big new pieces are the presidential
-  model, which now exists, a primary model, and the chat.
+  model and the primary model, which now exist, and the chat.
 - **The map leans slightly Republican.** Judged by the last two elections, a
   Democrat needs to win the popular vote by about 1.3 points for even odds.
   Pennsylvania is the likeliest tipping point (`make map`).
@@ -196,13 +196,6 @@ FiveThirtyEight's data):
 | – with the leader below 40% | 2 of 7 |
 | 40 days after the first contest | 14 of 15 |
 
-**Where it stands**, averaging each pollster's latest poll since the midterms
-(VoteHub):
-
-- Democrats: Harris 19, Newsom 12, Ocasio-Cortez 12, Ossoff 11, Buttigieg 10.
-  Ocasio-Cortez is running for the Senate instead, so her share will move.
-- Republicans: Vance 31, Rubio 28, DeSantis 11, Trump Jr. 10.
-
 **The rules**, from each party's rulebook:
 
 - Democrats: every state splits its delegates in proportion among candidates
@@ -212,21 +205,93 @@ FiveThirtyEight's data):
   rules by October 1, 2027. The party gave later states more flexibility in
   September 2026, and the published rulebook may not show that yet.
 
-**The model:**
+### The model, built in December 2026
 
-1. Play the calendar in order, thousands of times. Each contest gets a result,
-   hands out delegates by its own rule, shifts the contests after it, and can
-   end a campaign.
-2. Answer two questions: who wins each state, and who gets a majority of
-   delegates, including the chance that nobody does.
-3. Fit the error on past primaries. Expect about twice the general election's.
-4. For states without polls, use national polls, region, demographics and home
-   states.
-5. Freeze it before every primary day and score it after, as in November 2026.
+[`primaries.py`](elections/model/primaries.py) plays the rest of a season forward,
+contest by contest, thousands of times. Each vote hands out delegates by the
+party's rules, moves the national race and may end a campaign. Everything it needs
+to know about primaries was measured on past ones (`elections backtest --only
+primaries`):
 
-**Still to find:** a clean, open set of past primary results by state.
-FiveThirtyEight's file has only the top two candidates of each polled contest.
-Wikipedia's results tables are the fallback.
+- **Support drifts like a random walk:** a candidate's share typically moves by
+  about 13% of itself in two weeks, whether that's one month before voting or six.
+  It moves twice as fast in the first six weeks of voting, then settles.
+- **Early surprises carry.** On the first two days of voting, a candidate who beats
+  expectations keeps about 40% of the surprise in national polls a week later.
+  After that it's under 10%, plus a little for winning.
+- **States with similar voters move together** here too: how Black, how
+  college-educated and how urban, plus the region. So each result teaches the model
+  about states still to vote.
+- **A home state is worth about double.**
+- **A state's own polls keep their value for two months,** then fade. After six
+  months they say no more than having none.
+- **Trailing candidates quit** at about one in ten per day of voting, almost
+  whatever their standing.
+- **Delegates follow simple curves.** The Democrats' 15% rule, applied to the
+  statewide vote, lands within 4 points of the real split. Republican states before
+  March 15 have split about by the square of the vote; after it, close to
+  winner-take-all.
+
+**Test 1: who wins each state?** Seven open races since 2008, each by a model that
+never saw how its states differed ([script](research/primary_models.py)):
+
+| The day before, knowing | Called right, of 295 |
+|---|---:|
+| National polls only | 62% |
+| … and the results so far | 71% |
+| … and the state's own polls | 72% |
+| Everything | 79% |
+
+The odds are honest: favorites given 90% or more won 96% of the time, and those
+given 50–70% won 63%.
+
+**Test 2: who wins the nomination?** The eventual nominee's chance:
+
+| | 2008 D | 2008 R | 2012 R | 2016 D | 2016 R | 2020 D | 2024 R |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| | Obama | McCain | Romney | Clinton | Trump | Biden | Trump |
+| 90 days before voting | 16% | 16% | 53% | 82% | 57% | 50% | 92% |
+| Eve of the first contest | 15% | 14% | 47% | 71% | 86% | 56% | 96% |
+| Eve of Super Tuesday | 43% | 86% | 78% | 86% | 92% | 12% | 100% |
+| After Super Tuesday | 56% | 94% | 76% | 80% | 89% | 28% | 100% |
+
+- **Before voting starts, all this machinery adds nothing** to watching national
+  polls drift. It pays off once states vote: after Super Tuesday its error is a
+  third smaller.
+- **Its worst miss is Biden in 2020:** 12% on the eve of Super Tuesday. Three rivals
+  had quit in the three days before, two of them to back Biden, and the polls didn't
+  show it yet. Read any favorite's odds in a crowded field with that in mind.
+
+**What a lead means this early.** Thirteen months before voting, the national leader
+became the nominee in 4 of the 7 open races since 2008, and the runner-up in 2. In
+2016 the eventual nominee wasn't in a single poll
+([script](research/primary_early.py)). So the model keeps 14% for someone nobody
+polls yet, shrinking to nothing as voting starts.
+
+**Where it stands** (`make primaries`, polls through December 14, 2026). A test of
+the model, not a forecast to publish:
+
+| Democrats | Polls | Most delegates | Republicans | Polls | Most delegates |
+|---|---:|---:|---|---:|---:|
+| Harris | 18% | 31% | Vance | 32% | 41% |
+| Buttigieg | 11% | 16% | Rubio | 28% | 33% |
+| Newsom | 12% | 15% | DeSantis | 11% | 8% |
+| Ossoff | 10% | 14% | Anyone else in the polls | | 4% |
+| Anyone else in the polls | | 10% | Someone not in them yet | | 14% |
+| Someone not in them yet | | 14% | | | |
+
+People who say they aren't running are left out: Ocasio-Cortez, Whitmer, Trump Jr.,
+Haley and Bannon.
+
+**The 2028 calendar** is [`primaries.yaml`](curated/2028/primaries.yaml). 18
+Democratic contests have dates. The other 33, and all 50 Republican ones, are past
+dates moved forward (2024's, or 2016's where a state had no 2024 contest to go by)
+and marked `assumed`. Democratic delegates are official, from
+the convention call. Republican delegates and rules are 2024's until the states
+file theirs, by October 1, 2027.
+
+**Before publishing it, by October 2027:** the real Republican rules, a second look
+at quitters' voters (2020), and each primary night scored as in November 2026.
 
 ## Rules that could change before 2028
 
@@ -344,8 +409,9 @@ No major candidate had declared as of December 20, 2026.
 2. **The president: the model is done**, on December 21, 2026, tested on
    2008–2024. By mid-2027, put up a tracker: polls, candidates, maps and the
    compact. Collecting 2028's polls waits for nominees.
-3. **By October 2027: the primary model**, backtested on the open races since
-   1980, then published.
+3. **The primary model: built** on December 21, 2026, and tested on the open races
+   since 2008. By October 2027, once Republican states have filed their rules:
+   finish the calendar and publish it.
 4. **November 2, 2027: rehearsal.** Live results and chat with friends, on real
    races with nothing at stake.
 5. **January–June 2028: primary nights.** Forecast, results and chat, and a

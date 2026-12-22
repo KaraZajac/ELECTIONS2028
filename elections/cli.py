@@ -7,6 +7,7 @@
                                             run the model -> data/forecast/
     elections backtest                      House fundamentals over past midterms
     elections show RACE                     one race, with every input shown
+    elections primaries [--asof DATE]       both parties' nominations, from today's polls
     elections map                           the electoral map before any polls: who
                                             wins at each national margin
     elections score                         after results: the arena scorecard
@@ -41,9 +42,11 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("pull", help="download sources")
     p.add_argument("--only", action="append", help="limit to a source group (repeatable)")
     p.add_argument("--force", action="store_true", help="ignore cached copies")
+    p.add_argument("--force-polls", action="store_true", help="primaries: only the polls anew, not the past")
 
     p = sub.add_parser("build", help="sources -> data/")
-    p.add_argument("--only", choices=["president"], help="just the presidential contests and history")
+    p.add_argument("--only", choices=["president", "primaries"], help="just the presidential contests and history, "
+                   "or past primaries")
     sub.add_parser("verify", help="validation gate")
 
     p = sub.add_parser("forecast", help="run the model")
@@ -54,7 +57,11 @@ def main(argv: list[str] | None = None) -> None:
                    help="also freeze data/forecast/snapshots/<timestamp>.json")
 
     p = sub.add_parser("backtest", help="fit the model on past elections, and test it on them")
-    p.add_argument("--only", choices=["president"], help="just the presidential model")
+    p.add_argument("--only", choices=["president", "primaries"], help="just one model")
+
+    p = sub.add_parser("primaries", help="both parties' nominations, from today's polls")
+    p.add_argument("--asof", help="ISO date to stand on (default today)")
+    p.add_argument("--sims", type=int, default=20_000)
 
     sub.add_parser("map", help="the electoral map before any polls")
 
@@ -91,17 +98,22 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.election:                      # before anything below reads a path
         os.environ["ELECTION"] = args.election
+    if args.cmd in ("backtest", "primaries", "map"):
+        # thousands of small matrices: NumPy's threads would only wait for each other
+        os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     from elections.election import election
     if election.frozen and args.cmd in ("build", "backtest"):
         sys.exit(f"data/{election.id}/ is a reference, which `{args.cmd}` would overwrite "
                  f"(frozen in curated/{election.id}/election.yaml)")
     if args.cmd == "pull":
-        from elections.pipeline import pull
+        from elections.pipeline import primaries, pull
+        if args.force_polls:
+            primaries.VOTEHUB.unlink(missing_ok=True)
         pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
-        if args.only == "president":
-            from elections.pipeline import president
-            president.build()
+        if args.only:
+            from elections.pipeline import president, primaries
+            {"president": president, "primaries": primaries}[args.only].build()
         else:
             from elections.pipeline import build
             build.main()
@@ -112,12 +124,17 @@ def main(argv: list[str] | None = None) -> None:
         from elections.model import forecast
         forecast.main(sims=args.sims, seed=args.seed, asof=args.asof, snapshot=args.snapshot)
     elif args.cmd == "backtest":
-        from elections.model import backtest, backtest_president, backtest_statewide
-        if args.only != "president":
+        from elections.model import backtest, backtest_president, backtest_primaries, backtest_statewide
+        if args.only is None:
             backtest.main()
             backtest_statewide.main()
-        if election.president:
+        if election.president and args.only != "primaries":
             backtest_president.main()
+        if election.president and args.only != "president":
+            backtest_primaries.main()
+    elif args.cmd == "primaries":
+        from elections.model import nomination
+        nomination.main(asof=args.asof, sims=args.sims)
     elif args.cmd == "map":
         from elections.model import electoral_map
         electoral_map.main()

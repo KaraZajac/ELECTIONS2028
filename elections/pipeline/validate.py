@@ -24,7 +24,7 @@ import yaml
 
 from elections.election import Election, election
 from elections.paths import DATA, FORECAST, POLLS, RACES
-from elections.pipeline import civic, excluded, votehub
+from elections.pipeline import civic, excluded, primaries, votehub
 
 APPORTIONMENT_2020 = {
     "AL": 7, "AK": 1, "AZ": 9, "AR": 4, "CA": 52, "CO": 8, "CT": 5, "DE": 1,
@@ -97,6 +97,27 @@ def check_president(g: Gate) -> None:
     g.check(abs(share - 1) < 1e-3, f"president.csv: the states' shares of the vote sum to {share:.4f}")
 
 
+def check_primaries(g: Gate, spec: dict) -> None:
+    """curated/<id>/primaries.yaml: every state once per party, in order, on
+    days that can be; and the polls built with it."""
+    for party, p in spec.items():
+        where, contests = f"primaries {party}", p["contests"]
+        want = set(APPORTIONMENT_2020) | ({"DC"} if party == "D" else set())
+        g.check(Counter(c["state"] for c in contests) == Counter(want), f"{where}: not every state exactly once")
+        g.check([c["date"] for c in contests] == sorted(c["date"] for c in contests), f"{where}: contests out of order")
+        for c in contests:
+            day = datetime.date.fromisoformat(c["date"])
+            g.check(day.year == election.year and c["delegates"] > 0, f"{where}: {c}")
+        if "window" in p:             # a few states may go first; an assumed date can't be outside
+            lo, hi = p["window"]
+            g.check(all(lo <= c["date"] <= hi for c in contests if c.get("assumed")), f"{where}: assumed dates outside {lo} to {hi}")
+        g.check(set(p["home"].values()) <= want and not set(p["home"]) & set(p["out"]), f"{where}: homes")
+    path = POLLS / "primaries.csv"
+    for i, r in enumerate(_csv(path) if path.exists() else []):
+        g.check(0 <= float(r["share"]) <= 100 and r["race"][-1] in spec and r["source"].startswith("votehub:")
+                and excluded.match(r["pollster"]) is None, f"primaries.csv:{i + 2}: {r['pollster']} {r['share']}")
+
+
 def check_races(g: Gate) -> None:
     house = RACES / "house.csv"
     if house.exists():
@@ -128,7 +149,7 @@ def check_races(g: Gate) -> None:
 def check_polls(g: Gate, asof: str) -> None:
     if not POLLS.exists():
         return
-    for path in sorted(POLLS.glob("*.csv")):
+    for path in sorted(p for p in POLLS.glob("*.csv") if p.name != "primaries.csv"):      # check_primaries
         for i, r in enumerate(_csv(path)):
             where = f"{path.name}:{i + 2}"
             try:
@@ -280,6 +301,7 @@ def main() -> int:
         asof = max(asof, str(meta.get("asof", asof)))
     check_definition(g, election)
     check_president(g)
+    check_primaries(g, primaries.definition())
     check_races(g)
     check_polls(g, asof)
     check_forecast(g)

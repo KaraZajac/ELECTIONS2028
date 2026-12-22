@@ -84,3 +84,33 @@ president:
   # races do. Senate: 0.6 on 40 races decided by under 15 in 2016, 2020 and 2024
   # (correlation 0.73). Governors: none seen (14 races). House: assumed.
   with_state: {value: {senate: 0.6, house: 0.5, governor: 0.0}, basis: fit-informed}
+
+# The primaries (model/primaries.py), in logs of support: 0.1 is about a tenth
+# more. Everything `fit` is measured by `elections backtest --only primaries`,
+# whose values in data/<election>/backtest_primaries.yaml replace these.
+primaries:
+  least: {value: 0.7, basis: prior}             # % in the national average to be in the race
+  half_life_days: {value: 21, basis: prior}     # of a poll's weight, before voting starts
+  max_age_days: {value: 120, basis: prior}
+  # Someone nobody polls yet. 13 months before voting, the nominee was in the
+  # national polls in 6 of the 7 open races since 2008; in 2016, he was in none.
+  # Falls to nothing by the first contest, as it has since 1980.
+  newcomer: {value: 0.14, basis: "1 of 7"}
+  drift: {value: 0.036, basis: fit}             # a day, times the square root of the days
+  drift_voting: {value: 0.06, basis: fit}       # ... in the first settling_days of voting
+  drift_late: {value: 0.026, basis: fit}
+  settling_days: {value: 45, basis: prior}
+  nu: {value: 4, basis: prior}                  # fat tails: 2020 turned in three days
+  surprise_early: {value: 0.40, basis: fit}     # of a result's surprise, on the first two days
+  surprise: {value: 0.08, basis: fit}
+  win: {value: 0.10, basis: fit}
+  average: {value: 0.10, basis: prior}          # the national average's own error
+  regroup: {value: 1.5, basis: prior}           # a quitter's voters bunch: 10% freed moves the rest by 0.15
+  quit: {value: -2.5, basis: fit}               # about one in ten a day of voting, for anyone behind
+  quit_behind: {value: 0.28, basis: fit}
+  poll: {value: 0.33, basis: fit}               # how state averages miss, up to 60 days before
+  poll_stale: {value: 0.0017, basis: fit}       # ... and the variance each day earlier adds
+  home: {value: 0.75, basis: fit}               # a home state is worth about double
+  home_sd: {value: 0.40, basis: fit}
+  D: {value: {own: 0.12, similar: 0.33, length: 1.2, region: 0.14, level: 0.07, caucus: 0.37}, basis: fit}
+  R: {value: {own: 0.37, similar: 0.40, length: 2.4, region: 0.15, level: 0.14, caucus: 0.50}, basis: fit}

@@ -54,11 +54,11 @@ SAME_POLLSTER_DAYS = 7
 SAME_NUMBERS_DAYS = 4
 
 
-def download(path: Path = PATH) -> None:
-    """Every poll of the offices the model covers, page by page (the API
-    lists the newest first), as one JSON array."""
+def download(path: Path = PATH, kinds=tuple(TYPES), name: str = "votehub-polls") -> None:
+    """Every poll of these kinds (the offices the model covers), page by page
+    (the API lists the newest first), as one JSON array."""
     polls: dict[str, dict] = {}
-    for kind in TYPES:
+    for kind in kinds:
         seen, total = 0, 1
         while seen < total:
             page = fetch.get_json(API, params={"poll_type": kind, "limit": PAGE, "offset": seen}, gzip=True)
@@ -68,7 +68,7 @@ def download(path: Path = PATH) -> None:
             seen, total = seen + len(page["items"]), page["total"]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(list(polls.values()), ensure_ascii=False))
-    fetch.record("votehub-polls", API, path)
+    fetch.record(name, API, path)
     print(f"  -> {fetch.shown(path)} ({len(polls):,} polls)")
 
 

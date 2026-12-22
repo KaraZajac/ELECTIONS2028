@@ -395,6 +395,7 @@ def load_params() -> dict:
     """params.yaml, with the House fundamentals replaced by the backtest's
     fitted values when data/backtest.yaml exists (`basis: fit`)."""
     params = yaml.safe_load(PARAMS.read_text())
+    del params["primaries"]                  # another model's (primaries.py)
     if not election.president:
         del params["president"]
     elif (DATA / "backtest_president.yaml").exists():

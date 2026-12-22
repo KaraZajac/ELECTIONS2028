@@ -1,0 +1,137 @@
+# The 2028 primaries. Written by hand, checked on 2026-12-21; `make verify`
+# checks that it holds together. States are still choosing dates: when one does,
+# correct its line and drop `assumed`. Territories are left out: their
+# delegates are few and nobody polls them.
+
+D:
+  # The party's calendar, approved in August 2026: these six first, then the
+  # rest from March 7 to June 13. New Hampshire and Iowa may still try to jump it.
+  # Delegates: pledged ones, from Appendix B of the Call for the 2028 Convention,
+  # plus the bonus it gives for voting in April (10%) or from May 1 on (20%).
+  # Assumed dates: the state's 2024 one moved to 2028, kept within the window.
+  window: ["2028-03-07", "2028-06-13"]
+  # In the polls, but not running as of December 2026 (Wikipedia's list):
+  out:
+    Alexandria Ocasio-Cortez: running for the Senate
+    Gretchen Whitmer: has said no
+  # Where candidates have won office before, and so do far better:
+  home: {Kamala Harris: CA, Gavin Newsom: CA, Pete Buttigieg: IN, Jon Ossoff: GA, Mark Kelly: AZ, Josh Shapiro: PA,
+         JB Pritzker: IL, Cory Booker: NJ, Andy Beshear: KY, Wes Moore: MD, Raphael Warnock: GA, Rahm Emanuel: IL,
+         Ro Khanna: CA, Tim Walz: MN, Chris Murphy: CT}
+  contests:
+    - {date: "2028-01-22", state: SC, delegates: 55}
+    - {date: "2028-02-01", state: NV, delegates: 37}
+    - {date: "2028-02-08", state: NH, delegates: 23}
+    - {date: "2028-02-15", state: NM, delegates: 29}
+    - {date: "2028-02-22", state: MI, delegates: 116}
+    - {date: "2028-02-29", state: VA, delegates: 100}
+    - {date: "2028-03-07", state: AK, delegates: 14, assumed: true}
+    - {date: "2028-03-07", state: AL, delegates: 51, assumed: true}
+    - {date: "2028-03-07", state: AR, delegates: 31, assumed: true}
+    - {date: "2028-03-07", state: CA, delegates: 426}
+    - {date: "2028-03-07", state: CO, delegates: 75, assumed: true}
+    - {date: "2028-03-07", state: IA, delegates: 38, assumed: true}
+    - {date: "2028-03-07", state: ID, delegates: 20, assumed: true}
+    - {date: "2028-03-07", state: MA, delegates: 92}
+    - {date: "2028-03-07", state: ME, delegates: 23, assumed: true}
+    - {date: "2028-03-07", state: MN, delegates: 74}
+    - {date: "2028-03-07", state: NC, delegates: 117}
+    - {date: "2028-03-07", state: ND, delegates: 13, assumed: true}
+    - {date: "2028-03-07", state: OK, delegates: 36, assumed: true}
+    - {date: "2028-03-07", state: RI, delegates: 21}
+    - {date: "2028-03-07", state: TN, delegates: 63, assumed: true}
+    - {date: "2028-03-07", state: TX, delegates: 253, assumed: true}
+    - {date: "2028-03-07", state: UT, delegates: 32, assumed: true}
+    - {date: "2028-03-07", state: VT, delegates: 16}
+    - {date: "2028-03-14", state: GA, delegates: 112, assumed: true}
+    - {date: "2028-03-14", state: HI, delegates: 22, assumed: true}
+    - {date: "2028-03-14", state: MS, delegates: 33, assumed: true}
+    - {date: "2028-03-14", state: WA, delegates: 93}
+    - {date: "2028-03-18", state: WY, delegates: 12, assumed: true}
+    - {date: "2028-03-21", state: AZ, delegates: 75, assumed: true}
+    - {date: "2028-03-21", state: FL, delegates: 223}
+    - {date: "2028-03-21", state: IL, delegates: 145, assumed: true}
+    - {date: "2028-03-21", state: KS, delegates: 33, assumed: true}
+    - {date: "2028-03-21", state: MO, delegates: 63, assumed: true}
+    - {date: "2028-03-21", state: OH, delegates: 121, assumed: true}
+    - {date: "2028-03-25", state: LA, delegates: 47}
+    - {date: "2028-04-04", state: CT, delegates: 53, assumed: true}
+    - {date: "2028-04-04", state: NY, delegates: 237, assumed: true}
+    - {date: "2028-04-04", state: WI, delegates: 79, assumed: true}
+    - {date: "2028-04-25", state: DE, delegates: 19}
+    - {date: "2028-04-25", state: PA, delegates: 161, assumed: true}
+    - {date: "2028-05-09", state: IN, delegates: 79, assumed: true}
+    - {date: "2028-05-09", state: NE, delegates: 30}
+    - {date: "2028-05-16", state: MD, delegates: 97, assumed: true}
+    - {date: "2028-05-16", state: WV, delegates: 24, assumed: true}
+    - {date: "2028-05-23", state: KY, delegates: 54, assumed: true}
+    - {date: "2028-05-23", state: OR, delegates: 70, assumed: true}
+    - {date: "2028-06-06", state: DC, delegates: 20, assumed: true}
+    - {date: "2028-06-06", state: SD, delegates: 17}
+    - {date: "2028-06-13", state: MT, delegates: 24, assumed: true}
+    - {date: "2028-06-13", state: NJ, delegates: 127, assumed: true}
+
+R:
+  # The party has kept its order (Iowa, New Hampshire, Nevada, South Carolina)
+  # but set no dates. States must file theirs, and their delegate rules, by
+  # October 1, 2027. Until then every line is 2024's: the date moved to 2028 (2016's
+  # for the seven states that didn't vote in 2024 or whose result is missing),
+  # and 2024's delegates.
+  out:
+    Donald Trump Jr.: has said no; endorsed Vance
+    Nikki Haley: has said no
+    Steve Bannon: has said no
+  home: {JD Vance: OH, Marco Rubio: FL, Ron DeSantis: FL, Ted Cruz: TX, Greg Abbott: TX, Josh Hawley: MO,
+         Rand Paul: KY, Tim Scott: SC, Sarah Huckabee Sanders: AR, Thomas Massie: KY, Glenn Youngkin: VA,
+         John Kennedy: LA, Brian Kemp: GA, Marjorie Taylor Greene: GA, Kristi Noem: SD}
+  contests:
+    - {date: "2028-01-17", state: IA, delegates: 40, caucus: true, assumed: true}
+    - {date: "2028-01-25", state: NH, delegates: 22, assumed: true}
+    - {date: "2028-02-10", state: NV, delegates: 26, caucus: true, assumed: true}
+    - {date: "2028-02-26", state: SC, delegates: 50, assumed: true}
+    - {date: "2028-02-29", state: MI, delegates: 39, assumed: true}
+    - {date: "2028-03-04", state: ID, delegates: 32, caucus: true, assumed: true}
+    - {date: "2028-03-06", state: ND, delegates: 29, caucus: true, assumed: true}
+    - {date: "2028-03-07", state: AK, delegates: 28, caucus: true, assumed: true}
+    - {date: "2028-03-07", state: AL, delegates: 49, assumed: true}
+    - {date: "2028-03-07", state: AR, delegates: 40, assumed: true}
+    - {date: "2028-03-07", state: CA, delegates: 169, assumed: true}
+    - {date: "2028-03-07", state: CO, delegates: 37, assumed: true}
+    - {date: "2028-03-07", state: MA, delegates: 40, assumed: true}
+    - {date: "2028-03-07", state: ME, delegates: 20, assumed: true}
+    - {date: "2028-03-07", state: MN, delegates: 39, assumed: true}
+    - {date: "2028-03-07", state: NC, delegates: 75, assumed: true}
+    - {date: "2028-03-07", state: OK, delegates: 43, assumed: true}
+    - {date: "2028-03-07", state: TN, delegates: 58, assumed: true}
+    - {date: "2028-03-07", state: TX, delegates: 162, assumed: true}
+    - {date: "2028-03-07", state: UT, delegates: 40, caucus: true, assumed: true}
+    - {date: "2028-03-07", state: VA, delegates: 48, assumed: true}
+    - {date: "2028-03-07", state: VT, delegates: 17, assumed: true}
+    - {date: "2028-03-14", state: GA, delegates: 59, assumed: true}
+    - {date: "2028-03-14", state: HI, delegates: 19, caucus: true, assumed: true}
+    - {date: "2028-03-14", state: MS, delegates: 40, assumed: true}
+    - {date: "2028-03-14", state: WA, delegates: 43, assumed: true}
+    - {date: "2028-03-18", state: WY, delegates: 29, caucus: true, assumed: true}
+    - {date: "2028-03-21", state: AZ, delegates: 43, assumed: true}
+    - {date: "2028-03-21", state: FL, delegates: 125, assumed: true}
+    - {date: "2028-03-21", state: IL, delegates: 64, assumed: true}
+    - {date: "2028-03-21", state: KS, delegates: 39, assumed: true}
+    - {date: "2028-03-21", state: MO, delegates: 54, caucus: true, assumed: true}
+    - {date: "2028-03-21", state: OH, delegates: 78, assumed: true}
+    - {date: "2028-03-25", state: LA, delegates: 47, assumed: true}
+    - {date: "2028-04-04", state: CT, delegates: 28, assumed: true}
+    - {date: "2028-04-04", state: NY, delegates: 91, assumed: true}
+    - {date: "2028-04-04", state: RI, delegates: 19, assumed: true}
+    - {date: "2028-04-04", state: WI, delegates: 41, assumed: true}
+    - {date: "2028-04-25", state: PA, delegates: 67, assumed: true}
+    - {date: "2028-05-02", state: DE, delegates: 16, assumed: true}
+    - {date: "2028-05-09", state: IN, delegates: 58, assumed: true}
+    - {date: "2028-05-16", state: MD, delegates: 37, assumed: true}
+    - {date: "2028-05-16", state: NE, delegates: 36, assumed: true}
+    - {date: "2028-05-16", state: WV, delegates: 32, assumed: true}
+    - {date: "2028-05-23", state: KY, delegates: 46, assumed: true}
+    - {date: "2028-05-23", state: OR, delegates: 31, assumed: true}
+    - {date: "2028-06-06", state: NM, delegates: 22, assumed: true}
+    - {date: "2028-06-13", state: MT, delegates: 31, assumed: true}
+    - {date: "2028-06-13", state: NJ, delegates: 12, assumed: true}
+    - {date: "2028-06-13", state: SD, delegates: 29, assumed: true}
