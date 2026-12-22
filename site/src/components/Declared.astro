@@ -1,0 +1,17 @@
+---
+// Who has declared, said before anyone is named: the polls ask about people who
+// may never run. Goes by `declared` in primaries.json, so it changes by itself.
+import { listed } from "../lib/format.js";
+
+interface Props { parties: any[] }
+const { parties } = Astro.props;
+const names = parties.flatMap((p) => p.declared.map((d: any) => (parties.length > 1 ? `${d.name} (${p.key})` : d.name)));
+---
+
+{
+  names.length === 0 ? (
+    <><strong>No major candidate has declared yet.</strong> These are the people pollsters ask about.</>
+  ) : (
+    <><strong>Declared so far: {listed(names)}.</strong> The others are people pollsters ask about.</>
+  )
+}

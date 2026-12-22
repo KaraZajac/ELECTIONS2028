@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Ago from "../components/Ago.astro";
+import Declared from "../components/Declared.astro";
 import Standing from "../components/Standing.astro";
 import TestNote from "../components/TestNote.astro";
 import ElectoralMap from "../components/ElectoralMap.astro";
@@ -17,6 +18,7 @@ const headline =
   : clear[0] && clear[1] ? `${surname(dem.name)} and ${surname(rep.name)} have clear leads`
   : clear[0] ? `${surname(dem.name)} has a clear lead; the Republican race is wide open`
   : `${surname(rep.name)} has a clear lead; the Democratic race is wide open`;
+const checked = parties.map((p) => p.checked).sort()[0];
 const need = map().d_lead_needed.p50;
 const events = m.events.filter((e: any) => (e.end ?? e.date) >= m.asof);
 const SOON = 7;
@@ -30,12 +32,13 @@ const opener = (p: any) => {
   <section class="page-head">
     <p class="eyebrow">The 2028 elections · <span data-days-to={m.election_day}>{fmtDate(m.election_day)}</span></p>
     <h1>{headline}</h1>
+    <p class="lede"><Declared parties={parties} /></p>
     <p class="lede">
       {dem.name} leads the Democratic polls with {share(dem.polls)}, and {rep.name} the Republican ones with {share(rep.polls)}. Since
       1980, a national leader at {CLEAR_LEAD}% or more a month before the first vote has become the nominee in 8 of 9 open races; a leader
       below that, in 2 of 7.
     </p>
-    <p class="updated">Updated <Ago iso={m.generated} /> · polls through {fmtDate(m.polls.latest)} · there is no forecast for November 2028 yet</p>
+    <p class="updated">Updated <Ago iso={m.generated} /> · polls through {fmtDate(m.polls.latest)} · who has declared: checked {fmtDate(checked)} · there is no forecast for November 2028 yet</p>
   </section>
 
   <TestNote />
@@ -51,7 +54,7 @@ const opener = (p: any) => {
     ))}
   </div>
   <p class="small muted under">
-    Polls: our national average.{" "}
+    Polls: our average of the national polls that <a href="https://votehub.com">VoteHub</a> collects.{" "}
     {ODDS && "Test odds: the chance of winning the most delegates. "}
     People who say they aren't running are left out.
   </p>

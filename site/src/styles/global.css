@@ -305,6 +305,8 @@ main.wrap { padding-top: 28px; padding-bottom: 24px; min-height: 60vh; container
   margin: 0 0 6px;
 }
 .lede { font-size: 1.12rem; color: var(--ink-2); max-width: 46em; }
+.lede strong { color: var(--ink-strong); }
+.lede + .lede { margin-top: -0.35em; }
 .page-head { margin: 4px 0 26px; }
 .page-head h1 { margin-bottom: 8px; }
 .updated { font-size: 13px; color: var(--muted); }
