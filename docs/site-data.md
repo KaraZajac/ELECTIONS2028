@@ -50,6 +50,8 @@ midterms' files (`summary.json`, `races.json`, `polls.json` and so on); these st
     "candidates": [{                     // likeliest first; with `newcomer`, `most` adds up to 1
       "name": "Kamala Harris", "polls": 18.5, "most": 0.312, "majority": 0.302, "home": "CA"}],
     "out": [{"name": "…", "why": "running for the Senate", "polls": 11.8}],   // polls: null if not asked lately
+    "declared": [{"name": "…", "date": "2027-03-01"}],     // who in the polls has declared, first to last; often empty
+    "checked": "2026-12-21",             // the day `out` and `declared` were last checked, by hand
     "contests": [{                       // by date
       "state": "NH", "date": "2028-02-08", "assumed": false, "caucus": false, "delegates": 23,
       "win": {"Kamala Harris": 0.324},   // from 0.005

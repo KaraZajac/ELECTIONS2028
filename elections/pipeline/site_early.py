@@ -83,6 +83,8 @@ def one_party(inp: N.Inputs, party: str, x: dict, asof: str) -> dict:
                         "home": spec["home"].get(c["name"])} for c in x["candidates"]],
         "out": [{"name": c, "why": why, "polls": round(everyone[c], 1) if c in everyone else None}
                 for c, why in spec["out"].items()],
+        "declared": [{"name": c, "date": str(day)} for c, day in sorted((spec.get("declared") or {}).items(), key=lambda kv: str(kv[1]))],
+        "checked": str(spec["checked"]),
         "contests": contests, "trend": trend(inp, party, asof)}
 
 

@@ -17,6 +17,11 @@ D:
   # Who has ended a campaign, and the day: {Name: "2028-01-24"}. Polls keep
   # counting them until then.
   quit: {}
+  # Who in the polls has declared, and the day: {Name: "2027-03-01"}. The website
+  # says that nobody has for as long as this is empty, with the day all three
+  # lists were last checked.
+  declared: {}
+  checked: "2026-12-21"
   # Other spellings, a poll's or a ballot's, that code can't tell are the same
   # person (it knows Josh from Joshua and Andy from Andrew):
   also:
@@ -93,6 +98,10 @@ R:
     Nikki Haley: has said no
     Steve Bannon: has said no
   quit: {}
+  # Dan Greaney and Royce White have declared; no poll asks about them.
+  # Greg Bovino, who is in some polls, has only formed an exploratory committee.
+  declared: {}
+  checked: "2026-12-21"
   also:
     JD Vance: [James David Vance]
     Ted Cruz: [Rafael Edward Cruz, Rafael Cruz]

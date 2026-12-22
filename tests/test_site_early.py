@@ -62,6 +62,14 @@ class TestSite(unittest.TestCase):
         days = [dt.date.fromisoformat(d) for d in DOCS["primaries"]["parties"]["R"]["trend"]["dates"]]
         self.assertEqual({(b - a).days for a, b in zip(days, days[1:])}, {7})
 
+    def test_who_has_declared(self):
+        for party in "DR":
+            self.assertRegex(DOCS["primaries"]["parties"][party]["checked"], r"^20\d\d-\d\d-\d\d$")
+        inp = site_early.N.load()
+        inp.spec["D"]["declared"] = {"Jon Ossoff": "2027-04-02", "Gavin Newsom": dt.date(2027, 3, 1)}       # quoted or not
+        got = site_early.one_party(inp, "D", json.loads(site_early.N.LATEST.read_text())["parties"]["D"], "2026-12-21")["declared"]
+        self.assertEqual(got, [{"name": "Gavin Newsom", "date": "2027-03-01"}, {"name": "Jon Ossoff", "date": "2027-04-02"}])
+
     def test_past_races(self):
         tests = {t["race"]: t for t in DOCS["primaries"]["tests"]}
         self.assertEqual({k: t["nominee"] for k, t in tests.items()}, {"2008D": "Obama", "2008R": "McCain", "2012R": "Romney", "2016D": "Clinton",

@@ -116,11 +116,12 @@ def check_primaries(g: Gate, spec: dict) -> None:
             lo, hi = p["window"]
             g.check(all(lo <= c["date"] <= hi for c in contests if c.get("assumed")), f"{where}: assumed dates outside {lo} to {hi}")
         g.check(set(p["home"].values()) <= want and not set(p["home"]) & set(p["out"]), f"{where}: homes")
-        polled, quit = {r["candidate"] for r in polls if r["race"][-1] == party}, p.get("quit") or {}
-        strange = {*p["out"], *quit} - polled
-        g.check(not polls or not strange, f"{where}: out or quit, but in no poll: {sorted(strange)}")
-        for name, day in quit.items():
-            g.check(re.fullmatch(r"\d{4}-\d\d-\d\d", str(day)) is not None, f"{where}: {name} quit on {day!r}, not a date")
+        polled, quit, declared = {r["candidate"] for r in polls if r["race"][-1] == party}, p.get("quit") or {}, p.get("declared") or {}
+        strange = {*p["out"], *quit, *declared} - polled
+        g.check(not polls or not strange, f"{where}: out, quit or declared, but in no poll: {sorted(strange)}")
+        g.check(not set(declared) & set(p["out"]), f"{where}: both declared and out: {sorted(set(declared) & set(p['out']))}")
+        for what, day in [*quit.items(), *declared.items(), ("the lists", p.get("checked"))]:
+            g.check(re.fullmatch(r"\d{4}-\d\d-\d\d", str(day)) is not None, f"{where}: {what}: {day!r} isn't a date")
         check_primary_record(g, party, {c["state"]: c for c in contests})
     if spec:
         known = {party: primaries.spellings(p, {r["candidate"] for r in polls if r["race"][-1] == party}) for party, p in spec.items()}
