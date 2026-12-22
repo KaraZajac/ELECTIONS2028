@@ -15,11 +15,12 @@ from __future__ import annotations
 
 import re
 
-from midterms.model import ratings as R
-from midterms.pipeline import racepage as rp
-from midterms.pipeline import wikipolls as wp
-from midterms.pipeline.htmltable import Table, extract_tables, references
-from midterms.pipeline.states import AT_LARGE, STATES
+from elections.election import election
+from elections.model import ratings as R
+from elections.pipeline import racepage as rp
+from elections.pipeline import wikipolls as wp
+from elections.pipeline.htmltable import Table, extract_tables, references
+from elections.pipeline.states import AT_LARGE, STATES
 
 MINOR = {"L", "G", "C", "WF", "FWD", "AKIP"}
 
@@ -100,7 +101,7 @@ def _poll_rows(race_id: str, tables: list[Table], d: dict, r: dict, src: str,
         labels = [c["label"] for c in cols if c["role"] == "answer"]
         dl = rp.best_label(labels, d["candidate"])
         rl = rp.best_label(labels, r["candidate"])
-        rows = wp.rows(t, 2026)
+        rows = wp.rows(t, election.year)
         # ranked-choice tables list every round: keep each poll's final round
         final = {}
         for row in rows:
@@ -127,7 +128,7 @@ def _poll_rows(race_id: str, tables: list[Table], d: dict, r: dict, src: str,
 def _avg_rows(race_id: str, tables: list[Table], d: dict, r: dict) -> list[dict]:
     out = []
     for t in rp.average_tables(tables):
-        for a in wp.averages(t, 2026):
+        for a in wp.averages(t, election.year):
             dk = rp.best_label(list(a["answers"]), d["candidate"])
             rk = rp.best_label(list(a["answers"]), r["candidate"])
             dv = a["answers"].get(dk) if dk else None

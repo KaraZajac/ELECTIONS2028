@@ -1,23 +1,25 @@
-"""Repo-relative paths shared across midterms modules.
+"""Where everything lives.
 
-MIDTERMS_SOURCES overrides the raw-download directory (tests point it at a
-fixture tree so they never touch real downloads).
+One election at a time: `elections --election 2026 …` (or ELECTION in the
+environment) picks it, and all it reads and writes is under its own id, so
+checking the code against 2026 can't touch 2028.
+
+    curated/<id>/   the election's definition, written by hand (election.py)
+    sources/<id>/   raw downloads (gitignored; ELECTIONS_SOURCES overrides)
+    data/<id>/      everything built from them
 """
 
 import os
 from pathlib import Path
 
+DEFAULT = "2028"
+ELECTION = os.environ.get("ELECTION") or DEFAULT
+
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = Path(os.environ.get("MIDTERMS_SOURCES", ROOT / "sources"))
-DATA = ROOT / "data"
 CURATED = ROOT / "curated"          # hand-maintained facts (never generated)
+SOURCES = Path(os.environ.get("ELECTIONS_SOURCES") or ROOT / "sources" / ELECTION)
+DATA = ROOT / "data" / ELECTION
 RACES = DATA / "races"              # one table per chamber
 POLLS = DATA / "polls"              # normalized poll records
-HISTORY = DATA / "history"          # historical results for calibration
 FORECAST = DATA / "forecast"        # model output: latest + dated snapshots
 SITE = DATA / "site"                # JSON export for the Astro site
-
-# Election constants
-ELECTION_DAY = "2026-11-03"
-HOUSE_SEATS = 435
-HOUSE_MAJORITY = 218

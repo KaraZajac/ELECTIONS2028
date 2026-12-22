@@ -1,6 +1,6 @@
 """County results for the statewide races (Senate, governor), from civicAPI.
 
-    midterms counties --cache-dir DIR --out-dir DIR/counties
+    elections counties --cache-dir DIR --out-dir DIR/counties
 
 The web server runs this every few minutes on election night. civicAPI's
 `race/{id}` carries a race's results by county (`region_results`: name,
@@ -32,8 +32,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from midterms.paths import ROOT
-from midterms.pipeline import civic, fetch
+from elections.paths import ROOT
+from elections.pipeline import civic, fetch
 
 RACE = "https://civicapi.org/api/v2/race/{id}"
 CHAMBERS = ("senate", "governor")
@@ -48,8 +48,8 @@ DOWN = 360            # a live.json older than this: civicAPI isn't answering; s
 
 def _side_rows() -> dict[str, dict]:
     """Our races with their nominees as frozen in the forecast of record,
-    as `midterms live` matches them."""
-    from midterms.pipeline import livefeed
+    as `elections live` matches them."""
+    from elections.pipeline import livefeed
     fc, _, _ = livefeed.forecast_of_record(livefeed.now_utc())
     rows = livefeed.race_rows()
     return {rid: {**rows.get(rid, {}), **{k: m[k] for k in ("state", "d_cand", "r_cand", "d_side") if m.get(k)}}
@@ -79,7 +79,7 @@ def targets(cache: Path, rows: dict[str, dict]) -> dict[str, int]:
 
 # Independent cities are county equivalents with their own FIPS, and civicAPI
 # sends them without one (Virginia's 38 held a quarter of its Senate votes at
-# 02:05 UTC, Nov 4). Codes as in the site's county shapes (us-atlas, Census).
+# 02:05 UTC on Nov 4, 2026). Codes as in the site's county shapes (us-atlas, Census).
 CITIES = {
     "VA": {"alexandria": "51510", "bristol": "51520", "buena vista": "51530", "charlottesville": "51540",
            "chesapeake": "51550", "colonial heights": "51570", "covington": "51580", "danville": "51590",
@@ -199,7 +199,7 @@ def _votes(cands) -> int:
 def double_counted(c: dict) -> int | None:
     """The votes of an 'All Counties' row when the race's total is it plus the
     counties again (civicAPI's New York feed: every race exactly double,
-    checked on NY-12, NY-16, NY-17 and the governor, Nov 4); else None."""
+    checked on NY-12, NY-16, NY-17 and the governor in 2026); else None."""
     rr = c.get("region_results") or {}
     agg = [g for g in (rr.values() if isinstance(rr, dict) else rr) if aggregate(g)]
     if len(agg) != 1:
@@ -253,7 +253,7 @@ def run(cache: Path, out_dir: Path, *, rows: dict[str, dict] | None = None,
         fetched = fetch.now_utc()
         try:
             raw = fetch.get(RACE.format(id=cid), timeout=max(5, min(TIMEOUT, int(left) - 5)), retries=1,
-                            gzip=True, headers={"User-Agent": civic.UA, "Accept": "application/json"})
+                            gzip=True, headers={"Accept": "application/json"})
             c = json.loads(raw)
             if not isinstance(c, dict) or "region_results" not in c:
                 raise ValueError("no region_results")
@@ -295,7 +295,7 @@ def run(cache: Path, out_dir: Path, *, rows: dict[str, dict] | None = None,
         p_pre = {rid: r.get("p_pre") for rid, r in live["races"].items()}
     except (KeyError, TypeError, AttributeError):
         p_pre = {}
-    try:                                         # civicAPI down (Nov 4, 04:14 UTC on): ask nothing
+    try:                                         # civicAPI down (as on Nov 4, 2026): ask nothing
         made = dt.datetime.strptime(live["generated"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
         age = (dt.datetime.now(dt.timezone.utc) - made).total_seconds()
     except (KeyError, TypeError, ValueError):

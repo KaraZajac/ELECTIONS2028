@@ -1,34 +1,39 @@
-"""midterms — the command line for the whole loop.
+"""elections — the command line for the whole loop.
 
-    midterms pull [--only NAME] [--force]   fetch sources into sources/
-    midterms build                          sources/ -> data/ tables
-    midterms verify                         validation gate (data + forecast)
-    midterms forecast [--sims N] [--snapshot]
+    elections pull [--only NAME] [--force]  fetch sources into sources/
+    elections build                         sources/ -> data/ tables
+    elections verify                        validation gate (data + forecast)
+    elections forecast [--sims N] [--snapshot]
                                             run the model -> data/forecast/
-    midterms backtest                       House fundamentals over past midterms
-    midterms show RACE                      one race, with every input shown
-    midterms score                          after results: the arena scorecard
-    midterms export                         data/site/*.json for the Astro site
-    midterms cadence                        what this refresh run does, and when
+    elections backtest                      House fundamentals over past midterms
+    elections show RACE                     one race, with every input shown
+    elections score                         after results: the arena scorecard
+    elections export                        data/site/*.json for the Astro site
+    elections cadence                       what this refresh run does, and when
                                             the next one starts (refresh.yml)
-    midterms live [--out PATH]              election night: results, calls, and the
+    elections live [--out PATH]             election night: results, calls, and the
                                             forecast conditioned on them -> live.json
-    midterms counties --cache-dir D --out-dir O
+    elections counties --cache-dir D --out-dir O
                                             county results of the Senate and governor
                                             races (the web server, beside live.json)
+
+`elections --election 2026 COMMAND` runs any of them on another election: its
+definition is curated/<id>/election.yaml, its data data/<id>/.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
-import midterms._env  # noqa: F401  (loads .env)
+import elections._env  # noqa: F401  (loads .env)
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="midterms", description=__doc__,
+    ap = argparse.ArgumentParser(prog="elections", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--election", metavar="ID", help="which one, by its folder in curated/ (default: $ELECTION, then the next one)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("pull", help="download sources")
@@ -40,8 +45,8 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("forecast", help="run the model")
     p.add_argument("--sims", type=int, default=50_000)
-    p.add_argument("--seed", type=int, default=20261103)
-    p.add_argument("--asof", help="ISO date the forecast is made as of (default today)")
+    p.add_argument("--seed", type=int, help="default: Election Day's date as a number")
+    p.add_argument("--asof", help="ISO date the forecast is made as of (default today, or Election Day once it has passed)")
     p.add_argument("--snapshot", action="store_true",
                    help="also freeze data/forecast/snapshots/<timestamp>.json")
 
@@ -69,7 +74,7 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("counties", help="county results of the statewide races -> one file per race")
     p.add_argument("--cache-dir", required=True,
-                   help="where `midterms live --out` keeps civicAPI's last search answers")
+                   help="where `elections live --out` keeps civicAPI's last search answers")
     p.add_argument("--out-dir", required=True, help="write <chamber>/<slug>.json here")
 
     p = sub.add_parser("cadence", help="the refresh chain: this run's phase and the next run")
@@ -78,48 +83,54 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--runs", help="`gh run list --json databaseId,event,status,createdAt` output")
 
     args = ap.parse_args(argv)
+    if args.election:                      # before anything below reads a path
+        os.environ["ELECTION"] = args.election
+    from elections.election import election
+    if election.frozen and args.cmd in ("build", "backtest"):
+        sys.exit(f"data/{election.id}/ is a reference, which `{args.cmd}` would overwrite "
+                 f"(frozen in curated/{election.id}/election.yaml)")
     if args.cmd == "pull":
-        from midterms.pipeline import pull
+        from elections.pipeline import pull
         pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
-        from midterms.pipeline import build
+        from elections.pipeline import build
         build.main()
     elif args.cmd == "verify":
-        from midterms.pipeline import validate
+        from elections.pipeline import validate
         sys.exit(validate.main())
     elif args.cmd == "forecast":
-        from midterms.model import forecast
+        from elections.model import forecast
         forecast.main(sims=args.sims, seed=args.seed, asof=args.asof, snapshot=args.snapshot)
     elif args.cmd == "backtest":
-        from midterms.model import backtest, backtest_statewide
+        from elections.model import backtest, backtest_statewide
         backtest.main()
         backtest_statewide.main()
     elif args.cmd == "show":
-        from midterms.model import forecast
+        from elections.model import forecast
         forecast.show(args.race)
     elif args.cmd == "score":
-        from midterms.journal import score
+        from elections.journal import score
         if args.freeze_ratings:
             score.freeze_ratings()
         else:
             score.main()
     elif args.cmd == "export":
-        from midterms.pipeline import site_export
+        from elections.pipeline import site_export
         site_export.main()
     elif args.cmd == "live":
         if args.check:
             import json as _json
-            from midterms.model import live as _live
-            from midterms.paths import SITE
+            from elections.model import live as _live
+            from elections.paths import SITE
             sim = _json.loads((SITE / "sim.json").read_text())
             print(_json.dumps(_live.selfcheck(sim, nights=args.check), indent=1))
         else:
-            from midterms.pipeline import livefeed
+            from elections.pipeline import livefeed
             livefeed.main(out=args.out, previous=args.previous, draws=args.draws, fixture=args.fixture,
                           seed=args.seed)
     elif args.cmd == "counties":
-        from midterms.pipeline import counties
+        from elections.pipeline import counties
         counties.main(args.cache_dir, args.out_dir)
     elif args.cmd == "cadence":
-        from midterms.pipeline import cadence
+        from elections.pipeline import cadence
         cadence.main(event=args.event, run_id=args.run_id, runs_path=args.runs)

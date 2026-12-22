@@ -1,6 +1,6 @@
 """A small, dependency-free HTML table extractor for MediaWiki output.
 
-Wikipedia is where 2026 polls, ratings and candidate lists are compiled
+Wikipedia is where polls, ratings and candidate lists are compiled
 under an open license, but its tables are hostile to naive parsing: cells
 span rows and columns, sort keys hide in display:none spans, footnote
 markers sit inside numbers, and the meaning of a table depends on the

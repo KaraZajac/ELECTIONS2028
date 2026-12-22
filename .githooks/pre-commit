@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse to commit a definition, data or forecast that fails its checks.
+exec make -s verify

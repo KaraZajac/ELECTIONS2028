@@ -2,9 +2,9 @@
 
 import unittest
 
-from midterms.model import ratings
-from midterms.pipeline import wikipolls as wp
-from midterms.pipeline.htmltable import extract_tables, wikitables
+from elections.model import ratings
+from elections.pipeline import wikipolls as wp
+from elections.pipeline.htmltable import extract_tables, wikitables
 
 POLL_HTML = """
 <div class="mw-heading mw-heading2"><h2 id="General_election">General election</h2></div>
@@ -121,7 +121,7 @@ if __name__ == "__main__":
 
 class TestFecNames(unittest.TestCase):
     def test_name_matching(self):
-        from midterms.pipeline.finance import _names_match as m
+        from elections.pipeline.finance import _names_match as m
         for wiki, fec in [("Nick LaLota", "NICK, LALOTA"),                 # swapped fields
                           ("Debbie Wasserman Schultz", "WASSERMAN SCHULTZ, DEBBIE"),
                           ("Ben Ray Luján", "LUJAN, BEN RAY"),              # accents

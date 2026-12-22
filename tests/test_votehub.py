@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from midterms.pipeline import votehub as vh
+from elections.pipeline import votehub as vh
 
 RACES = {
     "senate:MI": {"id": "senate:MI", "d_cand": "Mallory McMorrow", "r_cand": "Mike Rogers", "fixed": ""},
@@ -127,7 +127,7 @@ class TestDuplicates(unittest.TestCase):
 
 class TestFabricators(unittest.TestCase):
     def test_match(self):
-        from midterms.pipeline import excluded
+        from elections.pipeline import excluded
         self.assertEqual(excluded.match("Wedgewood Polls")["name"], "Wedgewood Polls")
         self.assertEqual(excluded.match("WEDGEWOOD")["name"], "Wedgewood Polls")
         self.assertIsNotNone(excluded.match("Median Strategies (R)"))
@@ -145,6 +145,36 @@ class TestFabricators(unittest.TestCase):
                 added, info = vh.build_rows(RACES, [], Path(tmp) / "none.csv", until="2026-11-01")
         self.assertEqual([r["source"] for r in added], ["votehub:real"])
         self.assertEqual(info["excluded_fabricated"], 1)
+
+
+class TestDownload(unittest.TestCase):
+    def test_every_page_of_every_office(self):
+        """The API gives at most PAGE polls at a time. One published while we
+        read pushes the rest down a place, so a poll can come twice."""
+        import json
+        shelf = {"us-senator": [f"s{i}" for i in range(2 * vh.PAGE + 7)], "governor": ["g0"], "us-representative": []}
+        asked = []
+
+        def api(url, *, params, **_):
+            self.assertLessEqual(params["limit"], 500)
+            asked.append((params["poll_type"], params["offset"]))
+            ids = shelf[params["poll_type"]]
+            page = ids[params["offset"]:params["offset"] + params["limit"]]
+            if params["offset"] == vh.PAGE:
+                page = [ids[vh.PAGE - 1], *page[:-1]]              # pushed down a place
+            return json.dumps({"items": [{"id": i} for i in page], "total": len(ids)}).encode()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "votehub" / "polls.json"
+            with mock.patch.object(vh.fetch, "get", api), mock.patch.object(vh.fetch, "record"), \
+                    mock.patch("builtins.print"):
+                vh.download(path)
+            got = [p["id"] for p in vh.load(path)]
+        self.assertEqual(len(got), len(set(got)))
+        self.assertEqual(asked, [("us-senator", 0), ("us-senator", vh.PAGE), ("us-senator", 2 * vh.PAGE),
+                                 ("governor", 0), ("us-representative", 0)])
+        self.assertIn("g0", got)
+        self.assertGreaterEqual(len(got), 2 * vh.PAGE + 7)
 
 
 class TestCarryOver(unittest.TestCase):
@@ -177,7 +207,7 @@ class TestProvenance(unittest.TestCase):
                "already_on_wikipedia": 0, "added": 37, "excluded_fabricated": 0}
 
     def setUp(self):
-        from midterms.pipeline import build
+        from elections.pipeline import build
         self.keep = build.keep_provenance
         self.before = {"sources": {
             "files": {"fec-webl26": self.FEC, "votehub-polls": self.VH, **self.PINNED},

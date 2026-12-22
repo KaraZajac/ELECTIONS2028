@@ -1,10 +1,11 @@
 // Parity test: the browser simulator must reproduce the Python forecast.
-//   node sim/simulator.test.mjs        (run by `make web-test` and CI)
+//   make web-test        (on the forecast sealed in 2026, exported to a folder given here)
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createEngine, simulate } from "./simulator.mjs";
 
-const sim = JSON.parse(readFileSync(new URL("../data/site/sim.json", import.meta.url)));
-const races = JSON.parse(readFileSync(new URL("../data/site/races.json", import.meta.url))).races;
+const sim = JSON.parse(readFileSync(join(process.argv[2], "sim.json")));
+const races = JSON.parse(readFileSync(join(process.argv[2], "races.json"))).races;
 
 let failures = 0;
 function check(ok, msg) {

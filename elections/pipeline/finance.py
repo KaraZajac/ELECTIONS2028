@@ -1,5 +1,5 @@
 """Campaign finance from the FEC's bulk 'House/Senate current campaigns'
-file (webl26.zip; public domain, rebuilt nightly).
+file (webl28.zip for 2028; public domain, rebuilt nightly).
 
 The model's fundraising signal is each side's *individual contributions*
 (TTL_INDIV_CONTRIB) — like FiveThirtyEight's, it ignores self-funding and
@@ -14,10 +14,14 @@ import re
 import unicodedata
 import zipfile
 
-from midterms.paths import SOURCES
-from midterms.pipeline import fetch
+from elections.election import election
+from elections.paths import SOURCES
+from elections.pipeline import fetch
 
-WEBL = "https://www.fec.gov/files/bulk-downloads/2026/webl26.zip"
+CYCLE = election.year + election.year % 2          # the FEC files by two-year cycle
+KEY = f"fec-webl{CYCLE % 100}"
+PATH = SOURCES / "fec" / f"webl{CYCLE % 100}.zip"
+WEBL = f"https://www.fec.gov/files/bulk-downloads/{CYCLE}/{PATH.name}"
 COLS = ["CAND_ID", "CAND_NAME", "CAND_ICI", "PTY_CD", "CAND_PTY_AFFILIATION", "TTL_RECEIPTS",
         "TRANS_FROM_AUTH", "TTL_DISB", "TRANS_TO_AUTH", "COH_BOP", "COH_COP", "CAND_CONTRIB",
         "CAND_LOANS", "OTHER_LOANS", "CAND_LOAN_REPAY", "OTHER_LOAN_REPAY", "DEBTS_OWED_BY",
@@ -29,9 +33,9 @@ PARTY = {"DEM": "D", "DFL": "D", "REP": "R", "IND": "IND", "NPA": "IND", "NNE": 
 
 
 def pull(force: bool = False) -> None:
-    print("fec: 2026 House/Senate campaigns")
+    print(f"fec: {CYCLE} House/Senate campaigns")
     try:
-        fetch.fetch_to("fec-webl26", WEBL, "fec/webl26.zip", force=force,
+        fetch.fetch_to(KEY, WEBL, f"fec/{PATH.name}", force=force,
                        max_age_hours=None if not force else 0)
     except SystemExit as e:
         # an outage must not stop a poll refresh: build keeps data/finance.csv
@@ -39,8 +43,7 @@ def pull(force: bool = False) -> None:
 
 
 def load() -> list[dict]:
-    path = SOURCES / "fec" / "webl26.zip"
-    with zipfile.ZipFile(path) as z:
+    with zipfile.ZipFile(PATH) as z:
         name = next(n for n in z.namelist() if n.lower().endswith(".txt"))
         text = io.TextIOWrapper(z.open(name), encoding="latin-1").read()
     out = []

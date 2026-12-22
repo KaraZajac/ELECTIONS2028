@@ -1,5 +1,5 @@
 # Model parameters. Each carries `basis`: `fit` (re-estimated by
-# `midterms backtest` / the poll adjuster from data in this repo) or
+# `elections backtest` / the poll adjuster from data in this repo) or
 # `prior` (set from the published forecasting literature, documented in
 # docs/method.md, and open to being overturned by a backtest).
 
@@ -34,7 +34,7 @@ house:
   sd_fundamentals_open: {value: 7.0, basis: prior}
   translation_sd: {value: 2.0, basis: prior}  # national vote -> district baseline instability
   # lean_coef, incumbency, money_coef, sd_fundamentals(_open), translation_sd
-  # are overwritten by `midterms backtest` fits (data/backtest.yaml) when present
+  # are overwritten by `elections backtest` fits (data/backtest.yaml) when present
 
 senate:
   lean_coef: {value: 0.85, basis: prior}

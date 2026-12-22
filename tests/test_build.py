@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from midterms.pipeline import build
+from elections.pipeline import build
 
 OLD = "Template:2026 United States elections/polling"
 ROW = {"race": "generic", "pollster": "Reuters/Ipsos", "partisan": "", "start": "2026-10-28",

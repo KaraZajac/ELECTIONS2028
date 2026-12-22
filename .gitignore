@@ -1,5 +1,10 @@
-# Raw source downloads (regenerable via `midterms pull`)
+# Raw source downloads (regenerable via `elections pull`)
 sources/
+
+# 2026 is a reference: its inputs and the sealed forecast are kept, what a run
+# writes beside them isn't
+data/2026/forecast/*.json
+data/2026/site/
 
 # Python
 __pycache__/

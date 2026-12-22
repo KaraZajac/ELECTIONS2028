@@ -3,9 +3,9 @@ regression tests for every quirk found in the 2026 pages."""
 
 import unittest
 
-from midterms.pipeline import racepage as rp
-from midterms.pipeline import races
-from midterms.pipeline.htmltable import extract_tables
+from elections.pipeline import racepage as rp
+from elections.pipeline import races
+from elections.pipeline.htmltable import extract_tables
 
 PAGE = """
 <table class="infobox"><tr><td>
@@ -119,7 +119,7 @@ class TestSiteOthers(unittest.TestCase):
     def test_everyone_but_the_forecasts_two(self):
         # Wikipedia's results box put CA-34's leader first after Election Day,
         # so the race table's D-side became the forecast's 'other' (Nov 4)
-        from midterms.pipeline.site_export import others
+        from elections.pipeline.site_export import others
         m = {"d_cand": "Jimmy Gomez", "r_cand": ""}
         row = {"d_cand": "Angela Gonzales-Torres", "d_side": "D", "r_cand": "", "r_side": "R",
                "others": "Jimmy Gomez (D)"}
@@ -204,7 +204,7 @@ class TestCalled(unittest.TestCase):
             self.assertTrue(rp.results_called(rp.general(extract_tables(html))), line)
 
     def test_majority_rule_races(self):
-        from midterms.journal.score import needs_majority
+        from elections.journal.score import needs_majority
         self.assertTrue(needs_majority("senate:GA", "GA"))
         self.assertTrue(needs_majority("house:LA-02", "LA"))
         self.assertTrue(needs_majority("senate:ME", "ME"))

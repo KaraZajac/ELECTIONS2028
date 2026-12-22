@@ -1,11 +1,11 @@
-"""`midterms live` — election night: live.json for the site.
+"""`elections live` — election night: live.json for the site.
 
 Fetches every race's count and call from civicAPI (civicapi.org), maps
 them onto the forecast's races, and conditions the forecast of record on
 the calls so far (model/live.py). Two places run it:
 
   * the web server, every minute through the night:
-        python3 -m midterms live --out /srv/live/…/live.json.tmp
+        python3 -m elections live --out /srv/live/…/live.json.tmp
     It writes only that file: nothing on any failure (the last good file
     stays up), no caches, no other writes. The previous file beside it
     (the same name without .tmp) carries each call's first-seen time and
@@ -14,8 +14,8 @@ the calls so far (model/live.py). Two places run it:
     committed record of the night and the site's build-time fallback.
     Same shape; the site shows whichever copy is newer.
 
-    midterms live [--out PATH] [--previous PATH] [--draws N]
-    midterms live --fixture HOUR --out PATH    a simulated night (testing)
+    elections live [--out PATH] [--previous PATH] [--draws N]
+    elections live --fixture HOUR --out PATH    a simulated night (testing)
 
 The contract is in docs/site-data.md (live.json).
 """
@@ -31,19 +31,21 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from midterms.model import live as L
-from midterms.paths import CURATED, DATA, FORECAST, RACES, SITE
-from midterms.pipeline import civic, holders
+from elections.election import election
+from elections.model import live as L
+from elections.paths import DATA, FORECAST, RACES, SITE
+from elections.pipeline import civic, holders
 
-DEADLINE = "2026-11-03T10:00:00Z"
-MIDNIGHT_ET = dt.datetime(2026, 11, 3, 5, tzinfo=dt.timezone.utc)   # Nov 3, 00:00 EST (UTC-5)
+DEADLINE = election.deadline
+CHAMBERS = tuple(election.chambers)
+CLOSINGS = election.dir / "poll_closing.yaml"
 HELD_NOTE = ("A seat changes hands when its winner's party differs from the party holding it now: "
              "House seats by district number (the Clerk of the House's member list; a vacant seat "
              "counts for its last member's party), Senate seats and governorships by incumbent.")
 DRAWS = 40000            # ~7 s on one core; ±0.2 pts of simulation noise on control
-SEED = 20261103
+SEED = election.seed
 EVENTS_KEPT = 120
-MIN_MAPPED = 480          # of 506: fewer means civicAPI returned a partial list
+MIN_MAPPED = 0.95         # of our races: fewer means civicAPI returned a partial list
 RELIABLE_ESS = 400
 FIXTURE_SEED = 3
 METHOD = ("The frozen forecast of record, updated only for the races called: each call "
@@ -61,14 +63,14 @@ def _csv(path: Path) -> list[dict]:
 
 
 def race_rows() -> dict[str, dict]:
-    return {r["id"]: r for ch in ("house", "senate", "governor") for r in _csv(RACES / f"{ch}.csv")}
+    return {r["id"]: r for ch in CHAMBERS for r in _csv(RACES / f"{ch}.csv")}
 
 
 def forecast_of_record(now: str) -> tuple[dict, str, bool]:
     """After the deadline, the last snapshot generated before it (what the
     scorecard grades); before it, the latest forecast."""
     if now >= DEADLINE:
-        cut = DEADLINE.replace("-", "").replace(":", "")            # 20261103T100000Z
+        cut = DEADLINE.replace("-", "").replace(":", "")            # 20281107T100000Z
         snaps = [p for p in sorted((FORECAST / "snapshots").glob("*.json"))
                  if p.stem.replace("-", "") < cut]
         if snaps:
@@ -80,7 +82,7 @@ def forecast_of_record(now: str) -> tuple[dict, str, bool]:
 
 def wikipedia_calls(fc: dict, path: Path | None = None) -> dict[str, dict]:
     """Races Wikipedia's results boxes have settled (data/scorecard.yaml,
-    written by `midterms score` from the hold/gain lines): race -> the call,
+    written by `elections score` from the hold/gain lines): race -> the call,
     {winner: 'D'|'R'}, or for a first-round winner who is neither of our
     sides {winner: 'other', winner_name, party}. A cross-check on
     civicAPI's calls, and the fallback when it is down."""
@@ -107,9 +109,8 @@ def wikipedia_calls(fc: dict, path: Path | None = None) -> dict[str, dict]:
 
 
 def _sim(fc: dict, rows: dict) -> dict:
-    from midterms.pipeline.site_export import sim_params
-    cur = yaml.safe_load((CURATED / "chambers.yaml").read_text())
-    return sim_params(fc, cur, rows)
+    from elections.pipeline.site_export import sim_params
+    return sim_params(fc, election.chambers, rows)
 
 
 def _hist(h: dict) -> dict:
@@ -123,10 +124,10 @@ def _r(x, k=4):
 
 
 def poll_closings() -> dict:
-    """curated/poll_closing.yaml for live.json: each state's first and last
-    poll closing (and districts that differ from their state) in UTC."""
-    doc = yaml.safe_load((CURATED / "poll_closing.yaml").read_text())
-    iso = lambda h: (MIDNIGHT_ET + dt.timedelta(hours=float(h))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """The election's poll_closing.yaml for live.json: each state's first and
+    last poll closing (and districts that differ from their state) in UTC."""
+    doc = yaml.safe_load(CLOSINGS.read_text())
+    iso = lambda h: (election.midnight + dt.timedelta(hours=float(h))).strftime("%Y-%m-%dT%H:%M:%SZ")
     span = lambda v: {"first": iso(v["first"]), "last": iso(v["last"]),
                       **({"note": v["note"]} if v.get("note") else {})}
     return {"source": doc["source"],
@@ -335,13 +336,13 @@ def assemble(fc: dict, snapshot: str, of_record: bool, rows: dict, res: dict[str
 # ------------------------------------------------------------------ fixture
 
 def fixture_results(fc: dict, rows: dict, hour_et: float, seed: int = FIXTURE_SEED) -> dict[str, dict]:
-    """A simulated night at `hour_et` (hours after midnight Eastern, Nov 3):
+    """A simulated night at `hour_et` (hours after midnight Eastern):
     one outcome drawn from the forecast itself, counted and called the way
     the self-check's stylized decision desk does. For building the site."""
     sim = _sim(fc, rows)
     eng = L.Engine(sim, version=fc["headline"])
     close = {st: v["last"] for st, v in
-             yaml.safe_load((CURATED / "poll_closing.yaml").read_text())["states"].items()}
+             yaml.safe_load(CLOSINGS.read_text())["states"].items()}
     rng = np.random.default_rng(seed)
     th = np.zeros(eng.D)
     th[0] = eng.c_nat * rng.standard_t(eng.nu_nat)
@@ -381,7 +382,7 @@ HALVED_NOTE = "New York's vote counts halved: civicAPI's New York feed counts ev
 def undouble(res: dict[str, dict], rows: dict[str, dict], counties_dir: Path | None) -> list[str]:
     """civicAPI's New York feed lists each race's counties and an 'All
     Counties' row of the same votes, so every New York total is exactly
-    double (NY-12, NY-16, NY-17 and the governor checked, Nov 4). While the
+    double (NY-12, NY-16, NY-17 and the governor checked, Nov 4, 2026). While the
     county job still finds that in New York's governor race
     (counties/governor/ny.json: double_counted), every New York race's votes
     are halved; shares and margins don't change. The races halved."""
@@ -399,12 +400,13 @@ def undouble(res: dict[str, dict], rows: dict[str, dict], counties_dir: Path | N
             r["votes"] = {k: round(v / 2) for k, v in r["votes"].items()}
             out.append(rid)
     return sorted(out)
-CHAMBERS = ("house", "senate", "governor")
+
+
 HISTORY_KEPT = 1500
 
 
 def history(prev: dict | None, doc: dict) -> list[list]:
-    """[t, house, senate, governor, called]: each chamber's chance of
+    """[t, house, senate, governor (CHAMBERS), called]: each chamber's chance of
     Democratic control given the calls (4 decimals, as p_control) and the number of races
     called, whenever either changed, oldest first, from the forecast of
     record on. Carried over from the previous live.json; a file without one
@@ -412,7 +414,7 @@ def history(prev: dict | None, doc: dict) -> list[list]:
     def r4(x) -> float:
         return round(float(x), 4)
 
-    pts = [p for p in ((prev or {}).get("history") or []) if isinstance(p, list) and len(p) == 5]
+    pts = [p for p in ((prev or {}).get("history") or []) if isinstance(p, list) and len(p) == len(CHAMBERS) + 2]
     start = [DEADLINE, *(r4(doc["chambers"][c]["pre"]["p_control"].get("D", 0)) for c in CHAMBERS), 0]
     if pts and pts[0][0] == DEADLINE:
         pts[0] = start                                 # the forecast exactly as the page shows it
@@ -437,9 +439,8 @@ def history(prev: dict | None, doc: dict) -> list[list]:
 
 
 def et_clock(iso: str) -> str:
-    """'7:19 p.m. ET', as the site writes times, for a UTC time (Eastern
-    Standard Time, UTC-5, from Nov 1, 2026)."""
-    t = dt.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ") - dt.timedelta(hours=5)
+    """'7:19 p.m. ET', as the site writes times, for a UTC time."""
+    t = election.eastern(iso)
     return f"{t.hour % 12 or 12}:{t.minute:02d} {'a.m.' if t.hour < 12 else 'p.m.'} ET"
 
 
@@ -480,7 +481,7 @@ def main(out: str | None = None, previous: str | None = None, draws: int | None 
             # the web server (--out) keeps each search's last answer beside its live.json
             civic_races, fetched, stood_in = civic.fetch_all(cache=Path(out).parent if out else None)
             res = civic.results(civic_races, rows)
-            if len(res) < MIN_MAPPED:
+            if len(res) < int(MIN_MAPPED * len(rows)):
                 raise SystemExit(f"civicapi: only {len(res)} of {len(rows)} races mapped — not writing")
             halved = undouble(res, rows, Path(out).parent / "counties" if out else None)
         except SystemExit as e:
@@ -512,7 +513,7 @@ def main(out: str | None = None, previous: str | None = None, draws: int | None 
     text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
     path = Path(out) if out else SITE / "live.json"
     path.write_text(text)
-    h, s, g = (doc["chambers"][c]["live"]["p_control"].get("D", 0) for c in ("house", "senate", "governor"))
+    odds = ", ".join(f"{c} {doc['chambers'][c]['live']['p_control'].get('D', 0):.1%}" for c in CHAMBERS)
     print(f"✓ live ({doc['status']}{', FIXTURE' if doc['fixture'] else ''}): {doc['counts']['called']} called, "
-          f"{doc['counts']['counting']} counting; D control — House {h:.1%}, Senate {s:.1%}, "
-          f"governors {g:.1%}; ess {doc['chambers']['house']['live']['ess']}; {len(text) / 1024:.0f} KB -> {path}")
+          f"{doc['counts']['counting']} counting; D control — {odds}; "
+          f"ess {doc['chambers'][CHAMBERS[0]]['live']['ess']}; {len(text) / 1024:.0f} KB -> {path}")

@@ -23,7 +23,7 @@ from __future__ import annotations
 import datetime
 import re
 
-from midterms.pipeline.htmltable import Table
+from elections.pipeline.htmltable import Table
 
 MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august",

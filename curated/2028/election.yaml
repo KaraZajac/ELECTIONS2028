@@ -1,0 +1,95 @@
+# The 2028 elections. Written by hand, checked on 2026-12-21; `make verify`
+# checks that it adds up. Lines marked CHECK can change before Election Day.
+
+name: 2028 U.S. elections
+model: elections2028-0.1
+site: https://elections.karazajac.io      # the planned address; nothing is there yet
+repo:                                     # none yet
+
+day: "2028-11-07"
+# The first polls open (5 a.m. Eastern). Nothing generated later can be the
+# forecast of record.
+deadline: "2028-11-07T10:00:00Z"
+
+# The model has no presidential race yet: that is the next piece of work, and
+# this is what it will read. Votes are House seats plus two (2020 census). Maine
+# and Nebraska give two to the statewide winner and one per district.
+# CHECK: the National Popular Vote compact, 48 votes short of taking effect
+# (deadline July 20, 2028); Nebraska's repeated tries at winner-take-all.
+president:
+  majority: 270
+  by_district: [ME, NE]
+  votes: {AL: 9, AK: 3, AZ: 11, AR: 6, CA: 54, CO: 10, CT: 7, DE: 3, DC: 3, FL: 30,
+          GA: 16, HI: 4, ID: 4, IL: 19, IN: 11, IA: 6, KS: 6, KY: 8, LA: 8, ME: 4,
+          MD: 10, MA: 11, MI: 15, MN: 10, MS: 6, MO: 10, MT: 4, NE: 5, NV: 6, NH: 4,
+          NJ: 14, NM: 5, NY: 28, NC: 16, ND: 3, OH: 17, OK: 7, OR: 8, PA: 19, RI: 4,
+          SC: 9, SD: 3, TN: 11, TX: 40, UT: 6, VT: 3, VA: 13, WA: 12, WV: 4, WI: 10,
+          WY: 3}
+
+chambers:
+  house:
+    seats: 435
+    majority: 218
+
+  # After 2026: 54 D / 44 R / 2 I (Sanders VT, King ME, who caucus with
+  # Democrats). Up: the 34 Class 3 seats (16 D, 18 R) and Tennessee's special
+  # for Marsha Blackburn's seat (R), so 35 races, 16 D / 19 R.
+  # CHECK: Minnesota votes on Nov 2, 2027 for the rest of Amy Klobuchar's term;
+  # the seat isn't up in 2028 but counts below (now D). Any vacancy adds a special.
+  senate:
+    seats: 100
+    majority: 51
+    # A 50-50 Senate goes to the party that wins the presidency. Until the model
+    # has that race, an even split counts as 'unclear'.
+    tie_breaker:
+    seats_not_up: {D: 38, I: 2, R: 25}
+    caucus: {I: D}
+    up: [AL, AK, AZ, AR, CA, CO, CT, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, MD,
+         MO, NV, NH, NY, NC, ND, OH, OK, OR, PA, SC, SD, UT, VT, WA, WI]
+    specials: [TN]
+    note: >-
+      Control takes 51 seats, or 50 with the vice presidency, which the
+      presidential race decides (Sanders and King caucus with Democrats). An
+      even split counts as 'unclear' for now, and so does an independent who
+      hasn't picked a caucus; p_control_alt counts the independent with Democrats.
+
+  # 11 races: D hold DE, NC, WA; R hold the other eight.
+  # CHECK: Kentucky, Louisiana and Mississippi elect governors in 2027.
+  governor:
+    seats: 50
+    majority: 26
+    seats_not_up: {D: 27, R: 12}
+    not_up: {AL: R, AK: D, AZ: D, AR: R, CA: D, CO: D, CT: D, FL: R, GA: D, HI: D,
+             ID: R, IL: D, IA: D, KS: D, KY: D, LA: R, ME: D, MD: D, MA: D, MI: D,
+             MN: D, MS: R, NE: R, NV: D, NJ: D, NM: D, NY: D, OH: D, OK: R, OR: D,
+             PA: D, RI: D, SC: R, SD: R, TN: R, TX: D, VA: D, WI: D, WY: R}
+    up: [DE, IN, MO, MT, NH, NC, ND, UT, VT, WA, WV]
+
+# Everywhere else the most votes on Election Day wins.
+# CHECK: Louisiana. Its House races had a first round on Election Day in 2026
+# only because their primaries were suspended; the standing law is closed party
+# primaries and an ordinary November election. Georgia's legislature keeps
+# debating an end to runoffs.
+voting:
+  ranked_choice: [AK, ME]
+  majority: [GA]
+  notes:
+    "senate:AK": Top-four primary, ranked-choice general
+    "house:AK-AL": Top-four primary, ranked-choice general
+    "house:ME-01": Ranked-choice voting
+    "house:ME-02": Ranked-choice voting
+    "senate:GA": Majority required; runoff Dec 5 if no one clears 50%
+
+# Wikipedia's pages follow the usual titles. The generic-ballot list and six of
+# the governors' pages don't exist yet.
+
+# Presidential results by district (The Downballot), for partisan lean.
+# CHECK: these are the 2026 lines, still in force everywhere. Maryland, New
+# York, Wisconsin and Mississippi may redraw before 2028.
+lean:
+  lines: {id: 2026, url: "https://docs.google.com/spreadsheets/d/1eZfaFI-c-PFOoKx1-zZA2MP0_dxRq_LVK0re3BOQqy0/export?format=csv&gid=1491069057"}
+  before: {id: 2024, url: "https://docs.google.com/spreadsheets/d/1ng1i_Dm_RMDnEvauH44pgE6JCUsapcuu8F2pCfeLWFo/export?format=csv&gid=1491069057"}
+  # redrawn since: their 2020 results come from block data on the new lines
+  redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
+  congress: 120
+  blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip

@@ -36,15 +36,15 @@ from collections import defaultdict
 import numpy as np
 import yaml
 
-from midterms.model import polls as P
-from midterms.model import ratings as R
-from midterms.model.forecast import PARAMS, _v
-from midterms.paths import DATA, SOURCES
-from midterms.pipeline import racepage as rp
-from midterms.pipeline import races as racemod
-from midterms.pipeline import wiki
-from midterms.pipeline.htmltable import extract_tables, references
-from midterms.pipeline.states import STATES
+from elections.model import polls as P
+from elections.model import ratings as R
+from elections.model.forecast import PARAMS, _v
+from elections.paths import DATA, SOURCES
+from elections.pipeline import racepage as rp
+from elections.pipeline import races as racemod
+from elections.pipeline import wiki
+from elections.pipeline.htmltable import extract_tables, references
+from elections.pipeline.states import STATES
 
 ELECTION = {2014: "2014-11-04", 2016: "2016-11-08", 2018: "2018-11-06",
             2020: "2020-11-03", 2022: "2022-11-08", 2024: "2024-11-05",
@@ -216,8 +216,8 @@ def generic_ballot_check(params: dict, quality_db: dict) -> dict | None:
     path = SOURCES / "history" / "fte-generic-ballot-polls-historical.csv"
     if not path.exists():
         return None
-    from midterms.model import backtest as house_bt
-    from midterms.model import pollsters as PQ
+    from elections.model import backtest as house_bt
+    from elections.model import pollsters as PQ
     rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
 
     def iso(s):
@@ -286,7 +286,7 @@ def score(ps: list[float], ys: list[int]) -> dict:
 
 def main() -> dict:
     params = yaml.safe_load(PARAMS.read_text())
-    from midterms.model import pollsters as PQ
+    from elections.model import pollsters as PQ
     qdb = PQ.load_ratings(PQ.read_rating_rows(DATA / "pollster_ratings" / "ratings.csv"))
     recs = []
     for year, chamber, st, title in pages():
@@ -375,7 +375,7 @@ def main() -> dict:
             y_r.append(y)
     p_polls_r = [p for p, x in zip(p_polls, rows) if x["rating_scale"] is not None]
     out = {
-        "generated_by": "python3 -m midterms backtest",
+        "generated_by": "python3 -m elections backtest",
         "what": "this model's polling average, as of 3 days out, vs. results: every Senate and "
                 "governor race 2014-2024 with a poll and a Republican vs non-Republican result",
         "n_races": len(rows),

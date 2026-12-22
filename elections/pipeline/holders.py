@@ -10,13 +10,12 @@ Senate and governors: the incumbents in data/races/ (Wikipedia).
 Pinned in data/holders/: holders.csv (race, held, holder, note) and
 sources.yaml (the Clerk file's URL, publish date, fetch time and sha256).
 
-    python -m midterms.pipeline.holders [MemberData.xml]   rebuild the table
+    python3 -m elections.pipeline.holders [MemberData.xml]   rebuild the table
 """
 
 from __future__ import annotations
 
 import csv
-import datetime as dt
 import hashlib
 import sys
 import xml.etree.ElementTree as ET
@@ -24,7 +23,9 @@ from pathlib import Path
 
 import yaml
 
-from midterms.paths import DATA, RACES
+from elections.election import election
+from elections.paths import DATA, RACES
+from elections.pipeline import fetch
 
 CLERK_URL = "https://clerk.house.gov/xml/lists/MemberData.xml"
 DIR = DATA / "holders"
@@ -68,7 +69,7 @@ def from_clerk(xml_text: str | bytes) -> tuple[dict[str, dict], str]:
 
 def build(clerk: dict[str, dict]) -> list[dict]:
     rows = []
-    for ch in ("house", "senate", "governor"):
+    for ch in election.chambers:
         with open(RACES / f"{ch}.csv", newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if ch == "house" and r["id"] in clerk:
@@ -92,11 +93,7 @@ def main(argv: list[str]) -> None:
     if argv:
         raw = Path(argv[0]).read_bytes()
     else:
-        import urllib.request
-        req = urllib.request.Request(CLERK_URL, headers={
-            "User-Agent": "MIDTERMS2026-pipeline/0.1 (+https://github.com/KaraZajac/MIDTERMS2026)"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read()
+        raw = fetch.get(CLERK_URL, timeout=60)
     clerk, published = from_clerk(raw)
     rows = build(clerk)
     DIR.mkdir(parents=True, exist_ok=True)
@@ -106,7 +103,7 @@ def main(argv: list[str]) -> None:
         w.writerows(rows)
     (DIR / "sources.yaml").write_text(yaml.safe_dump({"clerk": {
         "url": CLERK_URL, "published": published,
-        "fetched": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetched": fetch.now_utc(),
         "sha256": hashlib.sha256(raw).hexdigest(),
         "note": "House seats by district number; Senate and governors from data/races (incumbents)"}},
         sort_keys=False))

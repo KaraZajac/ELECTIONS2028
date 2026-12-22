@@ -1,5 +1,9 @@
 # Data rights and attribution
 
+*Carried over from MIDTERMS2026. Each election's data has its own folder, so
+`data/races/` below means `data/2026/races/`, and later `data/2028/races/`.
+Terms were checked for 2026; check them again before publishing anything for 2028.*
+
 This repository is original code plus **derived research tables** built from
 third-party election data. Rights are layered: the code is [MIT](LICENSE);
 the derived data in `data/` is **CC BY-SA 4.0** — share-alike because it
@@ -18,7 +22,7 @@ with `midterms pull`) and are not redistributed here.
 | Historical race pages | `data/backtest_statewide.yaml` (derived: each race's polling average, result and rating, with page title and revision id) | English Wikipedia: every 2014–2024 Senate and governor race page plus the 2025 New Jersey and Virginia governorships (353 pages) | **CC BY-SA 4.0**; revision ids recorded per race |
 | Historical generic-ballot polls | `sources/history/` only; derived averages in `data/backtest_statewide.yaml` | FiveThirtyEight's generic-ballot poll archive (2018–2024) as of the March 2025 shutdown, via the Internet Archive | **CC BY 4.0** (fivethirtyeight/data notice); credited to FiveThirtyEight / ABC News |
 | Pollster quality | `data/pollster_quality.csv` (derived weights); `data/pollster_ratings/ratings.csv` (the ratings those weights come from: pollster, grade, plus-minus, ban — pinned because Silver Bulletin's file now needs a login) | Silver Bulletin pollster ratings, January 2026; FiveThirtyEight pollster ratings (final, 2024) for pollsters SB doesn't rate | Silver Bulletin: "You are welcome to use this data free of charge for any purpose, but please attribute it to Silver Bulletin." FiveThirtyEight: **CC BY 4.0** |
-| VoteHub polls | rows of `data/polls/races.csv` whose `source` is `votehub:<id>` (polls Wikipedia's tables lack) | VoteHub public polls API (`api.votehub.com/polls`) | **CC BY 4.0**. Attribution: "Poll data from VoteHub (votehub.com)", with each poll's own source URL in the `url` column |
+| VoteHub polls | rows of `data/polls/races.csv` whose `source` is `votehub:<id>` (polls Wikipedia's tables lack) | VoteHub public polls API (`polling.votehub.com/polls`; until late 2026 `api.votehub.com/polls`) | **CC BY 4.0**. Attribution: "Poll data from VoteHub (votehub.com)", with each poll's own source URL in the `url` column |
 | Election-night results | `data/site/live.json` (each race's count, share reported and call, with the forecast conditioned on the calls) | civicAPI (`civicapi.org/api/v2/race/search`): counts from secretaries of state; race calls by civicAPI's decision desk | Free for personal, non-commercial and commercial use, including publishing live results; **attribution required**: "Results and race calls: civicAPI (civicapi.org)" |
 | Seat holders | `data/holders/holders.csv` (the party holding each seat now: the baseline for seats changing hands) | Clerk of the U.S. House of Representatives, member list (`clerk.house.gov/xml/lists/MemberData.xml`, published October 1, 2026); Senate and governor incumbents from the Wikipedia pages above | Clerk: **public domain** (U.S. government); Wikipedia: CC BY-SA 4.0 |
 | Poll closing times | `curated/poll_closing.yaml` | 270toWin, "Poll Closing Times" (`270towin.com/poll-closing-times`) | Facts (closing hours set by state law), entered by hand with the source cited; nothing copied beyond the times |

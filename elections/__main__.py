@@ -1,3 +1,3 @@
-from midterms.cli import main
+from elections.cli import main
 
 main()

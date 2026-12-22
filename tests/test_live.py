@@ -1,78 +1,11 @@
-"""Election night: the civicAPI map and the conditioned forecast."""
+"""Election night: civicAPI's results on our races, and live.json."""
 
 import json
-import math
 import unittest
 
-import numpy as np
-
-from midterms.model import live as L
-from midterms.paths import SITE
-from midterms.pipeline import civic
-
-SIM = json.loads((SITE / "sim.json").read_text())
-
-
-class TestT(unittest.TestCase):
-    def test_cdf(self):
-        # textbook quantiles: t(6) 0.975 = 2.447, t(5) 0.95 = 2.015, t(3) 0.9 = 1.638
-        for nu, z, p in ((6, 2.447, 0.975), (5, 2.015, 0.95), (3, 1.638, 0.9), (4, 0.0, 0.5)):
-            self.assertAlmostEqual(float(L.t_cdf(np.array(z), nu)), p, places=3)
-            self.assertAlmostEqual(float(L.t_cdf(np.array(-z), nu)), 1 - p, places=3)
-
-    def test_stream_is_ours(self):
-        # the same seed gives the same draws (raw PCG64 bits, no numpy sampler)
-        a, b = L._t_unit(5, 1, 6, (3, 4)), L._t_unit(5, 1, 6, (3, 4))
-        self.assertTrue(np.array_equal(a, b))
-        z = L._normals(1, 0, (200_000,))
-        self.assertAlmostEqual(float(z.mean()), 0, delta=0.01)
-        self.assertAlmostEqual(float(z.std()), 1, delta=0.01)
-        t = L._t_unit(2, 0, 6, (200_000,))
-        self.assertAlmostEqual(float(t.std()), 1, delta=0.03)       # unit variance
-
-
-class TestEngine(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.eng = L.Engine(SIM)
-
-    def test_no_calls_is_the_forecast(self):
-        out = self.eng.run({}, n=8000, seed=1)
-        self.assertGreater(out["ess"], 6000)
-        for c in ("house", "senate", "governor"):
-            self.assertAlmostEqual(out["chambers"][c]["p_control"]["D"], SIM["reference"]["deluxe"][c]["D"],
-                                   delta=0.03, msg=c)
-
-    def test_everything_called(self):
-        # every race called for the D-side: control is certain, and seats add up
-        calls = {r["id"]: "D" for r in SIM["races"] if not r["fixed"]}
-        out = self.eng.run(calls, n=500, seed=2)
-        self.assertAlmostEqual(out["chambers"]["house"]["p_control"]["D"], 1.0, places=9)
-        # D-bloc seats: every D-side that is a Democrat (Alaska's D-side is an independent)
-        dems = sum(1 for r in SIM["races"] if r["chamber"] == "house"
-                   and ((not r["fixed"] and r["d_side"] == "D") or r["fixed"] == "D"))
-        self.assertEqual(out["chambers"]["house"]["seats"]["p50"], dems)
-        self.assertTrue(all(out["races"][rid] == 1.0 for rid in calls))
-
-    def test_calls_move_the_rest(self):
-        # Republicans sweeping the close House seats makes every chamber harder for Democrats
-        close = [r["id"] for r in SIM["races"] if r["chamber"] == "house" and not r["fixed"]
-                 and abs(r["mu"]["deluxe"]) < 4]
-        base = self.eng.run({}, n=6000, seed=3)
-        swept = self.eng.run({rid: "R" for rid in close}, n=6000, seed=3)
-        for c in ("house", "senate", "governor"):
-            self.assertLess(swept["chambers"][c]["p_control"]["D"], base["chambers"][c]["p_control"]["D"] - 0.05, c)
-        self.assertGreater(swept["ess"], 300)
-        # and the races still out follow: the uncalled Senate races lean further right
-        out = [r["id"] for r in SIM["races"] if r["chamber"] == "senate" and not r["fixed"]]
-        before = sum(base["races"][rid] for rid in out)
-        after = sum(swept["races"][rid] for rid in out)
-        self.assertLess(after, before - 0.5)
-
-    def test_deterministic(self):
-        calls = {"senate:ME": "R", "house:PA-07": "D"}
-        a, b = self.eng.run(calls, n=3000, seed=4), self.eng.run(calls, n=3000, seed=4)
-        self.assertEqual(a["chambers"], b["chambers"])
+from elections.election import election
+from elections.pipeline import civic
+from tests import sealed
 
 
 def civic_race(**kw):
@@ -103,7 +36,7 @@ class TestHistory(unittest.TestCase):
                 "races": races or {}, "events": events or []}
 
     def test_seeded_from_the_forecast_and_the_calls_in_events(self):
-        from midterms.pipeline import livefeed as F
+        from elections.pipeline import livefeed as F
         races = {"a": {"status": "called", "called_at": "T1"}, "b": {"status": "called", "called_at": "T1"},
                  "c": {"status": "called", "called_at": "T2"}, "d": {"status": "counting"}}
         after1 = {"house": 0.95, "senate": 0.77, "governor": 0.83}
@@ -134,7 +67,7 @@ class TestUndouble(unittest.TestCase):
         import shutil
         import tempfile
         from pathlib import Path
-        from midterms.pipeline import livefeed as F
+        from elections.pipeline import livefeed as F
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
         rows = {"house:NY-16": {"state": "NY"}, "house:NJ-07": {"state": "NJ"}}
@@ -169,7 +102,7 @@ class TestCivic(unittest.TestCase):
             off = int(q["offset"][0])
             if q["startDate"] == q["endDate"] == [civic.RUNOFF]:
                 return json.dumps({"count": 1, "races": [{"id": "r0"}]}).encode()
-            self.assertEqual((q["startDate"], q["endDate"]), ([civic.ELECTION], [civic.ELECTION]))
+            self.assertEqual((q["startDate"], q["endDate"]), ([election.day], [election.day]))
             if q.get("type") == ["Governor"]:
                 return json.dumps({"count": 1, "races": [{"id": "g0"}]}).encode()
             return json.dumps({"count": 3, "races": [{"id": f"f{off}"}] if off < 3 else []}).encode()
@@ -297,7 +230,7 @@ class TestCivic(unittest.TestCase):
         import tempfile
         from pathlib import Path
         from unittest import mock
-        from midterms.pipeline import livefeed
+        from elections.pipeline import livefeed
         cache = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, cache)
         bad = civic.fetch.DownloadFailed("download failed: … (HTTP 502)", 502)
@@ -525,7 +458,7 @@ class TestSafetyNets(unittest.TestCase):
         self.assertFalse(civic.result(c, race)["matched"]["D"])
 
     def test_wikipedia_reconciles(self):
-        from midterms.pipeline import livefeed as F
+        from elections.pipeline import livefeed as F
         out = F.reconcile({"senate:ME": {"status": "called", "winner": "R"},
                            "house:PA-07": {"status": "counting"}},
                           {"senate:ME": {"winner": "D"}, "house:PA-07": {"winner": "D"}})
@@ -538,9 +471,8 @@ class TestSafetyNets(unittest.TestCase):
         # (LA-05's D-side, McKay, finished 7th); the scorecard names them
         import tempfile
         from pathlib import Path
-        from midterms.paths import FORECAST
-        from midterms.pipeline import livefeed as F
-        fc = json.loads((FORECAST / "latest.json").read_text())
+        from elections.pipeline import livefeed as F
+        fc = sealed.forecast()
         m = fc["races"]["house:LA-05"]
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "scorecard.yaml"
@@ -568,7 +500,7 @@ class TestSeatsAndClosings(unittest.TestCase):
     changed hands, and when each state's polls close."""
 
     def test_clerk_list(self):
-        from midterms.pipeline import holders
+        from elections.pipeline import holders
         xml = """<MemberData publish-date="October 1, 2026"><members>
           <member><statedistrict>AK00</statedistrict><member-info><official-name>Ann Bee</official-name>
             <party>R</party></member-info></member>
@@ -585,17 +517,15 @@ class TestSeatsAndClosings(unittest.TestCase):
         self.assertEqual((out["house:TX-23"]["held"], out["house:TX-23"]["holder"]), ("R", "Eve Eff"))
 
     def test_every_race_has_a_holder(self):
-        from midterms.paths import FORECAST
-        from midterms.pipeline import holders
+        from elections.pipeline import holders
         held = holders.load()
-        fc = json.loads((FORECAST / "latest.json").read_text())
+        fc = sealed.forecast()
         self.assertEqual(sorted(set(fc["races"]) - set(held)), [])
         self.assertTrue(set(held.values()) <= {"D", "R", "IND"})
 
     def test_flips(self):
-        from midterms.paths import FORECAST
-        from midterms.pipeline import livefeed as F
-        fc = json.loads((FORECAST / "latest.json").read_text())
+        from elections.pipeline import livefeed as F
+        fc = sealed.forecast()
         res = {"senate:ME": {"status": "called", "winner": "D"},           # a pickup
                "senate:GA": {"status": "called", "winner": "D"},           # a hold
                "governor:AZ": {"status": "counting", "votes": {"D": 10, "R": 9, "other": 0},
@@ -615,9 +545,8 @@ class TestSeatsAndClosings(unittest.TestCase):
         self.assertIn("held_note", doc)
 
     def test_a_first_round_winner_counts_for_their_party(self):
-        from midterms.paths import FORECAST
-        from midterms.pipeline import livefeed as F
-        fc = json.loads((FORECAST / "latest.json").read_text())
+        from elections.pipeline import livefeed as F
+        fc = sealed.forecast()
         top = [{"name": "Steve Scalise", "party": "R", "votes": 159890},
                {"name": "Lauren Jewett", "party": "D", "votes": 89428}]
         res = {"house:LA-01": {"status": "called", "winner": "other", "winner_name": "Steve Scalise",
@@ -655,9 +584,8 @@ class TestSeatsAndClosings(unittest.TestCase):
         self.assertEqual((doc["chambers"]["house"]["called"], doc["counts"]["runoff"]), ({"R": 2}, 0))
 
     def test_a_same_party_winner_we_didnt_name(self):
-        from midterms.paths import FORECAST
-        from midterms.pipeline import livefeed as F
-        fc = json.loads((FORECAST / "latest.json").read_text())
+        from elections.pipeline import livefeed as F
+        fc = sealed.forecast()
         top = [{"name": "Angela Gonzales-Torres", "party": "D", "votes": 66187},
                {"name": "Jimmy Gomez", "party": "D", "votes": 46641}]
         res = {"house:CA-34": {"status": "called", "winner": "other", "winner_name": "Angela Gonzales-Torres",
@@ -681,7 +609,7 @@ class TestSeatsAndClosings(unittest.TestCase):
         self.assertNotIn("other", fixed)
 
     def test_poll_closings(self):
-        from midterms.pipeline import livefeed as F
+        from elections.pipeline import livefeed as F
         pc = F.poll_closings()
         self.assertEqual(len(pc["states"]), 50)
         self.assertEqual(pc["states"]["IN"]["first"], "2026-11-03T23:00:00Z")   # 6 p.m. ET

@@ -20,15 +20,18 @@ import csv
 import datetime
 import json
 import math
+import warnings
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
 
-from midterms.model import polls as P
-from midterms.model import ratings as R
-from midterms.model.simulate import Chamber, Race, Shared, simulate
-from midterms.paths import CURATED, DATA, FORECAST, POLLS, RACES, ROOT
+from elections.election import election
+from elections.model import polls as P
+from elections.model import ratings as R
+from elections.model.simulate import Chamber, Race, Shared, simulate
+from elections.paths import DATA, FORECAST, POLLS, RACES, ROOT
 
 PARAMS = Path(__file__).with_name("params.yaml")
 VERSIONS = ("lite", "classic", "deluxe")
@@ -61,7 +64,7 @@ def _f(x) -> float | None:
 
 def load_inputs() -> dict:
     races = []
-    for chamber in ("house", "senate", "governor"):
+    for chamber in election.chambers:
         for r in _csv(RACES / f"{chamber}.csv"):
             r["chamber"] = chamber
             races.append(r)
@@ -102,7 +105,7 @@ def load_inputs() -> dict:
         quality[P.canonical_pollster(r["pollster"])] = float(r["weight"])
     return {"races": races, "polls": polls, "generic": generic, "ratings": ratings,
             "finance": finance, "quality": quality,
-            "chambers": yaml.safe_load((CURATED / "chambers.yaml").read_text()),
+            "chambers": election.chambers,
             "meta": yaml.safe_load((DATA / "meta.yaml").read_text()) if (DATA / "meta.yaml").exists() else {}}
 
 
@@ -164,7 +167,7 @@ def fundamentals(race: dict, nat_mu: float, params: dict, finance: dict) -> dict
         pass                                  # two incumbents: no net advantage
     elif running and inc_party:
         size = _v(params, ch, "incumbency")
-        if ch == "house" and race.get("first_elected") == "2024":
+        if ch == "house" and race.get("first_elected") == str(election.year - 2):
             size += _v(params, "house", "freshman_bonus")
         if inc_party == race.get("d_side", "D"):
             inc = size
@@ -279,19 +282,14 @@ def combine(named: list[tuple[str, dict | None]]) -> dict:
 # ------------------------------------------------------------------- run
 
 def chambers_from(cur: dict) -> dict:
-    s, g, h = cur["senate"], cur["governor"], cur["house"]
-    return {
-        "house": Chamber("house", majority=h["majority"]),
-        # 'IND' = an independent who has not said whom they would caucus with
-        # (Nebraska's Osborn). Headline control counts them as neither; the
-        # alt tally reports control if they sided with Democrats.
-        "senate": Chamber("senate", seats_not_up=dict(s["seats_not_up"]),
-                          majority=s["majority"], tie_breaker=s["tie_breaker"],
-                          caucus=dict(s["caucus"]),
-                          alt_caucus={**s["caucus"], "IND": "D"}),
-        "governor": Chamber("governor", seats_not_up=dict(g["seats_not_up"]),
-                            majority=g["majority"]),
-    }
+    # 'IND' = an independent who has not said whom they would caucus with
+    # (Nebraska's Osborn, 2026). Headline control counts them as neither; the
+    # alt tally reports control if they sided with Democrats.
+    return {name: Chamber(name, seats_not_up=dict(c.get("seats_not_up") or {}),
+                          majority=c["majority"], tie_breaker=c.get("tie_breaker"),
+                          caucus=dict(c.get("caucus") or {}),
+                          alt_caucus={**c["caucus"], "IND": "D"} if c.get("caucus") else None)
+            for name, c in cur.items()}
 
 
 def run(inp: dict, asof: str, params: dict, *, sims: int, seed: int) -> dict:
@@ -348,9 +346,13 @@ def run(inp: dict, asof: str, params: dict, *, sims: int, seed: int) -> dict:
             sim_races[v].append(Race(rid, race["chamber"], race["state"],
                                      mu=versions[v]["mu"], sd=versions[v]["sd"],
                                      lam=lam, d_side=d_side))
-    out_versions = {}
+    # the versions run side by side; each has its own random stream, so the
+    # numbers are the same as one after another
+    with warnings.catch_warnings(), ThreadPoolExecutor(len(VERSIONS)) as pool:
+        warnings.simplefilter("ignore", RuntimeWarning)      # simulate()'s all-NaN fixed races
+        out_versions = dict(zip(VERSIONS, pool.map(
+            lambda v: simulate(sim_races[v], shared, chambers, n_sims=sims, seed=seed), VERSIONS)))
     for v in VERSIONS:
-        out_versions[v] = simulate(sim_races[v], shared, chambers, n_sims=sims, seed=seed)
         nat_q = out_versions[v].pop("national_error")
         out_versions[v]["popular_vote"] = {
             "mu": nat_mu, "p10": nat_mu + nat_q["p10"], "p90": nat_mu + nat_q["p90"]}
@@ -377,23 +379,29 @@ def load_params() -> dict:
         params["house"]["translation_sd"] = {"value": round(sd, 2), "basis": "fit"}
     sw = DATA / "backtest_statewide.yaml"
     if sw.exists():
-        fit = yaml.safe_load(sw.read_text()).get("fit") or {}
+        doc = yaml.safe_load(sw.read_text())
+        fit = doc.get("fit") or {}
         for key in ("sd_nonsampling", "sd_per_poll"):
             if key in fit:
                 params["polls"][key] = {"value": fit[key], "basis": "fit"}
-        rf = yaml.safe_load(sw.read_text()).get("ratings_fit") or {}
+        rf = doc.get("ratings_fit") or {}
         if rf:   # k is a scale calibration; the rating sd stays a prior (see sd_note)
             params["ratings"]["k"] = {"value": rf["k"], "basis": "fit"}
     return params
 
 
-def main(*, sims: int = 50_000, seed: int = 20261103, asof: str | None = None,
+def main(*, sims: int = 50_000, seed: int | None = None, asof: str | None = None,
          snapshot: bool = False) -> dict:
+    seed = election.seed if seed is None else seed
     params = load_params()
     inp = load_inputs()
     if not inp["races"]:
-        raise SystemExit("no races in data/races/ — run `midterms build` first")
-    asof = asof or datetime.date.today().isoformat()
+        raise SystemExit(f"no races in data/{election.id}/races/ — run `elections build` first")
+    for name in ("backtest.yaml", "backtest_statewide.yaml"):
+        if not (DATA / name).exists():
+            print(f"! no data/{election.id}/{name}: parameters it would fit stay at params.yaml's "
+                  "priors — run `elections backtest`")
+    asof = asof or min(datetime.date.today().isoformat(), election.day)
     res = run(inp, asof, params, sims=sims, seed=seed)
     ledgers = res.pop("_ledgers")
     trends = res.pop("_trends")
@@ -403,13 +411,13 @@ def main(*, sims: int = 50_000, seed: int = 20261103, asof: str | None = None,
                              "incumbent", "inc_party", "inc_running", "fixed", "lean")}
                   for r in inp["races"]}
     doc = {"generated": generated, "asof": asof, "headline": "deluxe",
-           "model": "midterms2026-0.1", "n_sims": sims, "seed": seed,
+           "model": election.model, "n_sims": sims, "seed": seed,
            "sources": inp["meta"].get("sources_digest"),
            "params": {k: {kk: _v(params, k, kk) for kk in v} if isinstance(v, dict) else v
                       for k, v in params.items()},
            "races": races_meta, **res}
     FORECAST.mkdir(parents=True, exist_ok=True)
-    from midterms.model import changes
+    from elections.model import changes
     try:                             # the forecast this one replaces, for the updates feed
         old = json.loads((FORECAST / "latest.json").read_text())
         old_ledger = json.loads((FORECAST / "ledger.json").read_text())
@@ -426,19 +434,23 @@ def main(*, sims: int = 50_000, seed: int = 20261103, asof: str | None = None,
         (snap / f"{generated.replace(':', '')}.json").write_text(json.dumps(doc, sort_keys=True))
     summarize(doc)
     update_readme(doc)
-    from midterms.pipeline import site_export
+    from elections.pipeline import site_export
     site_export.main()               # data/site/ always matches latest.json
     return doc
 
 
+CONTROL = {"house": "House ({majority} for control)", "senate": "Senate ({majority}; VP breaks ties)",
+           "governor": "Governorships ({majority} of {seats})"}
+
+
 def update_readme(doc: dict) -> None:
-    """Rewrite the README's <!-- forecast:start/end --> block so the
-    headline numbers on GitHub are always the latest run's."""
+    """Rewrite the README's <!-- forecast:ID:start/end --> block (ID: this
+    election's) so the headline numbers on GitHub are always the latest run's."""
     path = ROOT / "README.md"
     if not path.exists():
         return
     text = path.read_text()
-    a, b = "<!-- forecast:start -->", "<!-- forecast:end -->"
+    a, b = f"<!-- forecast:{election.id}:start -->", f"<!-- forecast:{election.id}:end -->"
     if a not in text or b not in text:
         return
     v = doc["versions"][doc["headline"]]
@@ -463,9 +475,7 @@ def update_readme(doc: dict) -> None:
         "",
         "| | Democrats win | Median D seats | 80% interval |",
         "|---|---:|---:|---:|",
-        row("house", "House (218 for control)"),
-        row("senate", "Senate (51; VP breaks ties)"),
-        row("governor", "Governorships (26 of 50)"),
+        *(row(name, CONTROL[name].format(**c)) for name, c in election.chambers.items()),
         "",
         f"House tipping points: {tips('house')}. Senate: {tips('senate')}.",
         b,
@@ -473,26 +483,30 @@ def update_readme(doc: dict) -> None:
     start, end = text.index(a), text.index(b) + len(b)
     text = text[:start] + block + text[end:]
     # the inventory table, from data/meta.yaml counts
-    a2, b2 = "<!-- counts:start -->", "<!-- counts:end -->"
+    a2, b2 = f"<!-- counts:{election.id}:start -->", f"<!-- counts:{election.id}:end -->"
     meta_path = DATA / "meta.yaml"
     if a2 in text and b2 in text and meta_path.exists():
         c = (yaml.safe_load(meta_path.read_text()) or {}).get("counts", {})
         n_races = c.get("house_races", 0) + c.get("senate_races", 0) + c.get("governor_races", 0)
         bt = DATA / "backtest.yaml"
         sw = DATA / "backtest_statewide.yaml"
-        n_house_bt = (yaml.safe_load(bt.read_text())["fit"]["n"]) if bt.exists() else "—"
-        n_state_bt = (yaml.safe_load(sw.read_text())["n_races"]) if sw.exists() else "—"
+        house_bt = yaml.safe_load(bt.read_text()) if bt.exists() else {}
+        state_bt = yaml.safe_load(sw.read_text()) if sw.exists() else {}
+        house_years = " + ".join(str(y) for y in house_bt.get("sample", {}))
+        state_years = "–".join(str(f(state_bt["by_year"])) for f in (min, max)) if state_bt else ""
         rows = [
             (f"Races modeled ({c.get('house_races')} House, {c.get('senate_races')} Senate, "
              f"{c.get('governor_races')} governor)", f"{n_races:,}"),
             (f"General-election head-to-head polls, in {c.get('polled_races')} races"
              + (f" ({c['votehub_polls']} of them from VoteHub)" if c.get("votehub_polls") else ""),
              f"{c.get('race_polls', 0):,}"),
-            ("Generic-ballot polls (Dec 2024 – latest)", f"{c.get('generic_polls', 0):,}"),
+            ("Generic-ballot polls", f"{c.get('generic_polls', 0):,}"),
             ("Handicapper ratings (Cook, Sabato, Inside Elections and more)", f"{c.get('ratings', 0):,}"),
             ("Nominees matched to FEC filings", f"{c.get('finance_matched')} / {c.get('finance_rows')}"),
-            ("Contested House districts in the fundamentals backtest (2018 + 2022)", f"{n_house_bt}"),
-            ("Senate and governor races in the polling backtest (2014–2025)", f"{n_state_bt}"),
+            (f"Contested House districts in the fundamentals backtest ({house_years})",
+             f"{house_bt['fit']['n'] if house_bt else '—'}"),
+            (f"Senate and governor races in the polling backtest ({state_years})",
+             f"{state_bt.get('n_races', '—')}"),
             ("Latest poll in the data", f"{c.get('latest_poll', '—')}"),
         ]
         tbl = "\n".join([a2, "| | |", "|---|---:|"] + [f"| {k} | **{v}** |" for k, v in rows] + [b2])
@@ -504,26 +518,28 @@ def update_readme(doc: dict) -> None:
 def summarize(doc: dict) -> None:
     d = doc["versions"][doc["headline"]]
     nat = doc["national"]["generic_ballot"]
-    print(f"\nMIDTERMS2026 forecast as of {doc['asof']}  ({doc['n_sims']:,} simulations)")
+    print(f"\n{election.name}: forecast as of {doc['asof']}  ({doc['n_sims']:,} simulations)")
     if nat["margin"] is not None:
         print(f"  generic ballot: D{nat['margin']:+.1f} (two-party) from {nat['n_polls']} polls, "
               f"latest {nat['latest']}")
-    for cname in ("house", "senate", "governor"):
+    names = {"house": "House", "senate": "Senate", "governor": "Governors"}
+    for cname in election.chambers:
         if cname not in d["chambers"]:
             continue
         c = d["chambers"][cname]
         pc = c["p_control"]
         extra = f"  unclear {pc['unclear']:.1%}" if pc.get("unclear", 0) > 0.0005 else ""
-        label = {"house": "House", "senate": "Senate", "governor": "Governors"}[cname]
-        print(f"  {label:9s} D seats {c['d_seats_p50']} (80%: {c['d_seats_p10']}–{c['d_seats_p90']})"
+        print(f"  {names[cname]:9s} D seats {c['d_seats_p50']} (80%: {c['d_seats_p10']}–{c['d_seats_p90']})"
               f"   P(D majority) {pc.get('D', 0):.1%}  P(R) {pc.get('R', 0):.1%}{extra}")
     for v in VERSIONS:
         ch = doc["versions"][v]["chambers"]
-        print(f"    {v:8s} House D {ch['house']['p_control'].get('D', 0):.1%}"
-              + (f"   Senate D {ch['senate']['p_control'].get('D', 0):.1%}" if 'senate' in ch else ""))
+        print(f"    {v:8s}" + "  ".join(f" {names[c]} D {ch[c]['p_control'].get('D', 0):.1%}"
+                                       for c in ("house", "senate") if c in ch))
 
 
 def show(rid: str) -> None:
+    if not (FORECAST / "latest.json").exists():
+        raise SystemExit(f"no forecast in data/{election.id}/forecast/ — run `elections forecast` first")
     doc = json.loads((FORECAST / "latest.json").read_text())
     meta = doc["races"].get(rid)
     if not meta:

@@ -1,42 +1,52 @@
-# MIDTERMS2026 — pipeline, model and verification gate. See README.md and docs/.
+# ELECTIONS2028: pipeline, model and checks. See README.md.
+# Everything works on 2028 unless told otherwise:  make verify ELECTION=2026
 
-.PHONY: help pull build verify test web-test forecast snapshot backtest score export install-hooks
+ELECTION ?= 2028
+export ELECTION
+
+.PHONY: help pull build verify test reproduce web-test forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
 
 pull:                ## download every source into sources/ (polls, ratings, FEC, history)
-	@python3 -m midterms pull
+	@python3 -m elections pull
 
 build:               ## sources/ -> data/ (races, polls, ratings, finance, history)
-	@python3 -m midterms build
+	@python3 -m elections build
 
-verify:              ## validation gate: data + forecast checks, then unit tests
-	@python3 -m midterms verify
-	@python3 -m unittest discover -s tests -q
+verify:              ## validation gate: the definition, data and forecast checks, then the tests
+	@python3 -m elections verify
+	@$(MAKE) -s test
 
-test:                ## unit tests only
-	@python3 -m unittest discover -s tests -q
+test:                ## every test, four files at a time (they run on 2026's data)
+	@ls tests/test_*.py chat/test_*.py | xargs -P 4 -n 1 python3 -m unittest -q -b
 
-web-test:            ## the browser simulator must reproduce the Python forecast
-	@node sim/simulator.test.mjs
+reproduce:           ## does the code still make the forecast sealed on Election Day 2026?
+	@python3 -m unittest -v tests/test_sealed.py
 
-forecast:            ## run the model -> data/forecast/latest.json
-	@python3 -m midterms forecast
+web-test:            ## the browser simulator must reproduce the Python forecast (2026's)
+	@dir=$$(mktemp -d); trap "rm -r $$dir" EXIT; \
+	 python3 -m tests.sealed $$dir && node sim/simulator.test.mjs $$dir/site
 
-snapshot:            ## run the model and freeze a dated, committed snapshot
-	@python3 -m midterms forecast --snapshot
+forecast:            ## run the model -> data/<election>/forecast/latest.json
+	@python3 -m elections forecast
 
-backtest:            ## walk the House fundamentals model over past midterms
-	@python3 -m midterms backtest
+snapshot:            ## run the model and freeze a dated snapshot
+	@python3 -m elections forecast --snapshot
+
+backtest:            ## refit the House fundamentals and the statewide polling error
+	@python3 -m elections backtest
 
 score:               ## after results land: Brier/log score vs every challenger
-	@python3 -m midterms score
+	@python3 -m elections score
 
-export:              ## write data/site/*.json (the website's data contract)
-	@python3 -m midterms export
+export:              ## write data/<election>/site/*.json (the website's data contract)
+	@python3 -m elections export
 
-install-hooks:       ## enable the git pre-commit gate for this clone
-	@chmod +x .githooks/pre-commit
+chat:                ## the election chat, on this computer only
+	@python3 chat/server.py
+
+install-hooks:       ## run `make verify` before every commit in this clone
 	@git config core.hooksPath .githooks
-	@echo "✓ pre-commit gate installed (core.hooksPath=.githooks). Bypass once with: git commit --no-verify"
+	@echo "✓ pre-commit gate installed. Bypass once with: git commit --no-verify"

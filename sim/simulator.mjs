@@ -1,7 +1,7 @@
-// MIDTERMS2026 — the correlated simulator, for the browser.
+// The correlated simulator, for the browser.
 //
-// A dependency-free ES module that reproduces midterms/model/simulate.py from
-// data/site/sim.json, so a page can answer what-if questions live.
+// A dependency-free ES module that reproduces elections/model/simulate.py from
+// data/<election>/site/sim.json, so a page can answer what-if questions live.
 //
 // One-shot:
 //   import { simulate } from "./simulator.mjs";
@@ -86,7 +86,7 @@ function studentT(nu, gauss, rand) {
   return (z / Math.sqrt(chi2 / nu)) * Math.sqrt((nu - 2) / nu);
 }
 
-export function createEngine(sim, { nSims = 5000, seed = 20261103 } = {}) {
+export function createEngine(sim, { nSims = 5000, seed = sim.seed } = {}) {
   const races = sim.races;
   const R = races.length;
   const sh = sim.shared;
@@ -245,7 +245,7 @@ export function createEngine(sim, { nSims = 5000, seed = 20261103 } = {}) {
 // Engines are cached per (params, n, seed), so repeated calls with new
 // shift/forced values reuse the same draws and stay fast.
 const _engines = new WeakMap();
-export function simulate({ params, n = 5000, seed = 20261103, version = "deluxe",
+export function simulate({ params, n = 5000, seed = params.seed, version = "deluxe",
                            shift = 0, natScale = 1, forced = {} } = {}) {
   let byKey = _engines.get(params);
   if (!byKey) _engines.set(params, (byKey = new Map()));

@@ -1,11 +1,11 @@
-"""VoteHub's public polls API (api.votehub.com/polls, CC BY 4.0) as a
+"""VoteHub's public polls API (polling.votehub.com/polls, CC BY 4.0) as a
 supplement to Wikipedia's poll tables.
 
 Wikipedia stays the poll ledger of record; VoteHub only adds the
 general-election polls those tables are missing. A VoteHub poll joins the
 ledger when
 
-  * it polls a 2026 race the model covers, between that race's two sides
+  * it polls a race the model covers, this year, between that race's two sides
     (each side's nominee found by name among its answers), and
   * no Wikipedia poll of the same race could be the same poll: none from
     the same pollster (or a sponsor) ending within 7 days, and none ending
@@ -29,11 +29,14 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from midterms.model import pollsters as PQ
-from midterms.paths import SOURCES
-from midterms.pipeline import excluded
-from midterms.pipeline.states import ABBR, AT_LARGE
+from elections.election import election
+from elections.model import pollsters as PQ
+from elections.paths import SOURCES
+from elections.pipeline import excluded, fetch
+from elections.pipeline.states import ABBR, AT_LARGE
 
+API = "https://polling.votehub.com/polls"
+PAGE = 500               # the most the API gives at once
 PATH = SOURCES / "votehub" / "polls.json"
 TYPES = {"us-senator": "senate", "governor": "governor", "us-representative": "house"}
 POPULATION = {"lv": "LV", "rv": "RV", "a": "A", "v": "V"}
@@ -49,6 +52,24 @@ COMMON = {"the", "and", "for", "university", "college", "research", "group", "po
           "school", "lab", "state", "studies"}
 SAME_POLLSTER_DAYS = 7
 SAME_NUMBERS_DAYS = 4
+
+
+def download(path: Path = PATH) -> None:
+    """Every poll of the offices the model covers, page by page (the API
+    lists the newest first), as one JSON array."""
+    polls: dict[str, dict] = {}
+    for kind in TYPES:
+        seen, total = 0, 1
+        while seen < total:
+            page = fetch.get_json(API, params={"poll_type": kind, "limit": PAGE, "offset": seen}, gzip=True)
+            if not page["items"]:
+                break
+            polls.update((p["id"], p) for p in page["items"])
+            seen, total = seen + len(page["items"]), page["total"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(list(polls.values()), ensure_ascii=False))
+    fetch.record("votehub-polls", API, path)
+    print(f"  -> {fetch.shown(path)} ({len(polls):,} polls)")
 
 
 def load(path: Path = PATH) -> list[dict]:
@@ -70,7 +91,7 @@ def race_id(p: dict, race_ids: set[str]) -> str | None:
     primary, an office the model doesn't cover)."""
     chamber = TYPES.get(p.get("poll_type"))
     year, _, rest = (p.get("subject") or "").strip().partition(" ")
-    if chamber is None or year != "2026":
+    if chamber is None or year != str(election.year):
         return None
     if chamber == "house":
         m = re.fullmatch(r"([A-Z]{2})-(\d{1,2})", (p.get("seat_name") or rest).strip())
@@ -84,7 +105,7 @@ def race_id(p: dict, race_ids: set[str]) -> str | None:
             return None
         rid = f"{chamber}:{st}"
         if rid not in race_ids and f"{rid}-special" in race_ids:
-            rid += "-special"                 # Ohio's and Florida's 2026 seats are specials
+            rid += "-special"                 # Ohio's and Florida's seats in 2026 were specials
     return rid if rid in race_ids else None
 
 

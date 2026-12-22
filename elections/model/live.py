@@ -43,7 +43,8 @@ import math
 
 import numpy as np
 
-from midterms.model.simulate import REGIONS, STATE_REGION
+from elections.election import election
+from elections.model.simulate import REGIONS, STATE_REGION
 
 NU_NAT_PROPOSAL = 4      # the national error's proposal: t4 (even ν: chi-square from uniforms)
 NAT_INFLATE = 1.1        # its scale over the fitted curvature
@@ -263,7 +264,7 @@ class Engine:
         w = np.exp(lw - lw.max())
         return w / w.sum()
 
-    def posterior(self, calls: dict[str, str], n: int = 20000, seed: int = 20261103):
+    def posterior(self, calls: dict[str, str], n: int = 20000, seed: int = election.seed):
         """Weighted draws of θ given the calls: (θ, w, ess)."""
         idx, y = self._obs(calls)
         loc, prec = self.mode(idx, y)
@@ -287,7 +288,7 @@ class Engine:
 
     # --- outcomes -------------------------------------------------------
 
-    def run(self, calls: dict[str, str], n: int = 20000, seed: int = 20261103) -> dict:
+    def run(self, calls: dict[str, str], n: int = 20000, seed: int = election.seed) -> dict:
         """Chamber control and seats, and each race's chance, given calls
         (race id -> 'D' | 'R' | 'other')."""
         th, w, ess = self.posterior(calls, n, seed)
@@ -377,7 +378,7 @@ def _control(totals: dict, ch: dict, caucus: dict):
 
 # ------------------------------------------------------------- self-check
 
-# Rough poll-closing times (hours after midnight, Eastern, Nov 3) for the
+# Rough poll-closing times (hours after midnight, Eastern) for the
 # self-check's simulated nights only — not a display table.
 _CLOSE = {**{s: 19.0 for s in "GA IN KY SC VA VT FL".split()},
           **{s: 19.5 for s in "NC OH WV".split()},

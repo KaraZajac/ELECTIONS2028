@@ -6,7 +6,7 @@ decision desk. It is free and needs no key; its terms: "free for all
 personal, non-commercial, or commercial purposes … Attribution is required
 for non-personal projects — please either link to civicapi.org or list our
 name somewhere." Two searches cover every race the model forecasts, and a
-third the runoffs held after Election Day:
+third the runoffs held after Election Day, where a first round needs one:
 
     race/search?…&election_type=General           435 House districts and
                                                   the 35 Senate races (plus
@@ -15,11 +15,11 @@ third the runoffs held after Election Day:
     race/search?…&election_type=Statewide&type=Governor
                                                   the 36 governors (plus
                                                   territories, dropped)
-    race/search?…&type=House of Representatives   Louisiana's House runoffs,
-                                                  on Dec 12 (LA-05 and LA-06)
+    race/search?…&type=House of Representatives   the runoffs (2026: Louisiana's,
+                                                  on Dec 12, LA-05 and LA-06)
 
 (The governors' search used `query=Governor`, a text search, until civicAPI
-began answering it with 503 DATABASE_TIMEOUT on the morning of Nov 3; the
+began answering it with 503 DATABASE_TIMEOUT on the morning of Nov 3, 2026; the
 `type` filter returns the same races and does not time out.)
 
 Each civicAPI race maps to one of ours by office, state and district, and
@@ -40,28 +40,29 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlencode
 
-from midterms.pipeline import fetch
-from midterms.pipeline.votehub import _name_tokens
+from elections.election import election
+from elections.pipeline import fetch
+from elections.pipeline.votehub import _name_tokens
 
 SEARCH = "https://civicapi.org/api/v2/race/search"
-ELECTION = "2026-11-03"
-RUNOFF = "2026-12-12"              # Louisiana's House runoffs
+RUNOFF = election.first_round["runoff"] if election.first_round else None
 QUERIES = {
     "federal": {"election_type": "General"},
     "governors": {"election_type": "Statewide", "type": "Governor"},
-    "runoffs": {"startDate": RUNOFF, "endDate": RUNOFF, "type": "House of Representatives"},
+    **({"runoffs": {"startDate": RUNOFF, "endDate": RUNOFF, "type": "House of Representatives"}}
+       if RUNOFF else {}),
 }
 PAGE = 1000
-UA = "MIDTERMS2026-live/0.1 (+https://midterms.karazajac.io)"
 ATTRIBUTION = "Results and race calls: civicAPI (civicapi.org)"
 TYPES = {"House of Representatives": "house", "US Senate": "senate", "Governor": "governor"}
-MAJORITY_RULE = {"GA"}             # a runoff when no one passes 50% (Dec 1)
-# Louisiana's House: every candidate on one ballot on Nov 3; a majority wins,
-# else the top two meet on Dec 12 (RUNOFF), a race of its own on civicAPI.
+MAJORITY_RULE = election.majority         # states with a runoff when no one passes 50%
+# Louisiana's House in 2026: every candidate on one ballot on Election Day; a
+# majority wins, else the top two meet on RUNOFF, a race of its own on civicAPI.
 # Our D-side and R-side there are one candidate of each party and needn't be
-# the leaders (LA-01's are Jewett and Arrington; Scalise won), so these races
-# get no side margin, their top two instead, and the winner's party.
-FIRST_ROUND = "house:LA-"
+# the leaders (LA-01's were Jewett and Arrington; Scalise won), so these races
+# get no side margin, their top two instead, and the winner's party. The
+# prefix of their ids; with no such races, () matches nothing.
+FIRST_ROUND = election.first_round["races"] if election.first_round else ()
 PARTY = {"Democratic": "D", "Republican": "R", "Libertarian": "L", "Green": "G"}
 
 
@@ -79,13 +80,13 @@ def _votes(cand: dict) -> int:
 
 
 def url(name: str, offset: int = 0) -> str:
-    q = {"startDate": ELECTION, "endDate": ELECTION, "country": "US", "limit": PAGE,
+    q = {"startDate": election.day, "endDate": election.day, "country": "US", "limit": PAGE,
          "offset": offset, **QUERIES[name]}
     return f"{SEARCH}?{urlencode(q)}"
 
 
 # civicAPI's searches take 6–10 s to a first byte when its own cache is cold
-# (measured Nov 3), which a once-a-minute poll always meets, and at 14:00 UTC
+# (measured Nov 3, 2026), which a once-a-minute poll always meets, and at 14:00 UTC
 # on Nov 3 it answered two quick tries with 503. So a read may wait TIMEOUT
 # seconds, and a failed one (429, 5xx, a network error or a timeout) is tried
 # again after 2, 4, 8, then every 10 seconds, or the server's Retry-After, for
@@ -106,7 +107,7 @@ def _get(u: str, deadline: float) -> bytes:
         left = deadline - time.monotonic()
         try:
             return fetch.get(u, timeout=max(5, min(TIMEOUT, int(left))), retries=1, gzip=True,
-                             headers={"User-Agent": UA, "Accept": "application/json"})
+                             headers={"Accept": "application/json"})
         except fetch.DownloadFailed as e:
             if e.status is not None and e.status not in RETRY:
                 raise                                   # a 4xx won't fix itself
@@ -226,7 +227,7 @@ def race_id(c: dict, ids: set[str]) -> str | None:
     else:
         rid = f"{chamber}:{st}"
         if rid not in ids and f"{rid}-special" in ids:
-            rid += "-special"                    # Ohio's and Florida's 2026 seats
+            rid += "-special"                    # Ohio's and Florida's seats in 2026
     return rid if rid in ids else None
 
 

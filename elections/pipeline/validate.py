@@ -5,7 +5,8 @@ blocks the commit.
 Checks only what must be true regardless of source quirks:
   - every state has its 2020-apportionment number of districts (435 total),
     ids unique, exactly one row per district
-  - 35 Senate races (33 Class 2 + OH/FL specials), 36 governorships
+  - the election's definition adds up: 100 Senate seats, 50 governorships, 538
+    electoral votes; and data/races/ has every race it lists
   - polls: valid dates (not after the as-of date), shares in [0, 100]
   - forecast: probabilities in [0, 1], seat histograms sum to 1, every race
     on the ballot has a forecast, fixed races are certain
@@ -21,8 +22,9 @@ from collections import Counter, defaultdict
 
 import yaml
 
-from midterms.paths import CURATED, DATA, FORECAST, POLLS, RACES
-from midterms.pipeline import civic, excluded, votehub
+from elections.election import Election, election
+from elections.paths import DATA, FORECAST, POLLS, RACES
+from elections.pipeline import civic, excluded, votehub
 
 APPORTIONMENT_2020 = {
     "AL": 7, "AK": 1, "AZ": 9, "AR": 4, "CA": 52, "CO": 8, "CT": 5, "DE": 1,
@@ -52,6 +54,29 @@ def _csv(path):
         return list(csv.DictReader(f))
 
 
+def check_definition(g: Gate, e: Election) -> None:
+    """curated/<id>/election.yaml against itself and the apportionment."""
+    where = f"election {e.id}"
+    g.check(e.deadline[:10] == e.day, f"{where}: the deadline isn't on Election Day")
+    for name, c in e.chambers.items():
+        up = len(c.get("up") or []) + len(c.get("specials") or []) if name != "house" else c["seats"]
+        off = sum((c.get("seats_not_up") or {}).values())
+        g.check(up + off == c["seats"], f"{where}: {name} has {up} up + {off} not up, want {c['seats']}")
+        g.check(c["majority"] == c["seats"] // 2 + 1, f"{where}: {name} majority {c['majority']}")
+        listed = (c.get("up") or []) + list(c.get("not_up") or {})
+        g.check(len(set(listed)) == len(listed) and set(listed) <= set(APPORTIONMENT_2020),
+                f"{where}: {name} lists a state twice, or one that isn't")
+        if c.get("not_up"):
+            g.check(dict(Counter(c["not_up"].values())) == c["seats_not_up"],
+                    f"{where}: {name} not_up doesn't match seats_not_up")
+    if e.president:
+        ev, by_district = e.president["votes"], e.president["by_district"]
+        g.check(sum(ev.values()) == 538 and e.president["majority"] == 270, f"{where}: electoral votes")
+        g.check({s: n - 2 for s, n in ev.items() if s != "DC"} == APPORTIONMENT_2020,
+                f"{where}: a state's electoral votes aren't its House seats plus two")
+        g.check(set(by_district) == {"ME", "NE"}, f"{where}: states that split by district")
+
+
 def check_races(g: Gate) -> None:
     house = RACES / "house.csv"
     if house.exists():
@@ -70,19 +95,14 @@ def check_races(g: Gate) -> None:
                 g.check(-100 < lean < 100, f"house {r['id']}: lean {lean} out of range")
             g.check(r.get("fixed", "") in ("", "D", "R", "I", "L", "G", "O"),
                     f"house {r['id']}: bad fixed {r.get('fixed')!r}")
-    cur = yaml.safe_load((CURATED / "chambers.yaml").read_text())
-    for chamber, want in (("senate", 35), ("governor", 36)):
+    for chamber, c in election.chambers.items():
         path = RACES / f"{chamber}.csv"
-        if not path.exists():
+        if chamber == "house" or not path.exists():
             continue
         rows = _csv(path)
-        g.check(len(rows) == want, f"{chamber}.csv has {len(rows)} races, want {want}")
-        g.check(len({r['id'] for r in rows}) == len(rows), f"{chamber}: duplicate ids")
-    sen = cur["senate"]
-    g.check(len(sen["class2"]) == 33, "curated senate.class2 must list 33 states")
-    g.check(sum(sen["seats_not_up"].values()) + 35 == 100, "senate seats must total 100")
-    gov = cur["governor"]
-    g.check(len(gov["up"]) == 36 and len(gov["not_up"]) == 14, "governor lists 36 + 14")
+        want = {f"{chamber}:{s}" for s in c["up"]} | {f"{chamber}:{s}-special" for s in c.get("specials") or []}
+        g.check({r["id"] for r in rows} == want and len(rows) == len(want),
+                f"{chamber}.csv has {len(rows)} races, want the {len(want)} in the definition")
 
 
 def check_polls(g: Gate, asof: str) -> None:
@@ -146,7 +166,7 @@ def check_forecast(g: Gate) -> None:
 
 def check_site(g: Gate) -> None:
     """data/site/ must be complete and agree with the forecast it came from."""
-    from midterms.paths import SITE
+    from elections.paths import SITE
     want = ["summary", "races", "polls", "generic", "history", "changes", "sim", "backtest", "meta"]
     if not SITE.exists():
         return
@@ -157,7 +177,7 @@ def check_site(g: Gate) -> None:
         return
     fc = json.loads(path.read_text())
     summ = json.loads((SITE / "summary.json").read_text())
-    g.check(summ["generated"] == fc["generated"], "data/site/ is stale: rerun `midterms export`")
+    g.check(summ["generated"] == fc["generated"], "data/site/ is stale: rerun `elections export`")
     for name in want:
         path_n = SITE / f"{name}.json"
         if path_n.exists():
@@ -181,7 +201,7 @@ def check_site(g: Gate) -> None:
 def check_live(g: Gate) -> None:
     """data/site/live.json (election night), when present: the contract in
     docs/site-data.md, and never a simulated night."""
-    from midterms.paths import SITE
+    from elections.paths import SITE
     path = SITE / "live.json"
     if not path.exists():
         return
@@ -211,7 +231,7 @@ def check_live(g: Gate) -> None:
         if "runoff" in r:
             g.check(rid.startswith(civic.FIRST_ROUND) and r["runoff"] == civic.RUNOFF and "votes" in r,
                     f"live {rid}: runoff {r['runoff']!r}")
-    for c in ("house", "senate", "governor"):
+    for c in election.chambers:
         ch = (doc.get("chambers") or {}).get(c)
         g.check(ch is not None, f"live.json lacks {c}")
         if ch:
@@ -236,6 +256,7 @@ def main() -> int:
     if meta_path.exists():
         meta = yaml.safe_load(meta_path.read_text()) or {}
         asof = max(asof, str(meta.get("asof", asof)))
+    check_definition(g, election)
     check_races(g)
     check_polls(g, asof)
     check_forecast(g)
@@ -246,5 +267,5 @@ def main() -> int:
         for e in g.errors[:40]:
             print("  -", e)
         return 1
-    print(f"✓ verify: {g.checks} checks passed")
+    print(f"✓ verify {election.id}: {g.checks} checks passed" + ("" if RACES.exists() else " (nothing built yet)"))
     return 0

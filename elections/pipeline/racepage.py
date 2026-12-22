@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import re
 
-from midterms.pipeline import wikipolls as wp
-from midterms.pipeline.htmltable import Table
-from midterms.pipeline.states import ABBR
+from elections.election import election
+from elections.pipeline import wikipolls as wp
+from elections.pipeline.htmltable import Table
+from elections.pipeline.states import ABBR
 
 PARTY_CODES = {
     "democratic": "D", "democratic party": "D", "democratic–farmer–labor": "D",
@@ -129,7 +130,7 @@ def results_box(tables: list[Table]) -> list[dict] | None:
     return None
 
 
-def predictions(tables: list[Table], default_year: int = 2026) -> list[dict]:
+def predictions(tables: list[Table], default_year: int = election.year) -> list[dict]:
     out = []
     for t in tables:
         if subsection(t) not in ("Predictions", "Ratings"):
@@ -158,7 +159,7 @@ def money(text: str) -> float | None:
         return None
 
 
-def fundraising(tables: list[Table], default_year: int = 2026) -> tuple[list[dict], str | None]:
+def fundraising(tables: list[Table], default_year: int = election.year) -> tuple[list[dict], str | None]:
     for t in tables:
         if subsection(t) != "Fundraising":
             continue
@@ -249,7 +250,7 @@ def main_poll_shares(tables: list[Table], cands: list[dict]) -> dict:
         hit = {c["candidate"]: best_label(labels, c["candidate"]) for c in cands}
         if sum(1 for v in hit.values() if v) < 2:
             continue
-        for row in wp.rows(t, 2026):
+        for row in wp.rows(t, election.year):
             if row.get("round") not in (None, 1):
                 continue
             for name, lab in hit.items():

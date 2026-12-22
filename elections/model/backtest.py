@@ -1,4 +1,4 @@
-"""`midterms backtest` — fit the House fundamentals on past midterms.
+"""`elections backtest` — fit the House fundamentals on past midterms.
 
 For each contested district in 2018 and 2022 (one Democrat, one
 Republican on the November ballot):
@@ -34,8 +34,8 @@ from collections import defaultdict
 import numpy as np
 import yaml
 
-from midterms.paths import DATA, SOURCES
-from midterms.pipeline.xlsx import sheet_names, xlsx_rows
+from elections.paths import DATA, SOURCES
+from elections.pipeline.xlsx import sheet_names, xlsx_rows
 
 H = SOURCES / "history"
 NATIONAL_PRES = {2016: (65_853_514, 62_984_828), 2012: (65_915_795, 60_933_504),
@@ -227,7 +227,7 @@ def main() -> dict:
     nat = {yr: next(r["national"] for r in rows if r["year"] == yr) for yr in (2018, 2022)}
     offset = {yr: both["a"][yr] - nat[yr] for yr in (2018, 2022)}
     out = {
-        "generated_by": "python3 -m midterms backtest",
+        "generated_by": "python3 -m elections backtest",
         "sample": {yr: sum(1 for r in rows if r["year"] == yr) for yr in (2018, 2022)},
         "national_house_margin": {yr: round(v, 2) for yr, v in nat.items()},
         "fit": {"lean_coef": round(both["lean_coef"], 3), "incumbency": round(both["incumbency"], 2),
@@ -240,7 +240,7 @@ def main() -> dict:
                           for k, v in fit(rows, [yr]).items() if k != "a"} for yr in (2018, 2022)},
         "out_of_sample": [oos(rows, 2018, 2022), oos(rows, 2022, 2018)],
     }
-    from midterms.pipeline import fetch
+    from elections.pipeline import fetch
     files = fetch.load_manifest().get("files", {})
     out["sources"] = {k: {"url": v["url"], "sha256": v["sha256"]} for k, v in sorted(files.items())
                       if k.startswith(("fec-results-", "fec-weball", "downballot-pres20-2022",

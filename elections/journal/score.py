@@ -1,16 +1,16 @@
-"""`midterms score` — the scorecard, after results land.
+"""`elections score` — the scorecard, after results land.
 
 The record is strictly ex-ante. The forecast that counts is the last
 snapshot in data/forecast/snapshots/ generated before polls open on
-Election Day (DEADLINE: 06:00 Eastern, Nov 3 = 10:00 UTC; Hawaii and Alaska
+Election Day (DEADLINE: 5 a.m. Eastern, 10:00 UTC in November; Hawaii and Alaska
 close later but nothing generated after the first polls open is scored).
 
 Results come from the same Wikipedia results boxes that named the
-candidates (`midterms pull --only wiki --force` after Election Day), so
+candidates (`elections pull --only wiki --force` after Election Day), so
 the resolution source is CC BY-SA and pinned by revision like every input.
 A race resolves when its box carries votes for both sides and the line that
 closes it ('Republican hold'); races whose winner isn't settled (a Georgia
-runoff, a Louisiana Dec 12 runoff, RCV tabulation, a recount) stay open and
+or Louisiana runoff, RCV tabulation, a recount) stay open and
 are listed. Some House races' own pages never get there: no closing line,
 no box, a ranked-choice table, a runoff in a section of its own. Those
 resolve from the results table in Wikipedia's article on all the House
@@ -46,15 +46,16 @@ from pathlib import Path
 
 import yaml
 
-from midterms.model import ratings as R
-from midterms.paths import DATA, FORECAST, RACES, ROOT, SITE
-from midterms.pipeline import civic, fetch
-from midterms.pipeline import racepage as rp
-from midterms.pipeline import races as racemod
-from midterms.pipeline import states, wiki
-from midterms.pipeline.htmltable import extract_tables
+from elections.election import election
+from elections.model import ratings as R
+from elections.paths import DATA, FORECAST, RACES, ROOT, SITE
+from elections.pipeline import civic, fetch
+from elections.pipeline import racepage as rp
+from elections.pipeline import races as racemod
+from elections.pipeline import states, wiki
+from elections.pipeline.htmltable import extract_tables
 
-DEADLINE = "2026-11-03T10:00:00Z"
+DEADLINE = election.deadline
 VERSIONS = ("lite", "classic", "deluxe")
 
 
@@ -67,16 +68,13 @@ def frozen_forecast() -> tuple[dict, Path]:
     return json.loads(path.read_text()), path
 
 
-MAJORITY_RULE = {"GA"}            # statewide: runoff (Dec 1) below 50%
-RCV = {"ME", "AK"}                 # ranked-choice: first-round totals can mislead
-
-
 def needs_majority(rid: str, state: str) -> bool:
-    ch = rid.split(":")[0]
-    # Maine's ranked choices are for Congress; its governor wins by plurality
-    rcv = state in RCV and not (state == "ME" and ch == "governor")
-    return (rcv or (state in MAJORITY_RULE and ch != "house")
-            or (state == "LA" and ch == "house"))      # Louisiana: Nov 3 is round one
+    """Can the leader after Election Day's count still lose? Where choices
+    are ranked, first-round totals can mislead; a majority-rule state holds a
+    runoff below 50%; and some races' Election Day is only a first round."""
+    return ((state in election.ranked_choice and rid not in election.plurality)
+            or (state in election.majority and not rid.startswith("house:"))
+            or rid.startswith(civic.FIRST_ROUND))
 
 
 def resolve(rid: str, m: dict, cands: list[dict], state: str) -> dict | None:
@@ -117,7 +115,7 @@ def outcomes() -> dict:
     page leaves open takes its result from the House article's table, if
     that has one. Everything else stays open until a later refresh."""
     meta = {}
-    for ch in ("house", "senate", "governor"):
+    for ch in election.chambers:
         with open(RACES / f"{ch}.csv", newline="") as f:
             for r in csv.DictReader(f):
                 meta[r["id"]] = r
@@ -241,7 +239,7 @@ def score(probs: dict, res: dict, tossups: bool = False) -> dict:
 
 FINAL_RATINGS = DATA / "ratings_final.csv"
 SEAL = "forecast-of-record"        # the release tag: the commit the forecast of record came from
-ELECTION_EVE = "2026-11-02"        # a rating dated later can't show it came before polls opened
+ELECTION_EVE = election.eve               # a rating dated later can't show it came before polls opened
 OTHERS_BASIS = ("each forecaster's final rating before Election Day, as Wikipedia's prediction "
                 "tables list it, turned into a probability by the map the model uses for the "
                 "raters' consensus; scored against the headline version on the races it rated")
@@ -279,7 +277,7 @@ def freeze_ratings(path: Path = FINAL_RATINGS) -> None:
     def utc(ts: str) -> str:
         return dt.datetime.fromtimestamp(int(ts), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    rel = "data/ratings.csv"
+    rel = f"data/{election.id}/ratings.csv"
     revs = [(utc(git("log", "-1", "--format=%ct", SEAL).strip()), SEAL)]
     for line in reversed(git("log", "--format=%H %ct", f"{SEAL}..HEAD", "--", rel).splitlines()):
         h, ts = line.split()
@@ -340,7 +338,7 @@ def others(fc: dict, res: dict, raters: tuple[dict, dict, set]) -> dict | None:
             "raters": rows}
 
 
-LIVE_URL = "https://midterms.karazajac.io/live.json"     # the web server's, newest
+LIVE_URL = f"{election.site}/live.json"     # the web server's, newest
 
 
 def latest_live() -> dict | None:
@@ -458,6 +456,6 @@ def main() -> dict:
         if s.get("n"):
             print(f"  {name:10s} Brier {s['brier']:.4f}  log {s['log_loss']:.4f}  calls {s['calls']}")
     print(f"  {len(open_races)} races unresolved")
-    from midterms.pipeline import site_export
+    from elections.pipeline import site_export
     site_export.main()               # scorecard.json + phase for the site
     return out

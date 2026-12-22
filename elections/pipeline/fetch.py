@@ -2,7 +2,7 @@
 
 Every raw download lands under sources/ (gitignored, regenerable) and is
 recorded in sources/manifest.yaml with its URL, fetch time, byte count and
-SHA-256, so `midterms build` can stamp exact source provenance into
+SHA-256, so `elections build` can stamp exact source provenance into
 data/meta.yaml. Wikipedia pages additionally record their revision id: any
 number in data/ can be traced to a specific, permanent page revision.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import os
 import time
 from http.client import HTTPException
 from pathlib import Path
@@ -21,10 +22,13 @@ from urllib.request import Request, urlopen
 
 import yaml
 
-from midterms.paths import ROOT, SOURCES
+from elections.paths import ROOT, SOURCES
 
-# Wikimedia's user-agent policy asks for a contact URL; the repo is ours.
-UA = "MIDTERMS2026-pipeline/0.1 (+https://github.com/KaraZajac/MIDTERMS2026)"
+# Wikimedia's user-agent policy asks for a contact URL, and Wikipedia turns
+# away clients without one after a few dozen pages. Set ELECTIONS_CONTACT in
+# .env (the repository's address, once it is public) before a full pull.
+CONTACT = os.environ.get("ELECTIONS_CONTACT", "").strip()
+UA = "elections-pipeline/0.1" + (f" (+{CONTACT})" if CONTACT else "")
 MANIFEST = SOURCES / "manifest.yaml"
 
 

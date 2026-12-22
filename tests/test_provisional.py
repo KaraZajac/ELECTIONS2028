@@ -2,7 +2,7 @@
 
 import unittest
 
-from midterms.journal import score as S
+from elections.journal import score as S
 
 
 class TestProvisional(unittest.TestCase):

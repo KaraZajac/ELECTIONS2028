@@ -1,10 +1,10 @@
 """What each refresh changed: the site's "latest updates" feed.
 
-Every `midterms forecast` compares itself with the forecast it replaces —
+Every `elections forecast` compares itself with the forecast it replaces —
 the polls that entered an average, the races whose chances moved, the
 chambers — and, when anything changed, prepends an entry to
 data/forecast/changes.json (the last 96 entries: two days of half-hourly
-refreshes). `midterms export` publishes it as data/site/changes.json.
+refreshes). `elections export` publishes it as data/site/changes.json.
 
 Only the data changes after the freeze, so each entry is, in effect, a
 list of new polls (and ratings or nominees) and what they did.
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 
-from midterms.paths import FORECAST
+from elections.paths import FORECAST
 
 PATH = FORECAST / "changes.json"
 KEEP = 96

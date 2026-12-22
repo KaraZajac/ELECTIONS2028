@@ -1,7 +1,7 @@
 """Wikipedia pages via the MediaWiki action API, pinned by revision id.
 
 Wikipedia's editors maintain the most complete openly licensed (CC BY-SA
-4.0) compilation of 2026 race polling, expert ratings and candidate lists.
+4.0) compilation of race polling, expert ratings and candidate lists.
 Pages move fast in the last week of a campaign, so every fetch records the
 page's revision id in sources/manifest.yaml and data/meta.yaml; anyone can
 reproduce a build exactly with ?oldid=<revid>.
@@ -13,9 +13,9 @@ import json
 import re
 import time
 
-from midterms.paths import SOURCES
-from midterms.pipeline import fetch
-from midterms.pipeline.htmltable import Table, wikitables
+from elections.paths import SOURCES
+from elections.pipeline import fetch
+from elections.pipeline.htmltable import Table, wikitables
 
 API = "https://en.wikipedia.org/w/api.php"
 WIKI_DIR = SOURCES / "wikipedia"

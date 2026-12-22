@@ -21,7 +21,7 @@ import math
 import re
 from pathlib import Path
 
-from midterms.pipeline.xlsx import xlsx_rows
+from elections.pipeline.xlsx import xlsx_rows
 
 UNRATED = 0.7
 

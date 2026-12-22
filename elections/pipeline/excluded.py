@@ -8,7 +8,7 @@ from functools import lru_cache
 
 import yaml
 
-from midterms.paths import CURATED
+from elections.paths import CURATED
 
 PATH = CURATED / "excluded_pollsters.yaml"
 

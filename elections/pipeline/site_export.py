@@ -1,7 +1,7 @@
-"""`midterms export` — data/site/*.json, the contract the website reads.
+"""`elections export` — data/site/*.json, the contract the website reads.
 
-The schema is documented in docs/site-data.md and checked by `midterms
-verify`. Every forecast run rebuilds these files (and the refresh workflow
+The schema is documented in MIDTERMS2026's docs/site-data.md and checked by
+`elections verify`. Every forecast run rebuilds these files (and the refresh workflow
 commits them), so the site — which rebuilds from the committed files — is
 never more than one refresh behind. Every file is an object carrying
 `generated` (UTC ISO) and `asof`.
@@ -32,13 +32,14 @@ from collections import defaultdict
 
 import yaml
 
-from midterms.model.simulate import QUANTILES, REGIONS
-from midterms.paths import CURATED, DATA, FORECAST, RACES, SITE
-from midterms.pipeline.racepage import _norm
-from midterms.pipeline.states import STATES
+from elections.election import election
+from elections.model.simulate import QUANTILES, REGIONS
+from elections.paths import DATA, FORECAST, RACES, SITE
+from elections.pipeline.racepage import _norm
+from elections.pipeline.states import STATES
 
 VERSIONS = ("lite", "classic", "deluxe")
-DEADLINE = "2026-11-03T10:00:00Z"
+DEADLINE = election.deadline
 
 # A standard state tile grid (column, row) for tile maps / cartograms.
 TILE = {
@@ -53,18 +54,6 @@ TILE = {
     "SC": (8, 5),
     "OK": (4, 6), "LA": (5, 6), "MS": (6, 6), "AL": (7, 6), "GA": (8, 6),
     "HI": (0, 7), "TX": (4, 7), "FL": (9, 7),
-}
-# Maine counts ranked choices for Congress, not for governor: its constitution
-# asks a plurality there (its high court, 2017 and again in April 2026). Until
-# Nov 5 this marked governor:ME ranked-choice and left out ME-01 and ME-02.
-RULES = {
-    "senate:ME": "Ranked-choice voting",
-    "house:ME-01": "Ranked-choice voting", "house:ME-02": "Ranked-choice voting",
-    "senate:AK": "Top-four primary, ranked-choice general",
-    "governor:AK": "Top-four primary, ranked-choice general",
-    "house:AK-AL": "Top-four primary, ranked-choice general",
-    "senate:GA": "Majority required; runoff Dec 1 if no one clears 50%",
-    "governor:GA": "Majority required; runoff Dec 1 if no one clears 50%",
 }
 # Only URLs we are sure of; anything else falls back to the Wikipedia revision.
 SOURCE_URLS = {
@@ -157,21 +146,9 @@ def _chamber(fc: dict, name: str, cur: dict) -> dict:
     out["n_races"] = len(ids)
     out["competitive"] = sum(1 for rid in ids if 0.1 < head[rid]["p_d_side"] < 0.9)
     out["fixed"] = sum(1 for rid in ids if fc["races"][rid].get("fixed"))
-    if name == "house":
-        out.update({"seats": cur["house"]["seats"], "majority": cur["house"]["majority"],
-                    "seats_not_up": {}})
-    elif name == "senate":
-        s = cur["senate"]
-        out.update({"seats": 100, "majority": s["majority"], "tie_breaker": s["tie_breaker"],
-                    "seats_not_up": s["seats_not_up"], "caucus": s["caucus"],
-                    "note": "Democrats need 51 (Sanders and King caucus with them); Republicans "
-                            "need 50 with Vice President Vance's tiebreak. An independent who "
-                            "hasn't picked a caucus counts as neither ('unclear'); "
-                            "p_control_alt counts them with Democrats."})
-    else:
-        g = cur["governor"]
-        out.update({"seats": 50, "majority": g["majority"], "seats_not_up": g["seats_not_up"],
-                    "not_up": g["not_up"]})
+    c = cur[name]
+    out.update({"seats": c["seats"], "majority": c["majority"], "seats_not_up": c.get("seats_not_up") or {}})
+    out.update({k: c[k] for k in ("tie_breaker", "caucus", "note", "not_up") if k in c})
     return out
 
 
@@ -191,10 +168,10 @@ def summary(fc: dict, meta: dict, cur: dict, averages: list[dict], ph: str) -> d
                  "margin_raw": _r(_f(a["d"]) - _f(a["r"]), 2), "updated": a["updated"] or None,
                  "url": SOURCE_URLS.get(a["source"])}
                 for a in averages if a["race"] == "generic"]
-    from midterms.pipeline import cadence
+    from elections.pipeline import cadence
     nxt = cadence.next_run(datetime.datetime.now(datetime.timezone.utc))
     return {
-        "phase": ph, "election_day": "2026-11-03", "deadline": DEADLINE,
+        "phase": ph, "election_day": election.day, "deadline": DEADLINE,
         # when the refresh chain starts its next run (its data lands a few minutes later)
         "next_refresh": nxt.strftime("%Y-%m-%dT%H:%M:%SZ") if nxt else None,
         "n_sims": fc["n_sims"], "seed": fc["seed"], "headline": fc["headline"],
@@ -209,7 +186,7 @@ def summary(fc: dict, meta: dict, cur: dict, averages: list[dict], ph: str) -> d
             "popular_vote": {k: _r(v, 2) for k, v in head["popular_vote"].items()},
             "outside_averages": gen_avgs,
         },
-        "chambers": {c: _chamber(fc, c, cur) for c in ("house", "senate", "governor")},
+        "chambers": {c: _chamber(fc, c, cur) for c in cur},
         "joint": _joint(head["joint"]),
         "adjustments": {
             "population_shift": adj["population_shift"], "population_pairs": adj["population_pairs"],
@@ -261,6 +238,7 @@ def races(fc: dict, ratings: list[dict], averages: list[dict], finance: list[dic
                                      "url": (f"https://www.fec.gov/data/candidate/{f['fec_id']}/"
                                              if f["fec_id"] else None)}
     out = []
+    first = election.first_round
     for rid, m in fc["races"].items():
         row = race_rows.get(rid, {})
         det = fc["detail"].get(rid) or {}
@@ -305,8 +283,8 @@ def races(fc: dict, ratings: list[dict], averages: list[dict], finance: list[dic
                           "first_elected": row.get("first_elected") or None},
             "fixed": m.get("fixed") or None,
             "lean": _f(m.get("lean")),
-            "rules": RULES.get(rid) or (
-                "Majority-vote first round Nov 3; runoff Dec 12" if rid.startswith("house:LA-") else None),
+            "rules": election.race_notes.get(rid) or (
+                first["note"] if first and rid.startswith(first["races"]) else None),
             "ratings": rat.get(rid, {}),
             "inputs": {
                 "fundamentals": None if not F else {"mu": _r(F["mu"], 2), "sd": F["sd"], "parts": F["parts"]},
@@ -355,7 +333,7 @@ def history() -> list[dict]:
         row = {"generated": s["generated"], "asof": s["asof"], "snapshot": p.name,
                "ex_ante": s["generated"] < DEADLINE,
                "generic": _r(s["national"]["generic_ballot"]["margin"], 2)}
-        for c in ("house", "senate", "governor"):
+        for c in election.chambers:
             ch = v["chambers"][c]
             row[c] = {"p": _r(ch["p_control"].get("D", 0), 4), "p50": ch["d_seats_p50"],
                       "p10": ch["d_seats_p10"], "p90": ch["d_seats_p90"]}
@@ -376,7 +354,6 @@ def sim_params(fc: dict, cur: dict, race_rows: dict) -> dict:
             row["mu"] = {v: det["versions"][v]["mu"] for v in VERSIONS}
             row["sd"] = {v: det["versions"][v]["sd"] for v in VERSIONS}
         out.append(row)
-    s, g = cur["senate"], cur["governor"]
     return {
         "n_sims_reference": fc["n_sims"], "seed": fc["seed"],
         "national_mu": fc["national"]["environment"]["mu"],
@@ -385,17 +362,11 @@ def sim_params(fc: dict, cur: dict, race_rows: dict) -> dict:
                    "nu_race": p["shared"]["nu_race"],
                    "sd_chamber": {"house": p["house"]["translation_sd"]}, "floor_idio": 0.5},
         "regions": {k: v.split() for k, v in REGIONS.items()},
-        "chambers": {
-            "house": {"majority": cur["house"]["majority"], "seats_not_up": {}, "tie_breaker": None,
-                      "caucus": {}, "alt_caucus": None},
-            "senate": {"majority": s["majority"], "seats_not_up": s["seats_not_up"],
-                       "tie_breaker": s["tie_breaker"], "caucus": s["caucus"],
-                       "alt_caucus": {**s["caucus"], "IND": "D"}},
-            "governor": {"majority": g["majority"], "seats_not_up": g["seats_not_up"],
-                         "tie_breaker": None, "caucus": {}, "alt_caucus": None},
-        },
-        "reference": {v: {c: fc["versions"][v]["chambers"][c]["p_control"]
-                          for c in ("house", "senate", "governor")} for v in VERSIONS},
+        "chambers": {name: {"majority": c["majority"], "seats_not_up": c.get("seats_not_up") or {},
+                            "tie_breaker": c.get("tie_breaker"), "caucus": c.get("caucus") or {},
+                            "alt_caucus": {**c["caucus"], "IND": "D"} if c.get("caucus") else None}
+                     for name, c in cur.items()},
+        "reference": {v: {c: fc["versions"][v]["chambers"][c]["p_control"] for c in cur} for v in VERSIONS},
         "races": out,
     }
 
@@ -432,9 +403,9 @@ def main() -> None:
     fc = json.loads((FORECAST / "latest.json").read_text())
     ledger = json.loads((FORECAST / "ledger.json").read_text())
     meta = yaml.safe_load((DATA / "meta.yaml").read_text()) or {}
-    cur = yaml.safe_load((CURATED / "chambers.yaml").read_text())
+    cur = election.chambers
     averages = _csv(DATA / "averages.csv")
-    race_rows = {r["id"]: r for ch in ("house", "senate", "governor") for r in _csv(RACES / f"{ch}.csv")}
+    race_rows = {r["id"]: r for ch in cur for r in _csv(RACES / f"{ch}.csv")}
     revs = (meta.get("sources") or {}).get("wikipedia_revisions", {})
     sc_path = DATA / "scorecard.yaml"
     scorecard = yaml.safe_load(sc_path.read_text()) if sc_path.exists() else None
@@ -454,7 +425,7 @@ def main() -> None:
                                  for p in ledger["ledgers"].get("generic", [])],
                        "outside_averages": summary(fc, meta, cur, averages, ph)["national"]["outside_averages"]})
     w("history.json", {"snapshots": history()})
-    from midterms.model import changes
+    from elections.model import changes
     w("changes.json", {"basis": "each refresh against the one before; p = P(D-side wins), "
                                 "chambers = P(Democratic control), headline version",
                        "entries": changes.load()["entries"]})
@@ -463,7 +434,7 @@ def main() -> None:
     if scorecard:
         w("scorecard.json", scorecard)
     w("meta.json", {
-        "phase": ph, "exported": now, "deadline": DEADLINE, "election_day": "2026-11-03",
+        "phase": ph, "exported": now, "deadline": DEADLINE, "election_day": election.day,
         "counts": meta.get("counts", {}), "sources_digest": meta.get("sources_digest"),
         "quantiles": [f"q{k:02d}" for k in QUANTILES],
         "wikipedia": [{"title": t, "revid": r, "url": f"https://en.wikipedia.org/w/index.php?oldid={r}"}
@@ -472,8 +443,8 @@ def main() -> None:
                         "region": next(k for k, v in REGIONS.items() if st in v.split())}
                    for st, name in STATES.items()},
         "license": {"code": "MIT", "data": "CC BY-SA 4.0"},
-        "repo": "https://github.com/KaraZajac/MIDTERMS2026",
-        "site": "https://midterms.karazajac.io",
+        "repo": election.repo,
+        "site": election.site,
         "attribution": [
             "Race pages, polls and ratings: Wikipedia contributors (CC BY-SA 4.0)",
             "Polls missing from Wikipedia's tables: VoteHub (votehub.com, CC BY 4.0)",

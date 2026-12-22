@@ -1,22 +1,24 @@
-"""Partisan lean of every district (2026 lines) and state.
+"""Partisan lean of every district (this election's lines) and state.
 
 lean = w * (district 2024 two-party margin - national 2024)
      + (1 - w) * (district 2020 two-party margin - national 2020),  w = 0.75
 
 (the 75/25 weighting Cook uses for its 2025 PVI; two-party margins in
-points, D minus R). Where a district has no 2020 figure on its 2026 lines,
+points, D minus R). Where a district has no 2020 figure on its new lines,
 lean is 2024-only and flagged.
 
 Sources, in order of preference:
   2024, all 435 districts   The Downballot, presidential results by
-                            congressional district on the 2026 lines
+                            congressional district on this election's
+                            lines (the definition's lean.lines)
   2020, unchanged lines     the same sheet
-  2020, redrawn but some    The Downballot's 2024-lines sheet, for districts
-    districts unchanged     whose 2024 votes are identical on both maps
+  2020, redrawn but some    The Downballot's sheet on the previous lines
+    districts unchanged     (lean.before), for districts whose 2024 votes
+                            are identical on both maps
   2020, the rest            Dave's Redistricting App block-level 2020
                             presidential votes (VEST) aggregated to the
-                            2026 districts with the Census Bureau's
-                            120th-Congress block equivalency file
+                            new districts with the Census Bureau's block
+                            equivalency file for that Congress
 
 The Downballot asks that its spreadsheets not be reproduced wholesale, so
 raw copies stay in sources/ (gitignored); data/ carries only the derived
@@ -30,19 +32,22 @@ import io
 import zipfile
 from collections import defaultdict
 
-from midterms.paths import SOURCES
-from midterms.pipeline import fetch
+from elections.election import election
+from elections.paths import SOURCES
+from elections.pipeline import fetch
 
-DB_2026 = ("https://docs.google.com/spreadsheets/d/1eZfaFI-c-PFOoKx1-zZA2MP0_dxRq_LVK0re3BOQqy0/"
-           "export?format=csv&gid=1491069057")
-DB_2024 = ("https://docs.google.com/spreadsheets/d/1ng1i_Dm_RMDnEvauH44pgE6JCUsapcuu8F2pCfeLWFo/"
-           "export?format=csv&gid=1491069057")
-BEF = ("https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/"
-       "120-congressional-district-befs/cd120.zip")
+LINES, BEFORE = (f"{election.lean[k]['id']}-lines" for k in ("lines", "before"))      # '2026-lines'
+SHEET, SHEET_BEFORE = (SOURCES / "lean" / f"downballot-{k}.csv" for k in (LINES, BEFORE))
+CD = f"cd{election.lean['congress']}"
 DRA = "https://data.dra2020.net/file/dra-block-data/Election_Data_Block_{st}.v07.zip"
-REDRAWN = ["AL", "CA", "FL", "LA", "NC", "OH", "TN", "TX", "UT"]
-FIPS = {"AL": "01", "CA": "06", "FL": "12", "LA": "22", "NC": "37", "OH": "39",
-        "TN": "47", "TX": "48", "UT": "49"}
+REDRAWN = election.lean["redrawn"]
+FIPS = {"AL": "01", "AK": "02", "AZ": "04", "AR": "05", "CA": "06", "CO": "08", "CT": "09", "DE": "10",
+        "FL": "12", "GA": "13", "HI": "15", "ID": "16", "IL": "17", "IN": "18", "IA": "19", "KS": "20",
+        "KY": "21", "LA": "22", "ME": "23", "MD": "24", "MA": "25", "MI": "26", "MN": "27", "MS": "28",
+        "MO": "29", "MT": "30", "NE": "31", "NV": "32", "NH": "33", "NJ": "34", "NM": "35", "NY": "36",
+        "NC": "37", "ND": "38", "OH": "39", "OK": "40", "OR": "41", "PA": "42", "RI": "44", "SC": "45",
+        "SD": "46", "TN": "47", "TX": "48", "UT": "49", "VT": "50", "VA": "51", "WA": "53", "WV": "54",
+        "WI": "55", "WY": "56"}
 
 # National presidential popular vote (two-party), FEC official results
 NATIONAL = {2024: (75_017_613, 77_302_580), 2020: (81_283_501, 74_223_975)}
@@ -60,11 +65,9 @@ def national_margin(year: int) -> float:
 
 def pull(force: bool = False) -> None:
     print("lean: presidential results by district")
-    fetch.fetch_to("downballot-pres-by-cd-2026-lines", DB_2026, "lean/downballot-2026-lines.csv",
-                   force=force)
-    fetch.fetch_to("downballot-pres-by-cd-2024-lines", DB_2024, "lean/downballot-2024-lines.csv",
-                   force=force)
-    fetch.fetch_to("census-cd120-bef", BEF, "blocks/cd120.zip", force=force)
+    for key, lines, path in (("lines", LINES, SHEET), ("before", BEFORE, SHEET_BEFORE)):
+        fetch.fetch_to(f"downballot-pres-by-cd-{lines}", election.lean[key]["url"], f"lean/{path.name}", force=force)
+    fetch.fetch_to(f"census-{CD}-bef", election.lean["blocks"], f"blocks/{CD}.zip", force=force)
     for st in REDRAWN:
         fetch.fetch_to(f"dra-blocks-{st}", DRA.format(st=st), f"blocks/dra-{st}.zip", force=force)
 
@@ -96,14 +99,14 @@ def read_downballot(path) -> dict:
 
 def aggregate_blocks(states: list[str]) -> dict:
     """district -> {'d20','r20','d24','r24'} from DRA block data + the BEF."""
-    bef = SOURCES / "blocks" / "cd120.zip"
+    bef = SOURCES / "blocks" / f"{CD}.zip"
     want = {FIPS[s]: s for s in states}
     blk2cd: dict[str, str] = {}
     with zipfile.ZipFile(bef) as z:
         names = z.namelist()
         for fips, st in want.items():
             # one file per state (CD120_48.txt); fall back to the national file
-            name = next((n for n in names if n.endswith(f"CD120_{fips}.txt")), None) or \
+            name = next((n for n in names if n.endswith(f"{CD.upper()}_{fips}.txt")), None) or \
                 next(n for n in names if "national" in n.lower())
             with z.open(name) as f:
                 t = io.TextIOWrapper(f, encoding="utf-8")
@@ -136,24 +139,23 @@ def aggregate_blocks(states: list[str]) -> dict:
 
 def build() -> tuple[dict, dict]:
     """(district rows, state rows) keyed 'TX-28' / 'TX'."""
-    db26 = read_downballot(SOURCES / "lean" / "downballot-2026-lines.csv")
-    db24 = read_downballot(SOURCES / "lean" / "downballot-2024-lines.csv")
-    if len(db26) != 435:
-        raise SystemExit(f"downballot 2026-lines sheet: {len(db26)} districts, want 435")
-    need_blocks = sorted({cd.split("-")[0] for cd, v in db26.items() if v["d20"] is None})
+    now, before = read_downballot(SHEET), read_downballot(SHEET_BEFORE)
+    if len(now) != 435:
+        raise SystemExit(f"downballot {LINES} sheet: {len(now)} districts, want 435")
+    need_blocks = sorted({cd.split("-")[0] for cd, v in now.items() if v["d20"] is None})
     have_blocks = all((SOURCES / "blocks" / f"dra-{st}.zip").exists() for st in need_blocks) \
-        and (SOURCES / "blocks" / "cd120.zip").exists()
+        and (SOURCES / "blocks" / f"{CD}.zip").exists()
     blocks = aggregate_blocks(need_blocks) if (need_blocks and have_blocks) else {}
     n24, n20 = national_margin(2024), national_margin(2020)
     rows = {}
-    for cd, v in sorted(db26.items()):
+    for cd, v in sorted(now.items()):
         m24 = two_party(v["d24"], v["r24"])
-        src20 = "downballot-2026-lines"
+        src20 = f"downballot-{LINES}"
         d20, r20 = v["d20"], v["r20"]
         if d20 is None:
-            old = db24.get(cd)
+            old = before.get(cd)
             if old and (old["d24"], old["r24"]) == (v["d24"], v["r24"]) and old["d20"]:
-                d20, r20, src20 = old["d20"], old["r20"], "downballot-2024-lines (unchanged)"
+                d20, r20, src20 = old["d20"], old["r20"], f"downballot-{BEFORE} (unchanged)"
             elif cd in blocks:
                 d20, r20, src20 = blocks[cd]["d20"], blocks[cd]["r20"], "dra-blocks"
             else:

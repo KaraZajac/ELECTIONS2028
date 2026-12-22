@@ -111,7 +111,7 @@ def _t(rng: np.random.Generator, nu: float, size) -> np.ndarray:
 
 
 def simulate(races: list[Race], shared: Shared, chambers: dict[str, Chamber], *,
-             n_sims: int = 40_000, seed: int = 20261103, chunk: int = 5_000,
+             n_sims: int = 40_000, seed: int, chunk: int = 5_000,
              keep_hist: bool = True) -> dict:
     rng = np.random.default_rng(seed)
     R = len(races)

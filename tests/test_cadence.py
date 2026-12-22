@@ -3,7 +3,7 @@
 import datetime as dt
 import unittest
 
-from midterms.pipeline import cadence as C
+from elections.pipeline import cadence as C
 
 
 def t(s):

@@ -1,0 +1,92 @@
+# The 2026 midterms as MIDTERMS2026 forecast them. This is here to check the
+# code against: with it, `make reproduce` has to give back the forecast sealed
+# on 2026-11-03, digit for digit. Every line is MIDTERMS2026's own.
+
+# data/2026/ is what that forecast was made from, so nothing may rebuild it.
+frozen: true
+
+name: 2026 U.S. midterm elections
+model: midterms2026-0.1
+site: https://midterms.karazajac.io
+repo: https://github.com/KaraZajac/MIDTERMS2026
+
+day: "2026-11-03"
+# The first polls open (5 a.m. Eastern). Nothing generated later can be the
+# forecast of record.
+deadline: "2026-11-03T10:00:00Z"
+
+chambers:
+  house:
+    seats: 435
+    majority: 218
+
+  # 119th Congress: 53 R / 45 D / 2 I (Sanders VT, King ME, who caucus with
+  # Democrats). Up: the 33 Class 2 seats (20 R, 13 D) and two R-held specials
+  # (Ohio: Husted, appointed for Vance's seat; Florida: Moody, for Rubio's),
+  # so 35 races, 22 R / 13 D. The Vice President (JD Vance, R) breaks ties:
+  # Democrats need 51 seats, Republicans 50.
+  senate:
+    seats: 100
+    majority: 51
+    tie_breaker: R
+    seats_not_up: {R: 31, D: 32, I: 2}
+    caucus: {I: D}
+    up: [AL, AK, AR, CO, DE, GA, ID, IL, IA, KS, KY, LA, ME, MA, MI, MN, MS,
+         MT, NE, NH, NJ, NM, NC, OK, OR, RI, SC, SD, TN, TX, VA, WV, WY]
+    specials: [OH, FL]
+    note: >-
+      Democrats need 51 (Sanders and King caucus with them); Republicans need
+      50 with Vice President Vance's tiebreak. An independent who hasn't picked
+      a caucus counts as neither ('unclear'); p_control_alt counts them with
+      Democrats.
+
+  # 36 races. New Jersey (Sherrill) and Virginia (Spanberger) voted in 2025.
+  governor:
+    seats: 50
+    majority: 26
+    seats_not_up: {D: 6, R: 8}
+    not_up: {DE: D, IN: R, KY: D, LA: R, MS: R, MO: R, MT: R, NJ: D, NC: D,
+             ND: R, UT: R, VA: D, WA: D, WV: R}
+    up: [AL, AK, AZ, AR, CA, CO, CT, FL, GA, HI, ID, IL, IA, KS, ME, MD, MA, MI,
+         MN, NE, NV, NH, NM, NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, VT, WI, WY]
+
+# Everywhere else the most votes on Election Day wins.
+voting:
+  ranked_choice: [AK, ME]
+  # Maine ranks choices for Congress, not for governor: its constitution asks
+  # for a plurality there (its high court, 2017 and again in April 2026).
+  plurality: ["governor:ME"]
+  majority: [GA]
+  # Louisiana's House: every candidate on one ballot on Nov 3; a majority
+  # wins, else the top two meet again.
+  first_round:
+    races: "house:LA-"
+    runoff: "2026-12-12"
+    note: Majority-vote first round Nov 3; runoff Dec 12
+  notes:
+    "senate:ME": Ranked-choice voting
+    "house:ME-01": Ranked-choice voting
+    "house:ME-02": Ranked-choice voting
+    "senate:AK": Top-four primary, ranked-choice general
+    "governor:AK": Top-four primary, ranked-choice general
+    "house:AK-AL": Top-four primary, ranked-choice general
+    "senate:GA": Majority required; runoff Dec 1 if no one clears 50%
+    "governor:GA": Majority required; runoff Dec 1 if no one clears 50%
+
+pages:
+  # Until Nov 13, 2026 the generic-ballot list was "Template:2026 United States
+  # elections/polling"; Wikipedia merged it here, with its revisions, including
+  # 1383518721, the one the forecast of record used.
+  generic_ballot: 2026 United States elections polling
+  # states whose House races Wikipedia splits across several pages
+  house_split:
+    CA: ["(districts 1–26)", "(districts 27–52)"]
+
+# Presidential results by district (The Downballot), for partisan lean.
+lean:
+  lines: {id: 2026, url: "https://docs.google.com/spreadsheets/d/1eZfaFI-c-PFOoKx1-zZA2MP0_dxRq_LVK0re3BOQqy0/export?format=csv&gid=1491069057"}
+  before: {id: 2024, url: "https://docs.google.com/spreadsheets/d/1ng1i_Dm_RMDnEvauH44pgE6JCUsapcuu8F2pCfeLWFo/export?format=csv&gid=1491069057"}
+  # redrawn since: their 2020 results come from block data on the new lines
+  redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
+  congress: 120
+  blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip

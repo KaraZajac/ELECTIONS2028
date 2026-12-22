@@ -1,7 +1,7 @@
 [project]
-name = "midterms2026"
+name = "elections2028"
 version = "0.1.0"
-description = "An open, FiveThirtyEight-style forecast of the 2026 U.S. midterm elections: polls, fundamentals and expert ratings combined into correlated simulations of the House, Senate and governorships, timestamped before Election Day and scored after."
+description = "An open forecast of the 2028 U.S. elections, by the code that forecast the 2026 midterms: polls, fundamentals and expert ratings combined into correlated simulations, sealed before Election Day and scored after."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -13,11 +13,11 @@ dependencies = ["pyyaml>=6.0", "numpy>=1.26"]
 analysis = ["pandas>=2.0", "matplotlib>=3.8"]
 
 [project.scripts]
-midterms = "midterms.cli:main"
+elections = "elections.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["midterms*"]
+include = ["elections*"]

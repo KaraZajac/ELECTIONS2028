@@ -1,11 +1,11 @@
-"""`midterms build` — sources/ -> data/.
+"""`elections build` — sources/<id>/ -> data/<id>/ (one election's; see paths.py).
 
 Writes (all committed; derived data, CC BY-SA 4.0 — see DATA-RIGHTS.md):
 
   data/races/house.csv       435 districts: nominees, D-side/R-side, incumbency,
                              fixed outcomes, 2024/2020 presidential margins, lean
-  data/races/senate.csv      35 races (33 Class 2 + OH, FL specials)
-  data/races/governor.csv    36 races
+  data/races/senate.csv      the seats up, specials included
+  data/races/governor.csv    the governorships up
   data/polls/races.csv       every general-election head-to-head poll, as
                              D-side / R-side shares, with page + revision
                              (plus VoteHub's polls Wikipedia lacks:
@@ -34,11 +34,12 @@ from collections import Counter
 
 import yaml
 
-from midterms.model import pollsters as PQ
-from midterms.paths import DATA, POLLS, RACES, SOURCES
-from midterms.pipeline import excluded, fetch, finance, lean, races, states, votehub, wiki
-from midterms.pipeline import wikipolls as wp
-from midterms.pipeline.htmltable import extract_tables, references
+from elections.election import election
+from elections.model import pollsters as PQ
+from elections.paths import DATA, POLLS, RACES, SOURCES
+from elections.pipeline import excluded, fetch, finance, lean, races, states, votehub, wiki
+from elections.pipeline import wikipolls as wp
+from elections.pipeline.htmltable import extract_tables, references
 
 RACE_COLS = ["id", "chamber", "state", "label", "incumbent", "inc_party", "inc_running",
              "first_elected", "d_cand", "d_side", "r_cand", "r_side", "others", "fixed",
@@ -97,7 +98,7 @@ def generic_polls() -> tuple[list[dict], dict]:
         if not wp.is_poll_table(t):
             continue
         ys = re.findall(r"(20\d\d)", t.heading)
-        year = int(ys[-1]) if ys else 2026
+        year = int(ys[-1]) if ys else election.year
         for row in wp.rows(t, year):
             a = row["answers"]
             dk = next((k for k in a if k.lower().startswith("democ")), None)
@@ -153,7 +154,7 @@ def generic_averages() -> list[dict]:
     for t in tables:
         if not wp.is_average_table(t):
             continue
-        for a in wp.averages(t, 2026):
+        for a in wp.averages(t, election.year):
             dk = next((k for k in a["answers"] if k.lower().startswith("democ")), None)
             rk = next((k for k in a["answers"] if k.lower().startswith("republ")), None)
             if dk and rk and a["source"].lower() != "average":
@@ -169,7 +170,7 @@ RAW_RATINGS = {"silver-bulletin-ratings": SOURCES / "pollsters" / "silver-bullet
 
 def pollster_ratings() -> tuple[list[dict], dict]:
     """The pollster ratings table and its provenance. Rebuilt from the raw
-    files when `midterms pull --only pollsters` has fetched both, else the
+    files when `elections pull --only pollsters` has fetched both, else the
     committed data/pollster_ratings/ copy: Silver Bulletin put its file
     behind a login on Nov 1, 2026, and the frozen model's poll weights
     must not depend on a download."""
@@ -184,7 +185,7 @@ def pollster_ratings() -> tuple[list[dict], dict]:
         return rows, prov
     if not (RATINGS_DIR / "ratings.csv").exists():
         raise SystemExit("no pollster ratings and no data/pollster_ratings/ — "
-                         "run `midterms pull --only pollsters`")
+                         "run `elections pull --only pollsters`")
     prov = yaml.safe_load((RATINGS_DIR / "sources.yaml").read_text()) or {}
     return PQ.read_rating_rows(RATINGS_DIR / "ratings.csv"), prov
 
@@ -220,7 +221,7 @@ def keep_provenance(files: dict, vh_info: dict, before: dict, fec_reused: bool) 
     old = src.get("files") or {}
     vh_reused = str(vh_info.get("basis", "")).startswith("carried over")
     files = dict(files)
-    for key, reused in (("fec-webl26", fec_reused), ("votehub-polls", vh_reused)):
+    for key, reused in ((finance.KEY, fec_reused), ("votehub-polls", vh_reused)):
         if reused and key in old:
             files[key] = old[key]
     if vh_reused:
@@ -240,8 +241,7 @@ def lean_tables() -> tuple[dict, dict]:
     """Recompute lean when its raw sources are present (writing the derived
     tables to data/lean/), else reuse the committed derived tables — so CI
     refreshes never need the ~125 MB of block files."""
-    raw = SOURCES / "lean" / "downballot-2026-lines.csv"
-    if raw.exists():
+    if lean.SHEET.exists():
         dist, st = lean.build()
         _write(LEAN_DIR / "districts.csv", [{"id": k, **v} for k, v in dist.items()], LEAN_COLS)
         _write(LEAN_DIR / "states.csv", [{"id": k, **v} for k, v in st.items()],
@@ -249,11 +249,11 @@ def lean_tables() -> tuple[dict, dict]:
         files = fetch.load_manifest().get("files", {})
         prov = {k: {"url": v["url"], "fetched": v["fetched"], "sha256": v["sha256"]}
                 for k, v in files.items()
-                if k.startswith(("downballot-pres-by-cd", "census-cd120", "dra-blocks"))}
+                if k.startswith(("downballot-pres-by-cd", "census-cd", "dra-blocks"))}
         (LEAN_DIR / "sources.yaml").write_text(yaml.safe_dump(prov, sort_keys=True))
         return dist, st
     if not (LEAN_DIR / "districts.csv").exists():
-        raise SystemExit("no lean sources and no data/lean/ — run `midterms pull --only lean`")
+        raise SystemExit("no lean sources and no data/lean/ — run `elections pull --only lean`")
     with open(LEAN_DIR / "districts.csv", newline="") as f:
         dist = {r.pop("id"): r for r in csv.DictReader(f)}
     with open(LEAN_DIR / "states.csv", newline="") as f:
@@ -266,7 +266,7 @@ def lean_tables() -> tuple[dict, dict]:
 def main() -> None:
     m = fetch.load_manifest()
     if not m.get("files"):
-        raise SystemExit("sources/ is empty — run `midterms pull` first")
+        raise SystemExit(f"{fetch.shown(SOURCES)}/ is empty — run `elections pull` first")
     print("build: races")
     house, statewide = [], []
     for rid, ch, title in states.race_pages():
@@ -302,7 +302,7 @@ def main() -> None:
 
     print("build: finance (FEC individual contributions)")
     carried = None
-    if (SOURCES / "fec" / "webl26.zip").exists():
+    if finance.PATH.exists():
         fec_idx = finance.index(finance.load())
     else:
         # no download this run (after the deadline only Wikipedia is pulled;
@@ -352,9 +352,7 @@ def main() -> None:
     names = {p["pollster"] for p in poll_rows + gen_rows}
     quality = PQ.quality_table(names, ratings_db)
 
-    by_ch = {"house": [r["race"] for r in house],
-             "senate": [r["race"] for r in statewide if r["race"]["chamber"] == "senate"],
-             "governor": [r["race"] for r in statewide if r["race"]["chamber"] == "governor"]}
+    by_ch = {ch: [r["race"] for r in house + statewide if r["race"]["chamber"] == ch] for ch in election.chambers}
     for ch, rows in by_ch.items():
         _write(RACES / f"{ch}.csv", rows, RACE_COLS)
     _write(POLLS / "races.csv", poll_rows, POLL_COLS)
@@ -370,7 +368,7 @@ def main() -> None:
     # the forecast's own pages; historical pages (backtests) carry their
     # revisions in data/backtest_*.yaml instead
     wiki_revs = {k.split(":", 1)[1]: v.get("revid") for k, v in files.items()
-                 if k.startswith("wikipedia:") and "2026" in k}
+                 if k.startswith("wikipedia:") and str(election.year) in k}
     wiki_revs.update(gen_revs)          # a carried-over generic ballot names its page
     other = {k: {"url": v["url"], "fetched": v["fetched"], "sha256": v["sha256"]}
              for k, v in files.items() if not k.startswith("wikipedia:") and k not in RAW_RATINGS}
@@ -382,13 +380,12 @@ def main() -> None:
     latest_poll = max([p["end"] for p in poll_rows + gen_rows] or [""])
     meta = {
         "generated": fetch.now_utc(),
-        "generator": "python3 -m midterms build",
+        "generator": "python3 -m elections build",
         "asof": datetime.date.today().isoformat(),
-        "election_day": "2026-11-03",
+        "election_day": election.day,
         "sources_digest": digest,
         "counts": {
-            "house_races": len(by_ch["house"]), "senate_races": len(by_ch["senate"]),
-            "governor_races": len(by_ch["governor"]),
+            **{f"{ch}_races": len(rows) for ch, rows in by_ch.items()},
             "fixed": dict(Counter(f"{r['chamber']}:{r['fixed']}" for rs in by_ch.values()
                                   for r in rs if r["fixed"])),
             "race_polls": len(poll_rows), "votehub_polls": len(vh_rows),
@@ -409,7 +406,7 @@ def main() -> None:
     }
     (DATA / "meta.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True))
     c = meta["counts"]
-    print(f"✓ build: {c['house_races']} House / {c['senate_races']} Senate / {c['governor_races']} governor races; "
+    print(f"✓ build: {', '.join(f'{len(rows)} {ch}' for ch, rows in by_ch.items())} races; "
           f"{c['race_polls']} race polls in {c['polled_races']} races, {c['generic_polls']} generic-ballot polls; "
           f"{c['ratings']} ratings; FEC matched {c['finance_matched']}/{c['finance_rows']}; "
           f"pollsters rated {c['pollsters_rated']}/{c['pollsters']}")

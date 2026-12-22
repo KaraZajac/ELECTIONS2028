@@ -2,8 +2,8 @@
 
 import unittest
 
-from midterms.model import polls as P
-from midterms.model.simulate import Chamber, Race, Shared, simulate
+from elections.model import polls as P
+from elections.model.simulate import Chamber, Race, Shared, simulate
 
 
 def poll(race, who, end, margin, **kw):

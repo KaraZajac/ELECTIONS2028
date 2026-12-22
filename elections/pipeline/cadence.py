@@ -1,27 +1,27 @@
 """When the refresh runs, and what each run does.
 
-GitHub's scheduler runs cron jobs late or not at all under load: on Nov 1
-it skipped the 06:17 UTC slot, ran 12:17 at 13:30 and ran 18:17 at 22:05.
+GitHub's scheduler runs cron jobs late or not at all under load: on Nov 1,
+2026 it skipped the 06:17 UTC slot, ran 12:17 at 13:30 and ran 18:17 at 22:05.
 So the refresh (.github/workflows/refresh.yml) keeps its own clock: every
 run ends by dispatching the next one at its phase's cadence, and the cron
 entries are only a watchdog that restarts the chain if it ever breaks.
 
     phase      from (UTC)           every   the run
     forecast   now                  30 min  pull, build, forecast + snapshot
-    hold       Nov 3 09:30          —       nothing: every snapshot that can
+    hold       deadline − 30 min    —       nothing: every snapshot that can
                                             be the record is committed
                                             before polls open
-    score      Nov 3 10:00          60 min  pull, build, score (no results
+    score      the deadline         60 min  pull, build, score (no results
                                             yet; seals the forecast of record)
-    results    Nov 3 23:00          10 min  live results and calls (civicAPI),
+    results    Election Day 23:00   10 min  live results and calls (civicAPI),
                                             and Wikipedia's results boxes (pull,
                                             build, score): the cross-check
-    counting   Nov 4 14:00          30 min  the same, slower
-    late       Nov 6 00:00          60 min
-    done       Nov 10 00:00         —       the chain stops; the six-hourly
+    counting   day 1, 14:00         30 min  the same, slower
+    late       day 3, 00:00         60 min
+    done       day 7, 00:00         —       the chain stops; the six-hourly
                                             cron keeps scoring (runoffs, recounts)
 
-    midterms cadence [--event E] [--run-id N] [--runs runs.json]
+    elections cadence [--event E] [--run-id N] [--runs runs.json]
         prints phase=, work=, full=, chain=, next= lines for $GITHUB_OUTPUT
 """
 
@@ -31,6 +31,8 @@ import datetime as dt
 import json
 from pathlib import Path
 
+from elections.election import election
+
 UTC = dt.timezone.utc
 
 
@@ -38,16 +40,21 @@ def _t(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-DEADLINE = _t("2026-11-03T10:00:00Z")
+def _after(days: int, hour: int) -> dt.datetime:
+    """This many days after Election Day, at this hour (UTC)."""
+    return _t(f"{election.day}T00:00:00Z") + dt.timedelta(days=days, hours=hour)
+
+
+DEADLINE = _t(election.deadline)
 # (starts, phase, every minutes, minute offset of the slots)
 PHASES = [
     (None, "forecast", 30, 7),
-    (_t("2026-11-03T09:30:00Z"), "hold", None, None),
+    (DEADLINE - dt.timedelta(minutes=30), "hold", None, None),
     (DEADLINE, "score", 60, 7),
-    (_t("2026-11-03T23:00:00Z"), "results", 10, 2),
-    (_t("2026-11-04T14:00:00Z"), "counting", 30, 7),
-    (_t("2026-11-06T00:00:00Z"), "late", 60, 7),
-    (_t("2026-11-10T00:00:00Z"), "done", None, None),
+    (_after(0, 23), "results", 10, 2),
+    (_after(1, 14), "counting", 30, 7),
+    (_after(3, 0), "late", 60, 7),
+    (_after(7, 0), "done", None, None),
 ]
 LIVE = {"results", "counting", "late"}      # civicAPI results are pulled every run
 FULL_EVERY = 10                             # ... and Wikipedia + scoring this often

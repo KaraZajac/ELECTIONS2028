@@ -1,4 +1,4 @@
-"""County results for the statewide races (midterms/pipeline/counties.py)."""
+"""County results for the statewide races (elections/pipeline/counties.py)."""
 
 import json
 import os
@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from midterms.pipeline import civic, counties
+from elections.pipeline import civic, counties
 
 
 def row(st, d, r):
