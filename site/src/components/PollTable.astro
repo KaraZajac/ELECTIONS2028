@@ -1,0 +1,31 @@
+---
+// A list of primary polls. `filter` adds what scripts/polls.js filters on.
+import { STATES, fmtSpan, surname, num } from "../lib/format.js";
+
+interface Props { polls: any[]; filter?: boolean }
+const { polls, filter = false } = Astro.props;
+const VOTERS: Record<string, string> = { LV: "likely voters", RV: "registered voters", A: "adults" };
+---
+
+<div class="table-scroll">
+  <table class="data polls">
+    <thead><tr><th>Dates</th><th>Pollster</th>{filter && <th>Party</th>}<th>Where</th><th class="num">Sample</th><th>Result</th></tr></thead>
+    <tbody>
+      {polls.map((q) => (
+        <tr {...(filter && { "data-party": q.party, "data-place": q.place, "data-text": `${q.pollster} ${q.shares.map((s: any) => s[0]).join(" ")}`.toLowerCase() })}>
+          <td class="nowrap">{fmtSpan(q.start, q.end)}</td>
+          <td>{q.url ? <a href={q.url} rel="nofollow noopener">{q.pollster}</a> : q.pollster}</td>
+          {filter && <td><span class={`chip ${q.party.toLowerCase()}3`}>{q.party}</span></td>}
+          <td class="nowrap">{q.place === "US" ? "National" : STATES[q.place]}</td>
+          <td class="num"><span data-tip-value={VOTERS[q.population]}>{q.n ? num(q.n) : "—"} {q.population}</span></td>
+          <td>{q.shares.slice(0, 6).map(([n, v]: any) => `${surname(n)} ${Math.round(v)}`).join(", ")}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .polls td:last-child { min-width: 17em; }
+  .polls td:nth-child(2) { min-width: 9em; }
+</style>

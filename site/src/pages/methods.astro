@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import { Content as Method } from "../../../docs/method.md";
+import { primaries } from "../lib/data.js";
+import { ODDS } from "../lib/primaries.js";
+import { pct } from "../lib/format.js";
+
+const { tests, state_test: st } = primaries();
+const when = [["d90", "90 days before voting"], ["eve", "The day before the first vote"], ["before_super", "The day before Super Tuesday"], ["after_super", "After Super Tuesday"]];
+const mean = (k: string) => tests.reduce((n: number, t: any) => n + t[k], 0) / tests.length;
+---
+
+<Base title="Methods" description="How ELECTIONS2028 works: the primary model and how it did on seven past races, the electoral map, and what isn't here yet.">
+  <p class="eyebrow">Methods</p>
+  <article class="prose method">
+    <Method />
+  </article>
+
+  {ODDS && (
+    <section class="section" id="tests">
+      <h2>The test, race by race</h2>
+      <p class="section-note">
+        The chance the model gave the person who became the nominee, in the seven open races since 2008. It should be high, and rise
+        as states vote.
+      </p>
+      <div class="table-scroll">
+        <table class="data tests">
+          <thead><tr><th>Race</th><th>Nominee</th>{when.map(([, w]) => <th class="num">{w}</th>)}</tr></thead>
+          <tbody>
+            {tests.map((t: any) => (
+              <tr>
+                <td class="nowrap">{t.year} {t.party === "D" ? "Democrats" : "Republicans"}</td>
+                <td>{t.nominee}</td>
+                {when.map(([k]) => <td class="num"><span class="meter" style={`--p:${(t[k] * 100).toFixed(0)}%`}>{pct(t[k])}</span></td>)}
+              </tr>
+            ))}
+            <tr class="mean"><td colspan="2">Average</td>{when.map(([k]) => <td class="num">{pct(mean(k))}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section-note" style="margin-top:14px">
+        State by state, on the day before each vote, it picked the winner in {pct(st.right)} of {st.n} contests; the leader in national polls won{" "}
+        {pct(st.national_leader_right)}. {st.favorites.slice(1).map((f: any, i: number) => <>{i > 0 && " "}Favorites it gave {f.said.replace("-", "–")} won {pct(f.happened)}.</>)}
+      </p>
+    </section>
+  )}
+</Base>
+
+<style>
+  .method :global(h1) { margin-bottom: 0.6em; }
+  .tests th.num { white-space: normal; min-width: 7.5em; vertical-align: bottom; }
+  .meter { display: inline-block; min-width: 4.4em; padding: 1px 7px; border-radius: 5px; background: linear-gradient(90deg, var(--accent-wash) var(--p), transparent var(--p)); }
+  .mean td { font-weight: 650; color: var(--ink-strong); }
+</style>

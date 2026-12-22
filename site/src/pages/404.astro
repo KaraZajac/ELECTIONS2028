@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/format.js";
+---
+
+<Base title="Page not found" description="There is no page at this address.">
+  <section class="page-head" style="padding:40px 0 20px">
+    <p class="eyebrow">404</p>
+    <h1>There's nothing at this address</h1>
+    <p class="lede">The page may have moved, or the link may have a typo.</p>
+    <p><a class="btn primary" href={url("/")}>Go to the overview</a></p>
+  </section>
+</Base>

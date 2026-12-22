@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import { meta } from "../lib/data.js";
+import { fmtStamp } from "../lib/format.js";
+
+const m = meta();
+const REPO = m.repo;
+const raw = (p: string) => `${REPO}/blob/main/${p}`;
+const files = [
+  ["data/2028/polls/primaries.csv", "Every primary poll, one row per candidate, with its source"],
+  ["data/2028/primaries/latest.json", "The primary model's output: averages, test odds, every state"],
+  ["curated/2028/primaries.yaml", "Both parties' calendars and delegates, and who isn't running"],
+  ["data/2028/map.json", "The electoral map before any polls"],
+  ["data/2028/races/president.csv", "How each state votes next to the country, and its voters"],
+  ["data/2028/history/", "Past results and polling averages the models were tested on"],
+  ["data/2028/site/", "The files this site is built from"],
+];
+---
+
+<Base title="Data and sources" description="Where every number on ELECTIONS2028 comes from, how it is licensed, and how to download it.">
+  <section class="page-head">
+    <p class="eyebrow">Data</p>
+    <h1>Data and sources</h1>
+    <p class="lede">Everything on this site is built from files in the <a href={REPO}>ELECTIONS2028 repository</a>, which anyone can download, check and reuse.</p>
+    <p class="updated">Data from {fmtStamp(m.generated)}</p>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Download</h2>
+      <ul class="files">{files.map(([p, d]) => <li><a href={raw(p)}><code>{p}</code></a><span class="small muted">{d}</span></li>)}</ul>
+    </div>
+    <div class="card">
+      <h2>License</h2>
+      <p class="small">Code: <strong>{m.license.code}</strong>. Data: <strong>{m.license.data}</strong>. Reuse it with attribution and share alike. The terms of each source are in <a href={raw("DATA-RIGHTS.md")}>DATA-RIGHTS.md</a>.</p>
+      <h2>Sources</h2>
+      <ul class="small credits">{m.attribution.map((a: string) => <li>{a}</li>)}</ul>
+      <h2>Cite</h2>
+      <p class="small">Zajac, Kara. <em>ELECTIONS2028: an open forecast of the 2028 U.S. elections</em>. <a href={REPO}>{REPO.replace("https://", "")}</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .card h2 { font-size: 1.15rem; }
+  .card h2:not(:first-child) { margin-top: 20px; }
+  .files { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .files li { display: grid; gap: 2px; }
+  .files code { font-size: 13px; }
+  .credits { padding-left: 18px; display: grid; gap: 5px; margin: 0; }
+</style>

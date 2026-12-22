@@ -1,0 +1,38 @@
+---
+// The election chat. Beside the page on a wide screen, over it on a small one,
+// or the page itself (/chat/). scripts/chat.js fills it from ../chat/server.py,
+// which Caddy reaches at /chat/stream, /chat/send and /chat/delete.
+interface Props { page?: boolean }
+const { page = false } = Astro.props;
+---
+
+<aside class:list={["chat", "js-only", { "is-page": page }]} id="chat" aria-label="Chat">
+  <header>
+    {page ? <h1>Chat</h1> : <h2>Chat</h2>}
+    <span class="chat-state" id="chat-state" role="status">Connecting…</span>
+    {!page && <button class="chat-close" id="chat-close" type="button" aria-label="Close the chat">×</button>}
+  </header>
+  <div class="chat-log" id="chat-log" role="log" aria-label="Messages" aria-live="off" tabindex="0">
+    <p class="chat-about">Anyone on this site can read this and write here, no account needed. Messages can be removed by whoever wrote them, or by the host.</p>
+    <p class="chat-empty" id="chat-empty" hidden>Nobody has said anything yet.</p>
+    <ol id="chat-list"></ol>
+  </div>
+  <button class="chat-down" id="chat-down" type="button" hidden>New messages</button>
+  <form id="chat-form" autocomplete="off">
+    <label id="chat-pick" hidden>Your name <input id="chat-name" type="text" maxlength="24" autocomplete="nickname" /></label>
+    <div class="chat-row">
+      <textarea id="chat-text" rows="1" maxlength="500" placeholder="Say something" aria-label="Message"></textarea>
+      <button class="chat-send" type="submit">Send</button>
+    </div>
+    <p class="chat-as"><span id="chat-as"></span><span class="chat-oops" id="chat-oops" role="alert"></span></p>
+  </form>
+</aside>
+{
+  !page && (
+    <button class="chat-open js-only" id="chat-open" type="button" aria-controls="chat">
+      <svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true"><path d="M2.5 2h12A1.5 1.5 0 0 1 16 3.5v7a1.5 1.5 0 0 1-1.5 1.5H8l-3.6 3.2c-.4.3-.9 0-.9-.4V12h-1A1.5 1.5 0 0 1 1 10.500v-7A1.5 1.5 0 0 1 2.500 2Z" fill="currentColor" /></svg>
+      Chat
+    </button>
+  )
+}
+{page && <noscript><p class="callout">The chat needs JavaScript. The rest of the site works without it.</p></noscript>}

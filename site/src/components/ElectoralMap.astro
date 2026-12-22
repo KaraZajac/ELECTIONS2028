@@ -1,0 +1,85 @@
+---
+// The electoral map at a given national vote: each state where its last two
+// presidential elections put it, no polls. One square per state, coloured by
+// the chance a Democrat wins it. The slider (scripts/map.js) moves the national
+// vote; without JavaScript the map stays at a tie.
+import { map } from "../lib/data.js";
+import tiles from "../data/tiles.json";
+import { STATES, pct, margin, rating } from "../lib/format.js";
+
+const m = map();
+const at = m.margins.indexOf(0);
+const contests = new Map(m.contests.map((c: any) => [c.id, c]));
+const states = Object.entries(tiles).map(([id, [col, row]]) => ({ ...(contests.get(id) as any), id, col, row }));
+const districts = m.contests.filter((c: any) => c.id.includes("-")).sort((a: any, b: any) => a.id.localeCompare(b.id));
+const odds = m.margins.map((x: number) => m.d_wins_at_national_margin[x]);
+const label = (c: any) => (c.id.includes("-") ? `${STATES[c.state]}, district ${Number(c.id.slice(3))}` : STATES[c.id]);
+const tip = (c: any, i: number) => (c.p[i] >= 0.5 ? `Democrat ${pct(c.p[i])}` : `Republican ${pct(1 - c.p[i])}`);
+const votes = (c: any) => `${label(c)}: ${c.votes} electoral vote${c.votes === 1 ? "" : "s"}`;
+
+// electoral votes by how sure each state is, for the bar
+const KEYS = ["d3", "d2", "d1", "tu", "r1", "r2", "r3"];
+const WORDS: Record<string, string> = { d3: "Solid D", d2: "Likely D", d1: "Lean D", tu: "Toss-up", r1: "Lean R", r2: "Likely R", r3: "Solid R" };
+const sum = Object.fromEntries(KEYS.map((k) => [k, 0]));
+for (const c of m.contests) sum[rating(c.p[at])] += c.votes;
+const data = JSON.stringify({ margins: m.margins, odds: odds.map((o: any) => [o.D, o.tie, ...o.votes]), p: Object.fromEntries(m.contests.map((c: any) => [c.id, [c.votes, c.p]])) });
+const tile = (c: any) => ({ class: `tile ${rating(c.p[at])}`, "data-id": c.id, "data-tip-value": tip(c, at), "data-tip-label": votes(c) });
+---
+
+<figure class="emap" data-map={data}>
+  <div class="em-slider js-only">
+    <label for="em-range">If the national vote came out at <output id="em-margin" for="em-range">{margin(0, 0) === "Even" ? "a tie" : margin(0, 0)}</output></label>
+    <input id="em-range" type="range" min="0" max={m.margins.length - 1} step="1" value={at} aria-valuetext="a tie" />
+    <div class="em-ends" aria-hidden="true"><span>R+{-m.margins[0]}</span><span>tie</span><span>D+{m.margins.at(-1)}</span></div>
+  </div>
+  <p class="em-read" aria-live="polite">
+    <span>A Democrat wins <strong data-em="d">{pct(odds[at].D)}</strong> of the time and a Republican <strong data-em="r">{pct(1 - odds[at].D - odds[at].tie)}</strong>; <span data-em="tie">{pct(odds[at].tie)}</span> are 269–269 ties.</span>{" "}
+    <span>The Democrat gets about <strong data-em="mid">{odds[at].votes[1]}</strong> electoral votes (<span data-em="lo">{odds[at].votes[0]}</span> to <span data-em="hi">{odds[at].votes[2]}</span>, 8 times in 10); 270 win.</span>
+  </p>
+  <div class="em-bar" role="img" aria-label="Electoral votes by how sure each state is">
+    {KEYS.map((k) => <span class={k} data-key={k} style={`flex-grow:${sum[k]}`} hidden={!sum[k]} data-tip-value={`${sum[k]} electoral votes`} data-tip-label={WORDS[k]}>{sum[k] >= 14 ? sum[k] : ""}</span>)}
+    <i class="em-270" />
+  </div>
+  <div class="em-grid">
+    {states.map((c) => <div {...tile(c)} style={`grid-column:${c.col + 1};grid-row:${c.row + 1}`}><span class="ab">{c.id}</span><span class="ev">{c.votes}</span></div>)}
+  </div>
+  <div class="em-districts">
+    <span class="small muted">Maine and Nebraska give some votes by district:</span>
+    {districts.map((c: any) => <div {...tile(c)}><span class="ab">{c.id}</span><span class="ev">{c.votes}</span></div>)}
+  </div>
+  <ul class="legend">{KEYS.map((k) => <li><span class="key" style={`background:var(--${k})`} />{WORDS[k]}</li>)}</ul>
+  <figcaption>Each square is a state with its electoral votes. Toss-up: under 60% for either side; lean from 60%, likely from 75%, solid from 95%.</figcaption>
+</figure>
+
+<script>
+  import "../scripts/map.js";
+</script>
+
+<style>
+  .emap { margin: 0; }
+  .em-slider { max-width: 560px; margin-bottom: 12px; }
+  .em-slider label { font-size: 15px; font-weight: 600; color: var(--ink-strong); }
+  .em-slider output { display: inline-block; min-width: 3.4em; padding: 1px 9px; border-radius: 7px; background: var(--surface-3); font-variant-numeric: tabular-nums; text-align: center; }
+  .em-slider input { width: 100%; margin: 12px 0 2px; accent-color: var(--accent); }
+  .em-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .em-read { margin: 0 0 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .em-read strong { color: var(--ink-strong); }
+  .em-bar { position: relative; display: flex; gap: 2px; height: 30px; margin: 20px 0 16px; max-width: 760px; }
+  .em-bar > span { flex: 0 1 0; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .em-bar > span:first-child { border-radius: 6px 0 0 6px; }
+  .em-bar > span:nth-last-child(2) { border-radius: 0 6px 6px 0; }
+  .em-270 { position: absolute; left: 50.19%; top: -4px; bottom: -4px; width: 2px; background: var(--ink-strong); }
+  .em-270::before { content: "270"; position: absolute; left: 1px; bottom: calc(100% + 2px); transform: translateX(-50%); font: 700 11.5px/1 "Inter", sans-serif; color: var(--ink-strong); }
+  .em-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; max-width: 760px; container-type: inline-size; }
+  .tile { aspect-ratio: 1; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 0; overflow: hidden; }
+  .tile .ab { font-weight: 750; font-size: clamp(9px, 2.6cqw, 15px); letter-spacing: 0.02em; }
+  .tile .ev { font-size: clamp(8px, 2cqw, 12px); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .em-districts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0 12px; }
+  .em-districts > span { margin-right: 6px; }
+  .em-districts .tile { aspect-ratio: auto; flex-direction: row; gap: 5px; padding: 3px 8px; }
+  .em-districts .ab, .em-districts .ev { font-size: 12px; }
+  .d3 { background: var(--d3); color: var(--on-d3); } .d2 { background: var(--d2); color: var(--on-d2); } .d1 { background: var(--d1); color: var(--on-d1); }
+  .r3 { background: var(--r3); color: var(--on-r3); } .r2 { background: var(--r2); color: var(--on-r2); } .r1 { background: var(--r1); color: var(--on-r1); }
+  .tu { background: var(--tu); color: var(--on-tu); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+</style>

@@ -1,0 +1,163 @@
+---
+import "../styles/global.css";
+import "../styles/chat.css";
+import { meta, buildCommit } from "../lib/data.js";
+import { url } from "../lib/format.js";
+import { PREPAINT, CSP } from "../lib/head.js";
+import Ago from "../components/Ago.astro";
+import Chat from "../components/Chat.astro";
+import Mark from "../components/Mark.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Leave the "· ELECTIONS2028" suffix off the <title> (the home page). */
+  bare?: boolean;
+  /** Where the chat goes: beside the page, open to begin with on a wide screen
+      ("open") or not ("beside"), or as the page itself ("page"). */
+  chat?: "open" | "beside" | "page";
+}
+const { title, description, bare = false, chat = "beside" } = Astro.props;
+
+const m = meta();
+const commit = buildCommit();
+const ONION = "annphi4mxflsqx573wh7wujiz3ln7ryriseclmbeyyrfhupsjgscyiyd.onion";
+const REPO_URL = "https://github.com/KaraZajac/ELECTIONS2028";
+
+const site = Astro.site ?? new URL("https://elections.karazajac.io");
+const path = Astro.url.pathname;
+const canonical = new URL(path, site).href;
+const ogImage = new URL(url("/og.png"), site).href;
+const fullTitle = bare ? title : `${title} · ELECTIONS2028`;
+const desc =
+  description ||
+  "The 2028 U.S. elections: both parties' primary polls and calendars, the electoral map, and a live chat. An open project, with a forecast to come.";
+
+const nav = [
+  ["/", "Overview"],
+  ["/democrats/", "Democrats"],
+  ["/republicans/", "Republicans"],
+  ["/calendar/", "Calendar"],
+  ["/map/", "Map"],
+  ["/polls/", "Polls"],
+  ["/methods/", "Methods"],
+  ["/chat/", "Chat"],
+];
+const isCurrent = (href: string) => (href === "/" ? path === url("/") : path === url(href) || path.startsWith(url(href)));
+---
+
+<!doctype html>
+<html lang="en" data-chat-start={chat}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={CSP} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eff1f5" />
+    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+    <link rel="icon" href={url("/favicon-32.png")} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+    <link rel="preload" href={url("/fonts/inter-latin.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href={url("/sitemap-index.xml")} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ELECTIONS2028" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ELECTIONS2028: the 2028 U.S. elections, with a live chat" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline set:html={PREPAINT} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href={url("/")} aria-label="ELECTIONS2028 home">
+          <Mark size={19} />
+          <span>ELECTIONS<span class="yr">2028</span></span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-label="Site">
+          {nav.map(([href, label]) => <a href={url(href)} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <div class="head-tools">
+          <button class="theme-toggle js-only" id="theme-toggle" type="button" aria-label="Switch colour theme">
+            <span class="is-latte" aria-hidden="true">☼<span class="tt-word"> Latte</span></span>
+            <span class="is-mocha" aria-hidden="true">☾<span class="tt-word"> Mocha</span></span>
+          </button>
+          <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="with-chat">
+      <main class="wrap" id="main">
+        <slot />
+      </main>
+      {chat !== "page" && <Chat />}
+    </div>
+
+    <div class="update-note" id="update-note" role="status" data-src={url("/build.json")} data-generated={m.generated} hidden>
+      <span>There are newer polls.</span>
+      <button type="button" class="update-note-go" id="update-note-go">Reload</button>
+      <button type="button" class="update-note-x" id="update-note-x" aria-label="Dismiss">×</button>
+    </div>
+
+    <footer class="site-foot">
+      <div class="wrap cols">
+        <div>
+          <h4>ELECTIONS2028</h4>
+          <p>
+            The 2028 U.S. elections, by <a href="https://karazajac.io">Kara Zajac</a>: the sequel to{" "}
+            <a href="https://midterms.karazajac.io">MIDTERMS2026</a>, which forecast 506 races, froze before the polls opened and
+            was scored after.
+          </p>
+          <p>
+            Join <a href="https://karazajac.io/discord">The Abyss</a>, my Discord for cybersecurity, geopolitics, elections and privacy.
+          </p>
+          <p>
+            Updated <Ago iso={m.generated} /> · built from <a href={`${REPO_URL}/commit/${commit}`}><code>{commit.slice(0, 7)}</code></a>
+          </p>
+          <div class="onion-line">
+            <span class="onion-label">Also on Tor</span>
+            <a href={`http://${ONION}`}>{ONION}</a>
+          </div>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <ul>
+            {nav.map(([href, label]) => <li><a href={url(href)}>{label}</a></li>)}
+            <li><a href={url("/data/")}>Data &amp; sources</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Open</h4>
+          <ul>
+            <li><a href={REPO_URL}>Code and data on GitHub</a></li>
+            <li><a href={`${REPO_URL}/blob/main/RESEARCH.md`}>Research notes</a></li>
+            <li><a href={`${REPO_URL}/blob/main/DATA-RIGHTS.md`}>Data rights</a></li>
+            <li>Code MIT · data CC BY-SA 4.0</li>
+            <li><a href="https://karazajac.io/projects/">More from Kara Zajac</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      import "../scripts/page.js";
+      import "../scripts/tooltip.js";
+      import "../scripts/chat.js";
+    </script>
+  </body>
+</html>

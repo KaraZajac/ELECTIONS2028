@@ -1,0 +1,127 @@
+---
+import Base from "../layouts/Base.astro";
+import Ago from "../components/Ago.astro";
+import Standing from "../components/Standing.astro";
+import TestNote from "../components/TestNote.astro";
+import ElectoralMap from "../components/ElectoralMap.astro";
+import { meta, map } from "../lib/data.js";
+import { party, byPolls, CLEAR_LEAD, ODDS } from "../lib/primaries.js";
+import { share, surname, fmtDate, fmtSpan, url, STATES } from "../lib/format.js";
+
+const m = meta();
+const parties = [party("D"), party("R")];
+const [dem, rep] = parties.map((p) => byPolls(p)[0]);
+const clear = [dem, rep].map((c) => c.polls >= CLEAR_LEAD);
+const headline =
+  !clear[0] && !clear[1] ? "Both 2028 nominations are wide open"
+  : clear[0] && clear[1] ? `${surname(dem.name)} and ${surname(rep.name)} have clear leads`
+  : clear[0] ? `${surname(dem.name)} has a clear lead; the Republican race is wide open`
+  : `${surname(rep.name)} has a clear lead; the Democratic race is wide open`;
+const need = map().d_lead_needed.p50;
+const events = m.events.filter((e: any) => (e.end ?? e.date) >= m.asof);
+const SOON = 7;
+const opener = (p: any) => {
+  const c = p.contests[0];
+  return `${p.first_assumed ? "First vote probably" : "First vote"} ${fmtDate(c.date)}, in ${STATES[c.state]}`;
+};
+---
+
+<Base title="ELECTIONS2028: the 2028 U.S. elections" bare chat="open">
+  <section class="page-head">
+    <p class="eyebrow">The 2028 elections · <span data-days-to={m.election_day}>{fmtDate(m.election_day)}</span></p>
+    <h1>{headline}</h1>
+    <p class="lede">
+      {dem.name} leads the Democratic polls with {share(dem.polls)}, and {rep.name} the Republican ones with {share(rep.polls)}. Since
+      1980, a national leader at {CLEAR_LEAD}% or more a month before the first vote has become the nominee in 8 of 9 open races; a leader
+      below that, in 2 of 7.
+    </p>
+    <p class="updated">Updated <Ago iso={m.generated} /> · polls through {fmtDate(m.polls.latest)} · there is no forecast for November 2028 yet</p>
+  </section>
+
+  <TestNote />
+
+  <div class="grid-2">
+    {parties.map((p) => (
+      <section class={`card stand ${p.side}`}>
+        <h2><a href={url(`/${p.slug}/`)}>{p.name}</a></h2>
+        <p class="small muted">{opener(p)}</p>
+        <Standing party={p} limit={5} />
+        <p class="more"><a href={url(`/${p.slug}/`)}>Everyone, the trend and every state</a></p>
+      </section>
+    ))}
+  </div>
+  <p class="small muted under">
+    Polls: our national average.{" "}
+    {ODDS && "Test odds: the chance of winning the most delegates. "}
+    People who say they aren't running are left out.
+  </p>
+
+  <section class="section">
+    <h2>What comes next</h2>
+    {[events.slice(0, SOON), events.slice(SOON)].map((list, i) => {
+      const rows = (
+        <ol class="events">
+          {list.map((e: any) => (
+            <li data-until={e.end ?? e.date} class={e.kind}>
+              <span class="when">{e.approx ?? (e.end ? fmtSpan(e.date, e.end) : fmtDate(e.date, { month: "short" }))}</span>
+              <span>{e.what}</span>
+            </li>
+          ))}
+        </ol>
+      );
+      return i === 0 ? rows : list.length > 0 && <details class="tableview"><summary>And then, up to the inauguration</summary>{rows}</details>;
+    })}
+    <p><a href={url("/calendar/")}>Every state's primary, in both parties</a></p>
+  </section>
+
+  <section class="section">
+    <h2>What it takes to win the presidency</h2>
+    <p class="section-note">
+      The electoral map leans {need > 0 ? "Republican" : "Democratic"}: judged by the last two elections, a {need > 0 ? "Democrat" : "Republican"} needs
+      to win the national vote by about {Math.abs(need).toFixed(1)} points for even odds. No polls are in this. Move the slider to see
+      which states turn.
+    </p>
+    <ElectoralMap />
+    <p><a href={url("/map/")}>The states that decide it</a></p>
+  </section>
+
+  <section class="section">
+    <h2>What this site will do</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Now</h3>
+        <p class="small">Follow both parties' polls and calendars, and test the primary model in the open. The chat is always on.</p>
+      </div>
+      <div class="card">
+        <h3>From October 2027</h3>
+        <p class="small">Forecast the primaries, then show results, race calls and what they change on every primary night.</p>
+      </div>
+      <div class="card">
+        <h3>From the conventions</h3>
+        <p class="small">
+          Forecast the presidency, Senate, House and governors. The forecast freezes before the polls open and is scored after, as{" "}
+          <a href="https://midterms.karazajac.io/scorecard/">in 2026</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stand { border-top: 4px solid var(--tu); }
+  .stand.d { border-top-color: var(--d); }
+  .stand.r { border-top-color: var(--r); }
+  .stand h2 { margin: 0; font-size: 1.3rem; }
+  .stand h2 a { text-decoration: none; }
+  .stand h2 + p { margin: 2px 0 14px; }
+  .more { margin: 12px 0 0; font-size: 14px; }
+  .under { margin: 10px 0 0; }
+  .events { list-style: none; margin: 12px 0; padding: 0; max-width: 780px; }
+  .events li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; padding: 8px 0; border-top: 1px solid var(--grid); }
+  .events li[hidden] { display: none; }
+  .events .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .events .vote span:last-child { font-weight: 650; color: var(--ink-strong); }
+  .grid-3 .card h3 { margin-bottom: 6px; }
+  .grid-3 .card p { margin: 0; }
+  @container main (max-width: 520px) { .events li { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+</style>

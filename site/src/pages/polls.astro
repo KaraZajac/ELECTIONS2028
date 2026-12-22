@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import PollTable from "../components/PollTable.astro";
+import { meta, primaryPolls } from "../lib/data.js";
+import { STATES, num, fmtDate } from "../lib/format.js";
+
+const m = meta();
+const polls = primaryPolls();
+const places = [...new Set(polls.map((q: any) => q.place))].filter((x) => x !== "US").sort() as string[];
+---
+
+<Base title="Primary polls" description={`All ${polls.length} polls of the 2028 presidential primaries so far, national and by state, with their samples and results.`}>
+  <section class="page-head">
+    <p class="eyebrow">Polls</p>
+    <h1>{num(polls.length)} polls of the 2028 primaries</h1>
+    <p class="lede">
+      All that VoteHub has collected, from {m.polls.pollsters} pollsters, through {fmtDate(m.polls.latest)}. Polls this early say who is known more than who
+      will win: thirteen months before voting, the leader became the nominee in 4 of the last 7 open races.
+    </p>
+  </section>
+
+  <form class="filters js-only" id="poll-filters">
+    <div class="seg" role="group" aria-label="Party">
+      <button type="button" data-party="" aria-pressed="true">Both parties</button>
+      <button type="button" data-party="D" aria-pressed="false">Democrats</button>
+      <button type="button" data-party="R" aria-pressed="false">Republicans</button>
+    </div>
+    <label><span class="sr-only">Where</span>
+      <select name="place">
+        <option value="">Everywhere</option>
+        <option value="US">National</option>
+        {places.map((x) => <option value={x}>{STATES[x]}</option>)}
+      </select>
+    </label>
+    <label class="grow"><span class="sr-only">Find a pollster or candidate</span><input type="search" name="text" placeholder="Pollster or candidate" /></label>
+    <span class="small muted" id="poll-count" role="status">{num(polls.length)} polls</span>
+  </form>
+
+  <PollTable polls={polls} filter />
+  <p class="small muted" style="margin-top:12px">
+    Each poll's six highest shares; the link goes to the poll. LV: likely voters. RV: registered voters. A: adults. Polls from{" "}
+    <a href="https://votehub.com">VoteHub</a>, CC BY 4.0.
+  </p>
+</Base>
+
+<script>
+  import "../scripts/polls.js";
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 14px; }
+  .filters .grow { flex: 1 1 200px; max-width: 320px; }
+  .filters .grow input { width: 100%; }
+</style>

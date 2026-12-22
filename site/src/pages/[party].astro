@@ -1,0 +1,113 @@
+---
+import Base from "../layouts/Base.astro";
+import Ago from "../components/Ago.astro";
+import Standing from "../components/Standing.astro";
+import TestNote from "../components/TestNote.astro";
+import TrendLines from "../components/TrendLines.astro";
+import PollTable from "../components/PollTable.astro";
+import { primaries, primaryPolls } from "../lib/data.js";
+import { PARTIES, party, byPolls, top, colour, CLEAR_LEAD, ODDS } from "../lib/primaries.js";
+import { STATES, share, pct, num, surname, fmtDate, fmtDay, listed, url } from "../lib/format.js";
+
+export function getStaticPaths() {
+  return Object.values(PARTIES).map((p) => ({ params: { party: p.slug }, props: { key: p.key } }));
+}
+const p = party(Astro.props.key);
+const file = primaries();
+const [first, second] = byPolls(p);
+const headline = first.polls >= CLEAR_LEAD
+  ? `${surname(first.name)} leads clearly, at ${share(first.polls)}`
+  : first.polls - second.polls < 3
+    ? `${surname(first.name)} and ${surname(second.name)} are close, at ${share(first.polls)} and ${share(second.polls)}`
+    : `${surname(first.name)} leads, but with only ${share(first.polls)}`;
+const polls = primaryPolls().filter((q: any) => q.party === p.key);
+const unset = p.contests.filter((c: any) => c.assumed).length;
+const opener = p.contests[0];
+const withPolls = p.contests.filter((c: any) => c.polls);
+---
+
+<Base title={`The ${p.adjective} primary`} description={`The 2028 ${p.adjective} presidential primary: ${first.name} ${share(first.polls)}, ${second.name} ${share(second.polls)} in the national polling average, with the trend, every state's date and delegates, and every poll.`}>
+  <section class="page-head">
+    <p class="eyebrow">The {p.adjective} primary · {p.first_assumed ? "first vote probably" : "first vote"} {fmtDate(p.first)}</p>
+    <h1>{headline}</h1>
+    <p class="lede">
+      The average of the national polls. {num(p.delegates)} delegates are at stake in {p.contests.length} contests, and {num(p.needed)} win the nomination.
+    </p>
+    <p class="updated">Updated <Ago iso={file.generated} /> · {num(p.n_polls)} national polls in today's average, the newest from {fmtDate(p.latest_poll)}</p>
+  </section>
+
+  <TestNote />
+
+  <section class="card">
+    <Standing party={p} full />
+    <p class="small muted note">
+      Polls: our national average, weighted by date, size and the pollster's record.{" "}
+      {ODDS && <>Test odds: the chance of winning the most delegates; there is a {pct(p.no_majority)} chance that nobody wins a majority of them. </>}
+      {p.out.length > 0 && <>Left out: {listed(p.out.map((o: any) => `${o.name} (${o.why})`))}.</>}
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>The polls since {fmtDate(p.trend.dates[0], { day: undefined })}</h2>
+    <TrendLines party={p} />
+  </section>
+
+  <section class="section" id="states">
+    <h2>State by state</h2>
+    <p class="section-note">
+      {unset === p.contests.length
+        ? "No dates are set yet: these are past ones, moved to 2028."
+        : `${p.contests.length - unset} of ${p.contests.length} dates are set. An "about" is a past date, moved to 2028.`}
+      {" "}Delegates are for the 50 states and D.C.; territories have a few more.
+      {ODDS && " The favorite and the shares are part of the test, not a forecast."}
+    </p>
+    <div class="table-scroll">
+      <table class="data states">
+        <thead>
+          <tr><th>Date</th><th>State</th><th class="num">Delegates</th>{ODDS && <th>Favorite</th>}{ODDS && <th>Expected shares</th>}</tr>
+        </thead>
+        <tbody>
+          {p.contests.map((c: any) => {
+            const [fav, chance] = top(c.win, 1)[0] ?? [];
+            return (
+              <tr id={c.state.toLowerCase()}>
+                <td class="nowrap">{c.assumed ? <span class="about">about {fmtDay(c.date)}</span> : fmtDay(c.date)}</td>
+                <td class="nowrap">{STATES[c.state]}{c.caucus && <span class="small muted"> caucus</span>}</td>
+                <td class="num">{c.delegates}</td>
+                {ODDS && <td class="nowrap">{fav && <><span class="dot" style={`background:${colour(p.key, fav)}`} />{surname(fav)} {pct(chance)}</>}</td>}
+                {ODDS && <td class="small">{top(c.share, 4).map(([n, v]: any) => `${surname(n)} ${Math.round(v)}`).join(", ")}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {withPolls.length > 0 && (
+    <section class="section">
+      <h2>States with polls of their own</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th>State</th><th class="num">Polls</th><th>Average</th></tr></thead>
+          <tbody>
+            {withPolls.map((c: any) => <tr><td class="nowrap">{STATES[c.state]}</td><td class="num">{c.n_polls}</td><td>{top(c.polls, 7).map(([n, v]: any) => `${surname(n)} ${Math.round(v)}%`).join(", ")}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <h2>The newest polls</h2>
+    <PollTable polls={polls.slice(0, 12)} />
+    <p><a href={url(`/polls/#${p.slug}`)}>All {polls.length} {p.adjective} polls</a></p>
+  </section>
+</Base>
+
+<style>
+  .note { margin: 14px 0 0; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+  .about { color: var(--muted); }
+  .states tr:target { background: var(--accent-wash); }
+</style>

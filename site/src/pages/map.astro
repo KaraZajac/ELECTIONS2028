@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import ElectoralMap from "../components/ElectoralMap.astro";
+import { map } from "../lib/data.js";
+import { STATES, pct, margin, num } from "../lib/format.js";
+
+const m = map();
+const need = m.d_lead_needed;
+const at = m.margins.indexOf(0);
+const byId = new Map(m.contests.map((c: any) => [c.id, c]));
+const label = (id: string) => (id.includes("-") ? `${STATES[id.slice(0, 2)]}, district ${Number(id.slice(3))}` : STATES[id]);
+const tipping = Object.entries(m.tipping).map(([id, p]) => ({ ...(byId.get(id) as any), tip: p as number })).slice(0, 12);
+const side = need.p50 > 0 ? "Democrat" : "Republican";
+---
+
+<Base title="The electoral map" description="The 2028 electoral map before any polls: where the last two presidential elections put each state, and what national lead it takes to win 270 electoral votes.">
+  <section class="page-head">
+    <p class="eyebrow">The general election</p>
+    <h1>A {side} needs to win the vote by about {Math.abs(need.p50).toFixed(1)} points</h1>
+    <p class="lede">
+      That is the national lead that gives even odds of 270 electoral votes. It is an estimate: 8 times in 10 the lead needed is between{" "}
+      {margin(need.p10)} and {margin(need.p90)}.
+    </p>
+  </section>
+
+  <p class="callout">
+    <strong>This isn't a forecast, and no polls are in it.</strong> It puts each state where its last two presidential elections did,
+    moves them all with the national vote, and lets them miss the way states have since 2000. The forecast comes after the 2028
+    conventions.
+  </p>
+
+  <ElectoralMap />
+
+  <section class="section">
+    <h2>The states that decide it</h2>
+    <p class="section-note">
+      The tipping point is the state that gives the winner the 270th vote when all are lined up from the best to the worst. The last
+      column is the Democrat's chance there if the national vote is tied.
+    </p>
+    <div class="table-scroll narrow">
+      <table class="data">
+        <thead><tr><th>State</th><th class="num">Electoral votes</th><th class="num">Tipping point</th><th class="num">Next to the country</th><th class="num">D wins at a tie</th></tr></thead>
+        <tbody>
+          {tipping.map((c) => <tr><td><strong>{label(c.id)}</strong></td><td class="num">{c.votes}</td><td class="num">{pct(c.tip)}</td><td class="num">{margin(c.lean)}</td><td class="num">{pct(c.p[at])}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Every contest</h2>
+    <p class="section-note">
+      {m.contests.length} contests: 50 states, D.C., and the five districts of Maine and Nebraska. "Next to the country" is how much more
+      Democratic or Republican a place votes than the nation, from 2020 and 2024.
+    </p>
+    <details class="tableview">
+      <summary>Show all {m.contests.length}</summary>
+      <div class="table-scroll narrow">
+        <table class="data">
+          <thead><tr><th>Contest</th><th class="num">Electoral votes</th><th class="num">Next to the country</th><th class="num">D wins at a tie</th></tr></thead>
+          <tbody>
+            {m.contests.map((c: any) => <tr><td>{label(c.id)}</td><td class="num">{num(c.votes)}</td><td class="num">{margin(c.lean)}</td><td class="num">{pct(c.p[at])}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</Base>
+
+<style>
+  .narrow { max-width: 760px; }
+</style>

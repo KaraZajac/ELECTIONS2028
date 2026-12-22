@@ -1,0 +1,88 @@
+---
+import Base from "../layouts/Base.astro";
+import { party, byDate } from "../lib/primaries.js";
+import { STATES, fmtDate, fmtDay, num, pct, url } from "../lib/format.js";
+
+const parties = [party("D"), party("R")];
+const days = parties.map((p) => new Map(byDate(p).map((d) => [d.date, d])));
+const dates = [...new Set(days.flatMap((m) => [...m.keys()]))].sort();
+const months = [...new Set(dates.map((d) => d.slice(0, 7)))].map((k) => ({ k, dates: dates.filter((d) => d.startsWith(k)) }));
+const all = parties.flatMap((p) => p.contests);
+const unset = all.filter((c: any) => c.assumed).length;
+const NAMED: Record<string, string> = { "2028-03-07": "Super Tuesday" };
+const half = parties.map((p) => byDate(p).find((d) => d.decided >= 0.5)!);
+---
+
+<Base title="The primary calendar" description="When every state votes in the 2028 Democratic and Republican presidential primaries, and how many delegates are at stake. Dates that aren't set yet are marked.">
+  <section class="page-head">
+    <p class="eyebrow">Calendar</p>
+    <h1>{num(all.length)} contests, {num(all.length - unset)} with a date so far</h1>
+    <p class="lede">
+      {half[0].date === half[1].date
+        ? `Half the delegates in both parties will be decided by ${fmtDate(half[0].date)}, if the past dates hold.`
+        : `If the past dates hold, half the Democratic delegates will be decided by ${fmtDate(half[0].date)}, and half the Republican ones by ${fmtDate(half[1].date)}.`}
+    </p>
+  </section>
+
+  <ul class="legend">
+    <li><span class="st set">SC <i>55</i></span>&nbsp;The date is set</li>
+    <li><span class="st">SC <i>50</i></span>&nbsp;Not set: a past date, moved to 2028</li>
+    <li>The number is delegates; a star marks a caucus</li>
+  </ul>
+
+  {months.map((m) => (
+    <section class="month">
+      <h2>{fmtDate(m.dates[0], { day: undefined })}</h2>
+      <div class="heads" aria-hidden="true"><span />{parties.map((p) => <span class="head"><span><span class={`key ${p.side}`} />{p.name}</span><span class="muted">delegates decided</span></span>)}</div>
+      {m.dates.map((date) => (
+        <div class="day">
+          <h3>{fmtDay(date)}{NAMED[date] && <span class="named">{NAMED[date]}</span>}</h3>
+          {parties.map((p, i) => {
+            const d = days[i].get(date);
+            return d ? (
+              <div class="side">
+                <span class="who"><span class={`key ${p.side}`} />{p.name}</span>
+                <span class="sts">
+                  {d.contests.map((c: any) => <a class:list={["st", { set: !c.assumed }]} href={url(`/${p.slug}/#${c.state.toLowerCase()}`)} title={`${STATES[c.state]}: ${c.delegates} delegates${c.caucus ? ", by caucus" : ""}${c.assumed ? ". Date not set" : ""}`}>{c.state}{c.caucus && "*"} <i>{c.delegates}</i></a>)}
+                </span>
+                <span class="decided"><span class="track"><span class={`fill ${p.side}`} style={`width:${(d.decided * 100).toFixed(1)}%`} /></span><span class="txt"><span class="sr-only">Delegates decided: </span>{pct(d.decided)}</span></span>
+              </div>
+            ) : <div class="side none" />;
+          })}
+        </div>
+      ))}
+    </section>
+  ))}
+  <p class="small muted" style="margin-top:28px">Delegates are for the 50 states and D.C. Territories vote too, with a few more. States are still choosing dates.</p>
+</Base>
+
+<style>
+  .legend { margin: 0 0 8px; gap: 8px 22px; }
+  .st { display: inline-block; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.35; padding: 3px 8px; border: 1px dashed var(--axis); border-radius: 6px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  .st i { font-style: normal; font-weight: 400; color: var(--muted); }
+  .st.set { border-style: solid; border-color: var(--ink-2); background: var(--surface); color: var(--ink-strong); }
+  a.st:hover { border-color: var(--accent); color: var(--accent); }
+  .month { margin-top: 34px; }
+  .month h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .heads, .day { display: grid; grid-template-columns: 116px minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; }
+  .heads { font-size: 13px; padding-bottom: 6px; }
+  .head { display: flex; justify-content: space-between; font-weight: 650; color: var(--ink-2); }
+  .head .muted { font-weight: 400; font-size: 12px; }
+  .day { padding: 10px 0; border-top: 1px solid var(--grid); }
+  .day h3 { margin: 3px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .named { display: block; font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: 0; margin-top: 3px; }
+  .sts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .who { display: none; }
+  .decided { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .track { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); }
+  .fill { display: block; height: 100%; border-radius: 2px; }
+  .fill.d { background: var(--d); } .fill.r { background: var(--r); }
+  .txt { font-size: 12px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2.9em; text-align: right; }
+  @container main (max-width: 640px) {
+    .heads { display: none; }
+    .day { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .named { display: inline; margin-left: 10px; }
+    .who { display: block; font-size: 13px; font-weight: 650; color: var(--ink-2); margin-bottom: 5px; }
+    .side.none { display: none; }
+  }
+</style>

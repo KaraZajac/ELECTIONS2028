@@ -1,0 +1,70 @@
+---
+// Where a party's candidates stand: the national polling average as a bar, and
+// next to it the test odds of winning the most delegates.
+import { byPolls, colour, ODDS } from "../lib/primaries.js";
+import { share, pct, STATES } from "../lib/format.js";
+
+interface Props { party: any; /** Only the first few, for the overview. */ limit?: number; full?: boolean }
+const { party: p, limit = Infinity, full = false } = Astro.props;
+const all = byPolls(p);
+const shown = all.slice(0, limit);
+const max = Math.max(...all.map((c) => c.polls), 25);
+const rest = all.slice(limit);
+---
+
+<table class:list={["standing", { full }]}>
+  <thead>
+    <tr>
+      <th>Candidate</th>
+      <th class="num">Polls</th>
+      <th class="bar-col"><span class="sr-only">Polls, as a bar</span></th>
+      {ODDS && <th class="num test" data-tip-value="The chance of winning the most delegates" data-tip-label="An early test of the model, not a forecast">Test odds</th>}
+    </tr>
+  </thead>
+  <tbody>
+    {shown.map((c) => (
+      <tr>
+        <td class="who"><span class="dot" style={`background:${colour(p.key, c.name)}`} />{c.name}{full && c.home && <span class="home">{STATES[c.home]}</span>}</td>
+        <td class="num val">{share(c.polls, full ? 1 : 0)}</td>
+        <td class="bar-col"><span class="bar" style={`width:${((c.polls / max) * 100).toFixed(1)}%;background:${colour(p.key, c.name)}`} /></td>
+        {ODDS && <td class="num test">{pct(c.most)}</td>}
+      </tr>
+    ))}
+    {rest.length > 0 && (
+      <tr class="other">
+        <td class="who">{rest.length} others together</td>
+        <td class="num val">{share(rest.reduce((n, c) => n + c.polls, 0))}</td>
+        <td class="bar-col" />
+        {ODDS && <td class="num test">{pct(rest.reduce((n, c) => n + c.most, 0))}</td>}
+      </tr>
+    )}
+    {ODDS && (
+      <tr class="other">
+        <td class="who">Someone not in the polls yet</td>
+        <td class="num val" />
+        <td class="bar-col" />
+        <td class="num test">{pct(p.newcomer)}</td>
+      </tr>
+    )}
+  </tbody>
+</table>
+
+<style>
+  .standing { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; font-weight: 650; color: var(--muted); text-align: left; padding: 0 0 6px; white-space: nowrap; }
+  td { padding: 5px 0; border-top: 1px solid var(--grid); vertical-align: baseline; }
+  .num { text-align: right; padding-left: 12px; white-space: nowrap; }
+  .who { color: var(--ink-strong); font-weight: 600; padding-left: 17px; text-indent: -17px; } /* a long name wraps under itself, not under the dot */
+  .val { font-weight: 700; color: var(--ink-strong); }
+  .bar-col { width: 34%; padding-left: 12px; }
+  .bar { display: block; height: 9px; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+  .home { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 8px; }
+  .other .who { padding-left: 0; text-indent: 0; }
+  .other .who, .other .val { font-weight: 400; color: var(--ink-2); }
+  td.test { color: var(--ink-2); }
+  @container main (max-width: 560px) {
+    .full .home { display: none; }
+    .bar-col { width: 22%; }
+  }
+</style>

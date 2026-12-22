@@ -1,0 +1,15 @@
+---
+// Why the odds on this site are not a forecast. Shown wherever there are any;
+// they all go when ODDS is false in lib/primaries.js.
+import { ODDS } from "../lib/primaries.js";
+import { url } from "../lib/format.js";
+---
+
+{
+  ODDS && (
+    <p class="callout">
+      <strong>The odds are an early test of the model, not a forecast.</strong> Tried on seven past races, before voting started it
+      did no better than following the national polls. It gets better once states vote. <a href={url("/methods/#tests")}>How it did</a>
+    </p>
+  )
+}

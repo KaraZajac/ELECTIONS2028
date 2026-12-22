@@ -1,0 +1,101 @@
+---
+// The national polling average of everyone who has mattered in a primary, one
+// line each, named at its end. Follows global.css's chart system: marks in a
+// stretched SVG, every label in HTML so it stays the size of text.
+import { surname, share, fmtDate } from "../lib/format.js";
+import { colour } from "../lib/primaries.js";
+import { ticks as cleanTicks } from "../lib/scale.js";
+
+interface Props { party: any; height?: number }
+const { party: p, height: H = 330 } = Astro.props;
+const { dates, avg } = p.trend;
+const out = new Set(p.out.map((o: any) => o.name));
+const LABELLED = 3; // percent today, to be named beside the chart
+const PAD = 10, GAP = 17; // px: room above the top line, and between two names
+
+const t = dates.map((d: string) => Date.parse(d));
+const [t0, t1] = [t[0], t.at(-1)];
+const series = Object.entries(avg)
+  .map(([name, v]: [string, any]) => ({ name, v: v as (number | null)[], now: v.at(-1) as number | null, out: out.has(name), c: colour(p.key, name) }))
+  .sort((a, b) => (a.now ?? 0) - (b.now ?? 0)); // the leader is drawn last, on top
+const max = Math.max(...series.flatMap((s) => s.v.map((x) => x ?? 0)));
+const yTicks = cleanTicks(max, 4);
+const top = Math.max(max, yTicks.at(-1));
+const X = (i: number) => ((t[i] - t0) / (t1 - t0)) * 1000;
+const Y = (v: number) => PAD + (1 - v / top) * (H - PAD);
+// a missing week leaves a gap in the line
+const path = (v: (number | null)[]) => v.map((x, i) => (x == null ? "" : `${i && v[i - 1] != null ? "L" : "M"}${X(i).toFixed(1)},${Y(x).toFixed(1)}`)).join("");
+
+// names beside the line ends, pushed apart where two lines end close together
+const names = series.filter((s) => (s.now ?? 0) >= LABELLED).sort((a, b) => b.now! - a.now!).map((s) => ({ ...s, y: Y(s.now!) }));
+for (let pass = 0; pass < 40; pass++)
+  for (let i = 1; i < names.length; i++) {
+    const over = GAP - (names[i].y - names[i - 1].y);
+    if (over > 0) { names[i - 1].y -= over / 2; names[i].y += over / 2; }
+  }
+const low = names.at(-1);
+if (low && low.y > H - 4) names.forEach((n) => (n.y -= low.y - (H - 4)));
+
+// a tick at each quarter, the year under January's
+const xTicks: { x: number; label: string; minor: boolean }[] = [];
+for (let d = new Date(t0); ; d.setUTCMonth(d.getUTCMonth() + 1, 1)) {
+  d.setUTCHours(0, 0, 0, 0);
+  if (+d > t1) break;
+  if (+d < t0 || d.getUTCDate() !== 1 || d.getUTCMonth() % 3) continue;
+  const jan = d.getUTCMonth() === 0;
+  xTicks.push({ x: ((+d - t0) / (t1 - t0)) * 100, label: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC", ...(jan && { year: "numeric" }) }), minor: !jan && d.getUTCMonth() !== 6 });
+}
+const readout = JSON.stringify({ d: dates, s: series.map((s) => ({ n: s.name + (s.out ? " (not running)" : ""), c: s.c, v: s.v })) });
+const inTable = [...names, ...series.filter((s) => (s.now ?? 0) < LABELLED).reverse()].slice(0, 9);
+const months = dates.map((d: string, i: number) => i).filter((i: number) => i === dates.length - 1 || dates[i].slice(0, 7) !== dates[i + 1].slice(0, 7)).reverse();
+const lead = names[0];
+---
+
+<figure class="viz lines" style={`--h:${H}px`}>
+  <div class="plot" data-lines={readout} tabindex="0" role="img" aria-label={`National polling averages since ${fmtDate(dates[0])}. Today: ${names.map((n) => `${n.name} ${share(n.now!)}`).join(", ")}. The table below has the numbers by month.`}>
+    <svg class="marks" viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <g class="nss">{yTicks.map((v) => <line x1="0" x2="1000" y1={Y(v)} y2={Y(v)} stroke={v ? "var(--grid)" : "var(--axis)"} />)}</g>
+      {series.map((s) => <path class="nss" d={path(s.v)} fill="none" stroke={s.c} stroke-width={s === series.find((x) => x.name === lead?.name) ? 3 : 2} stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={s.out ? "1 5" : undefined} />)}
+      {names.map((n) => <path class="nss" d={`M1000,${Y(n.now!).toFixed(1)}h0`} stroke={n.c} stroke-width="8" stroke-linecap="round" />)}
+    </svg>
+    {yTicks.slice(1).map((v) => <span class="ylab" style={`top:${Y(v)}px`}>{v}%</span>)}
+    {names.map((n) => <span class:list={["end", { out: n.out }]} style={`top:${n.y.toFixed(1)}px;--c:${n.c}`}><b>{share(n.now!)}</b> {surname(n.name)}</span>)}
+    <div class="xhair" />
+  </div>
+  <div class="xaxis" aria-hidden="true">
+    {xTicks.map((x) => <span class:list={[{ minor: x.minor, first: x.x < 3, last: x.x > 97 }]} style={`left:${x.x.toFixed(2)}%`}>{x.label}</span>)}
+  </div>
+  {series.some((s) => s.out) && <figcaption>Dotted: people who say they aren't running. Point at the chart for everyone's number on a day.</figcaption>}
+  <details class="tableview">
+    <summary>Show the averages as a table</summary>
+    <div class="table-scroll">
+      <table class="data">
+        <thead><tr><th>Average on</th>{inTable.map((s) => <th class="num">{surname(s.name)}</th>)}</tr></thead>
+        <tbody>{months.map((i: number) => <tr><td class="nowrap">{fmtDate(dates[i], { month: "short" })}</td>{inTable.map((s) => <td class="num">{share(s.v[i], 1)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<script>
+  import "../scripts/lines.js";
+</script>
+
+<style>
+  .lines { margin-top: 14px; }
+  .lines .plot, .lines .xaxis { margin: 0 150px 0 38px; }
+  .lines .xaxis { margin-top: 5px; }
+  .lines .ylab { left: -38px; transform: translateY(-50%); padding: 0; }
+  .end { position: absolute; left: calc(100% + 13px); transform: translateY(-50%); font-size: 13.5px; line-height: 1; color: var(--ink-2); white-space: nowrap; }
+  .end b { display: inline-block; min-width: 2.35em; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .end::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .end.out { color: var(--muted); }
+  .lines .plot:focus-visible { outline-offset: 6px; }
+  @container main (max-width: 520px) {
+    .lines .plot, .lines .xaxis { margin-right: 108px; margin-left: 32px; }
+    .lines .ylab { left: -32px; }
+    .end { left: calc(100% + 9px); font-size: 12.5px; }
+    .end.out { display: none; } /* no room; they are in the readout and the table */
+    .lines .xaxis .minor { display: none; }
+  }
+</style>
