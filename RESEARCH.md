@@ -3,19 +3,20 @@
 *December 21, 2026. Election Day is Tuesday, November 7, 2028, 687 days away.
 These notes cover what carries over from MIDTERMS2026, what has to be new, and
 what could change before 2028. The groundwork is done, the presidential and primary
-models are built and tested, and the chat has a prototype ([README](README.md)).*
+models are built and tested, and the website is live with the chat in it, at
+[elections.karazajac.io](https://elections.karazajac.io) ([README](README.md)).*
 
 ## In short
 
 - **Most of MIDTERMS2026 carries over.** The big new pieces are the presidential
-  model and the primary model, which now exist, and the chat.
+  model, the primary model and the chat, which now exist.
 - **The map leans slightly Republican.** Judged by the last two elections, a
   Democrat needs to win the popular vote by about 1.3 points for even odds.
   Pennsylvania is the likeliest tipping point (`make map`).
 - **Track early, forecast late.** Until about September, the leader in a close
-  state's polls has gone on to win only about seven times in ten. Publish a
-  tracker from 2027, the primary forecast from October 2027, and the general
-  election forecast after both conventions.
+  state's polls has gone on to win only about seven times in ten. So for now the
+  website tracks polls; the primary forecast starts in October 2027, and the
+  general election forecast after both conventions.
 - **Both nominations look wide open.** A national leader at 40% or more a month
   before voting has usually won. Today's leaders are at 19% and 31%.
 - **The rules aren't settled.** A compact that would hand the presidency to the
@@ -23,8 +24,7 @@ models are built and tested, and the chat has a prototype ([README](README.md)).
   states able to close the gap. Several states may also redraw House maps.
 - **The results feed is the biggest election-night risk.** civicAPI struggled
   on Nov 3 and has almost no presidential track record.
-- **The chat has a working prototype.** It runs through the website, with no
-  accounts.
+- **The chat is live** on the website, with no accounts.
 - **November 2, 2027 is the dress rehearsal** for live results and chat.
 
 ## What's on the ballot
@@ -401,43 +401,30 @@ The plan:
 Decided December 21: it runs through the website, anyone who can open the site
 can talk, and rIRCd stays off.
 
-**There is a working prototype** in [`chat/`](chat/). To try it, run this and
-open the address it prints in a normal window and a private one, to be two
+**It's live**, beside the front page of [the website](https://elections.karazajac.io)
+and on [a page of its own](https://elections.karazajac.io/chat/), and it is always open.
+How it runs is in [docs/deploy.md](docs/deploy.md). To try it on your own computer, run
+this and open the address it prints in a normal window and a private one, to be two
 people:
 
     python3 chat/server.py
 
-- `server.py` is one small server, about 300 lines, with nothing to install.
-- `panel.html` is the panel, in the midterms site's colours, light and dark.
-- `test_chat.py` has 10 tests.
+- [`chat/server.py`](chat/) is one small server with nothing to install, and `site/`
+  has the panel. `chat/panel.html` is only for trying the server.
+- **What it does.** Pick a name and talk. You can delete your own messages. Anyone who
+  joins late or loses the connection gets what they missed. Race calls can appear as
+  cards that open the race or the state.
+- **Quiet safeguards**, because the site is public and bots may find it: a speed limit
+  (six messages at once, then one every two seconds), at most 20 open pages per
+  visitor, and an off switch, since stopping the chat leaves the rest of the site alone.
+- **The host** has a private link that can delete anything, or remove a person: all of
+  their messages go, and they stay out for a day.
+- **Tested** in separate Chromium windows, through restarts and a flood, with HTML
+  pasted in to try to break it. With 60 people and 40 messages, every copy arrived,
+  typically in about 30 ms, using about 30 MB of memory.
 
-**What it does.** Pick a name and talk. Race calls appear as cards that open the
-race. You can delete your own messages. Anyone who joins late or loses the
-connection gets what they missed.
-
-**Tested** in two real Chromium windows, through a server restart, with HTML
-pasted in to try to break it. With 60 people and 40 messages, every copy
-arrived, typically in about 30 ms, using about 30 MB of memory.
-
-**Quiet safeguards**, because the site is public and bots may find it: a speed
-limit (six messages at once, then one every two seconds), a private link that
-lets you delete anything, and an off switch, since stopping the chat leaves the
-rest of the site alone.
-
-**To put it live:**
-
-1. Turn the panel into a component beside the results. On a phone it's a tab.
-2. Run the server on astrophage the way `midterms-live` runs: its own user, able
-   to write only to its own folder.
-3. Have Caddy pass `/chat/` to it, on the site and the onion, with the visitor's
-   address from `CF-Connecting-IP` in `X-Forwarded-For`. Without that, everyone
-   shares one speed limit. The onion needs a fixed value, because a visitor there
-   could fake the header.
-4. Post race calls from `live.json`, which already lists each one with its
-   winner, time and new odds.
-5. Check on the server that Cloudflare passes messages on as they are sent. The
-   chat already sends a keep-alive every 20 seconds, because Cloudflare is
-   reported to drop connections that stay quiet for about 100.
+**Still to do:** post race calls by themselves on primary nights, from what `make night`
+records.
 
 ## Calendar
 
@@ -465,11 +452,13 @@ No major candidate had declared as of December 20, 2026.
 1. **The foundation: done** on December 21, 2026. The code is copied, the year is
    out of it, VoteHub is fixed, and it still makes the 2026 forecast exactly.
 2. **The president: the model is done**, on December 21, 2026, tested on
-   2008–2024. By mid-2027, put up a tracker: polls, candidates, maps and the
-   compact. Collecting 2028's polls waits for nominees.
+   2008–2024. Collecting 2028's polls waits for nominees.
 3. **The primaries: model and primary nights built** on December 21, 2026, tested
    on the open races since 2008 and rehearsed on 2020 and 2024. By October 2027,
    once Republican states have filed their rules: finish the calendar and publish.
+   The website has been up since December 21, 2026: both parties' polls, the
+   calendar, the map and the chat. Still to add in 2027: the compact, and who has
+   declared.
 4. **November 2, 2027: rehearsal.** Live results and chat with friends, on real
    races with nothing at stake.
 5. **January–June 2028: primary nights.** Forecast, results and chat on the

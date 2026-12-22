@@ -16,7 +16,7 @@ back by itself and says what it last saw, so nobody misses a line.
 `me` is a random string each browser makes up and keeps. It lets people delete
 their own messages and tells two Sams apart; everyone else sees only a short
 hash of it. The host key (CHAT_HOST_KEY, sent as X-Host-Key) can delete
-anything and post race calls: {kind: "call", text, party: "D", url: "/senate/me/"}.
+anything and post race calls: {kind: "call", text, party: "D", url: "/democrats/#sc"}.
 With person: true it deletes everything from whoever wrote a message, and that
 browser and address can't write for a day, or until the server restarts:
 addresses are only ever in memory. Pages hear of deletions as {type: "delete",
@@ -333,7 +333,8 @@ class Handler(BaseHTTPRequestHandler):
             call = {"type": "call", "text": text}
             if data.get("party") in ("D", "R"):
                 call["party"] = data["party"]
-            if re.fullmatch(r"/[\w/-]*", str(data.get("url") or "")) and not data["url"].startswith("//"):
+            # a page of this site, or a place on one
+            if re.fullmatch(r"/[\w/-]*(#[\w-]+)?", str(data.get("url") or "")) and not data["url"].startswith("//"):
                 call["url"] = data["url"]
             return self.answer(200, {"ok": True, "id": room.add(**call)["id"]})
         name = clean(data.get("name"), NAME_MAX)

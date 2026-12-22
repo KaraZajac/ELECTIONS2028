@@ -2,7 +2,8 @@
 
 An open forecast of the 2028 U.S. elections, by the code that forecast the
 [2026 midterms](https://midterms.karazajac.io): the same polls-plus-fundamentals
-model, frozen before the polls open and scored after.
+model, frozen before the polls open and scored after. The website is
+**[elections.karazajac.io](https://elections.karazajac.io)**.
 
 **Where it stands (December 2026):** the 2026 code is here with the year taken
 out of it, and it still makes the 2026 forecast exactly. The presidential and
@@ -32,7 +33,7 @@ docs/                        the method in plain language, and the site's data
 site/                        the website
 data/2026/                   what the 2026 forecast was made from, and that forecast
 sim/                         the what-if simulator, for the browser
-chat/                        the election chat (prototype)
+chat/                        the election chat's server, and a page to try it with
 research/                    scripts behind the numbers in RESEARCH.md
 tests/                       run on the 2026 data
 ```

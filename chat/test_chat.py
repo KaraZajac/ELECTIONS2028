@@ -135,6 +135,10 @@ class ChatTest(unittest.TestCase):
         page = self.page()
         got = [page.until("call") for _ in range(3)]
         self.assertEqual([c.get("url") for c in got], ["/senate/me/", None, None])
+        for url, kept in (("/democrats/#sc", True), ("/#top", True), ("/democrats/#", False), ("/a#b#c", False), ("//evil.example/#sc", False),
+                          ("#sc", False), ("/x#a:b", False), ("/x#<b>", False)):
+            self.post("send", {**call, "url": url}, X_Host_Key="host-key")
+            self.assertEqual(page.until("call").get("url"), url if kept else None, url)
 
     def test_what_is_refused(self):
         self.assertEqual(self.say("   ")[0], 400)
