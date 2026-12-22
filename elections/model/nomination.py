@@ -42,6 +42,7 @@ EARLY = 400              # days before voting that `newcomer` was measured at
 VOTING = 14              # days before the first contest from which polls age faster
 RECOUNT = 45             # days a state's count is followed after it votes
 SOON = 7                 # days ahead of a contest that the feed should have it
+AHEAD = 3                # days before a contest that the daily job freezes a forecast on: GitHub starts it up to a day late
 
 
 @dataclass
@@ -163,17 +164,17 @@ def estimate(inp: Inputs, book: Book, asof: str, sims: int) -> dict:
 
 # ------------------------------------------------------ `elections primaries`
 
-def main(*, asof: str | None = None, sims: int = 20_000, freeze: bool = False, freeze_eve: bool = False, score: bool = False) -> dict:
+def main(*, asof: str | None = None, sims: int = 20_000, freeze: bool = False, freeze_ahead: bool = False, score: bool = False) -> dict:
     book = Book(FOLDER)
     if score:
         out = book.score()
         show_scores(out)
         return out
-    if (freeze or freeze_eve) and asof:
+    if (freeze or freeze_ahead) and asof:
         raise SystemExit("a forecast is frozen as of now: --freeze takes no --asof")
     inp, now = load(), fetch.now_utc()
     out = estimate(inp, book, asof or eastern(now), sims)
-    freeze = freeze or freeze_eve and src.shift(out["asof"], 1) in inp.calendar().values()
+    freeze = freeze or freeze_ahead and any(0 < M.days_between(out["asof"], d) <= AHEAD for d in inp.calendar().values())
     show(out)
     if not asof:                                  # a look back leaves the latest alone
         FOLDER.mkdir(parents=True, exist_ok=True)

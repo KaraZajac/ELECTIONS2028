@@ -70,8 +70,10 @@ never committed:
   that needs nominees.
 - **Primary nights by themselves.** `make night` is run by hand. The rest isn't:
   [once a day](.github/workflows/refresh.yml), GitHub fetches the newest polls and
-  updates the odds and the website's data (`make refresh`), and the day before a
-  primary it puts the forecast on record.
+  updates the odds and the website's data (`make refresh`), and on each of the last
+  three days before a primary it puts a forecast on record. The last one counts.
+  The day before alone wouldn't do: GitHub starts these jobs hours late, up to a
+  day, and now and then not at all.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
 - **Refitted parameters.** 2028 needs its own backtest, with the 2026 results

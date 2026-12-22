@@ -3,7 +3,8 @@
 The website (elections.karazajac.io, built from `site/`) reads these files and
 `docs/method.md`, nothing else. `elections export` writes them from the committed
 odds, polls and calendar, and `make verify` fails when they don't match those. A job
-on GitHub commits a new set every morning, about 10:17 UTC (`make refresh`).
+on GitHub commits a new set once a day (`make refresh`). It's due at 10:17 UTC, but
+GitHub starts it hours late, at no fixed time, so a set up to two days old is normal.
 
 There is no forecast yet, so this is the early set (`elections/pipeline/site_early.py`).
 Once there is one, `elections/pipeline/site_export.py` writes the folder, with the

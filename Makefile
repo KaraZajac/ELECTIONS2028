@@ -48,7 +48,7 @@ freeze: primary-polls     ## the evening before a primary: the newest polls, and
 refresh:             ## the daily job: the newest polls or nothing, the odds, the website's data, the checks
 	@python3 -m elections pull --polls
 	@python3 -m elections build --only primaries
-	@python3 -m elections primaries --freeze-eve
+	@python3 -m elections primaries --freeze-ahead
 	@python3 -m elections export
 	@python3 -m elections verify
 

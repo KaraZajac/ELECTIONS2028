@@ -274,12 +274,20 @@ class TestNight(unittest.TestCase):
             N.watch(3)
         self.assertEqual((looks.call_count, sleep.call_args_list), (3, [mock.call(180), mock.call(180)]))
 
-    def test_the_daily_job_freezes_the_day_before(self):
-        frozen = lambda: sorted(p.name for p in (self.folder / "snapshots").glob("*"))
-        for self.now, want in (("2028-01-20T10:17:00Z", 0), ("2028-01-21T10:17:00Z", 1), ("2028-01-22T10:17:00Z", 1), ("2028-01-31T10:17:00Z", 2)):
-            N.main(freeze_eve=True, sims=200)
-            self.assertEqual(len(frozen()), want, self.now)
+    def test_the_daily_job_freezes_in_the_days_before(self):
+        frozen = lambda: len(list((self.folder / "snapshots").glob("*")))
+        for self.now, want in (("2028-01-18T10:17:00Z", 0), ("2028-01-19T10:17:00Z", 1), ("2028-01-20T10:17:00Z", 2), ("2028-01-21T10:17:00Z", 3),
+                               ("2028-01-22T10:17:00Z", 3), ("2028-01-28T10:17:00Z", 3), ("2028-01-29T10:17:00Z", 4)):
+            N.main(freeze_ahead=True, sims=200)
+            self.assertEqual(frozen(), want, self.now)
         self.assertEqual(J.Book(self.folder).of_record("2028-01-22")[1], "2028-01-21T101700Z.json")
+
+    def test_the_daily_job_starts_late(self):
+        """As late as GitHub has started one: 14 hours, 18, and 21, which on the last day is after midnight in the East."""
+        for self.now, want in (("2028-01-20T00:17:00Z", "2028-01-20T001700Z.json"), ("2028-01-21T04:17:00Z", "2028-01-21T041700Z.json"),
+                               ("2028-01-22T07:17:00Z", "2028-01-21T041700Z.json")):
+            N.main(freeze_ahead=True, sims=200)
+            self.assertEqual(J.Book(self.folder).of_record("2028-01-22")[1], want, self.now)
 
     def test_a_contest_the_calendar_has_later(self):
         self.now = "2028-01-23T01:00:00Z"
