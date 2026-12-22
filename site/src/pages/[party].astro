@@ -76,7 +76,7 @@ const withPolls = p.contests.filter((c: any) => c.polls);
                 <td class="nowrap">{STATES[c.state]}{c.caucus && <span class="small muted"> caucus</span>}</td>
                 <td class="num">{c.delegates}</td>
                 {ODDS && <td class="nowrap">{fav && <><span class="dot" style={`background:${colour(p.key, fav)}`} />{surname(fav)} {pct(chance)}</>}</td>}
-                {ODDS && <td class="small">{top(c.share, 4).map(([n, v]: any) => `${surname(n)} ${Math.round(v)}`).join(", ")}</td>}
+                {ODDS && <td class="small nowrap">{top(c.share, 4).map(([n, v]: any) => `${surname(n)} ${Math.round(v)}`).join(", ")}</td>}
               </tr>
             );
           })}
