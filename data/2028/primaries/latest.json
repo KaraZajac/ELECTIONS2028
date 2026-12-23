@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-22T17:32:09Z",
- "asof": "2026-12-22",
+ "generated": "2026-12-23T16:50:02Z",
+ "asof": "2026-12-23",
  "parties": {
   "D": {
    "first": "2028-01-22",
    "latest_poll": "2026-12-14",
    "assumed_dates": 33,
-   "newcomer": 0.139,
+   "newcomer": 0.138,
    "no_majority": 0.0393,
    "voted": [],
    "national": {
@@ -30,8 +30,8 @@
      "Gavin Newsom": 14.0,
      "Mark Kelly": 10.0,
      "Kamala Harris": 7.0,
-     "JB Pritzker": 3.0,
      "Josh Shapiro": 3.0,
+     "JB Pritzker": 3.0,
      "Cory Booker": 2.0,
      "Rahm Emanuel": 1.0
     },
@@ -48,8 +48,8 @@
      "Josh Shapiro": 2.0,
      "Ro Khanna": 2.0,
      "Cory Booker": 1.4,
-     "Rahm Emanuel": 1.0,
-     "Wes Moore": 1.0
+     "Wes Moore": 1.0,
+     "Rahm Emanuel": 1.0
     }
    },
    "candidates": [
@@ -57,49 +57,49 @@
      "name": "Kamala Harris",
      "polls": 18.5,
      "delegates": 0,
-     "most": 0.312,
-     "majority": 0.3021
+     "most": 0.3126,
+     "majority": 0.3029
     },
     {
      "name": "Pete Buttigieg",
      "polls": 11.1,
      "delegates": 0,
-     "most": 0.1653,
-     "majority": 0.1594
+     "most": 0.1651,
+     "majority": 0.1593
     },
     {
      "name": "Gavin Newsom",
      "polls": 11.8,
      "delegates": 0,
-     "most": 0.1476,
-     "majority": 0.1419
+     "most": 0.1478,
+     "majority": 0.142
     },
     {
      "name": "Jon Ossoff",
      "polls": 10.5,
      "delegates": 0,
-     "most": 0.1403,
-     "majority": 0.1346
+     "most": 0.1401,
+     "majority": 0.1345
     },
     {
      "name": "Mark Kelly",
      "polls": 5.7,
      "delegates": 0,
      "most": 0.0444,
-     "majority": 0.0416
+     "majority": 0.0415
     },
     {
      "name": "Josh Shapiro",
      "polls": 4.0,
      "delegates": 0,
-     "most": 0.0186,
-     "majority": 0.0168
+     "most": 0.0187,
+     "majority": 0.0167
     },
     {
      "name": "Andy Beshear",
      "polls": 2.6,
      "delegates": 0,
-     "most": 0.0096,
+     "most": 0.0095,
      "majority": 0.0088
     },
     {
@@ -107,14 +107,14 @@
      "polls": 2.5,
      "delegates": 0,
      "most": 0.0083,
-     "majority": 0.0079
+     "majority": 0.0078
     },
     {
      "name": "Cory Booker",
      "polls": 2.4,
      "delegates": 0,
-     "most": 0.0071,
-     "majority": 0.0066
+     "most": 0.0072,
+     "majority": 0.0067
     },
     {
      "name": "Wes Moore",
@@ -128,13 +128,13 @@
      "polls": 1.0,
      "delegates": 0,
      "most": 0.0021,
-     "majority": 0.0021
+     "majority": 0.002
     },
     {
      "name": "Raphael Warnock",
      "polls": 1.0,
      "delegates": 0,
-     "most": 0.0018,
+     "most": 0.0017,
      "majority": 0.0016
     },
     {
@@ -149,7 +149,7 @@
     "SC": {
      "date": "2028-01-22",
      "win": {
-      "Kamala Harris": 0.402,
+      "Kamala Harris": 0.403,
       "Gavin Newsom": 0.166,
       "Pete Buttigieg": 0.18,
       "Jon Ossoff": 0.158,
@@ -163,7 +163,7 @@
       "Kamala Harris": 22.7,
       "Gavin Newsom": 15.1,
       "Pete Buttigieg": 15.4,
-      "Jon Ossoff": 14.6,
+      "Jon Ossoff": 14.5,
       "Mark Kelly": 8.3,
       "Josh Shapiro": 5.7,
       "Andy Beshear": 4.0,
@@ -178,7 +178,7 @@
     "NV": {
      "date": "2028-02-01",
      "win": {
-      "Kamala Harris": 0.366,
+      "Kamala Harris": 0.367,
       "Gavin Newsom": 0.166,
       "Pete Buttigieg": 0.196,
       "Jon Ossoff": 0.164,
@@ -220,7 +220,7 @@
      "share": {
       "Kamala Harris": 22.5,
       "Gavin Newsom": 15.4,
-      "Pete Buttigieg": 17.8,
+      "Pete Buttigieg": 17.7,
       "Jon Ossoff": 15.4,
       "Mark Kelly": 8.2,
       "Josh Shapiro": 4.7,
@@ -247,9 +247,9 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 24.9,
+      "Kamala Harris": 25.0,
       "Gavin Newsom": 15.3,
-      "Pete Buttigieg": 17.1,
+      "Pete Buttigieg": 17.0,
       "Jon Ossoff": 15.2,
       "Mark Kelly": 7.9,
       "Josh Shapiro": 4.8,
@@ -296,7 +296,7 @@
      "win": {
       "Kamala Harris": 0.367,
       "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.193,
+      "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.162,
       "Mark Kelly": 0.051,
       "Josh Shapiro": 0.021,
@@ -308,7 +308,7 @@
       "Kamala Harris": 28.5,
       "Gavin Newsom": 15.8,
       "Pete Buttigieg": 17.0,
-      "Jon Ossoff": 15.2,
+      "Jon Ossoff": 15.1,
       "Mark Kelly": 7.1,
       "Josh Shapiro": 4.2,
       "Andy Beshear": 2.8,
@@ -323,7 +323,7 @@
       "Kamala Harris": 0.349,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.199,
-      "Jon Ossoff": 0.167,
+      "Jon Ossoff": 0.166,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.021,
       "Andy Beshear": 0.012,
@@ -351,15 +351,15 @@
       "Pete Buttigieg": 0.189,
       "Jon Ossoff": 0.163,
       "Mark Kelly": 0.053,
-      "Josh Shapiro": 0.023,
+      "Josh Shapiro": 0.022,
       "Andy Beshear": 0.012,
-      "JB Pritzker": 0.01,
+      "JB Pritzker": 0.011,
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 29.5,
+      "Kamala Harris": 29.6,
       "Gavin Newsom": 16.0,
-      "Pete Buttigieg": 17.1,
+      "Pete Buttigieg": 17.0,
       "Jon Ossoff": 15.3,
       "Mark Kelly": 6.9,
       "Josh Shapiro": 4.1,
@@ -374,7 +374,7 @@
      "win": {
       "Kamala Harris": 0.358,
       "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.193,
+      "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.164,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.022,
@@ -399,7 +399,7 @@
      "date": "2028-03-07",
      "win": {
       "Kamala Harris": 0.369,
-      "Gavin Newsom": 0.212,
+      "Gavin Newsom": 0.213,
       "Pete Buttigieg": 0.175,
       "Jon Ossoff": 0.144,
       "Mark Kelly": 0.046,
@@ -425,7 +425,7 @@
     "CO": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.351,
+      "Kamala Harris": 0.352,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.199,
       "Jon Ossoff": 0.165,
@@ -436,7 +436,7 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 28.5,
+      "Kamala Harris": 28.6,
       "Gavin Newsom": 15.9,
       "Pete Buttigieg": 17.8,
       "Jon Ossoff": 15.4,
@@ -452,9 +452,9 @@
      "date": "2028-03-07",
      "win": {
       "Kamala Harris": 0.354,
-      "Gavin Newsom": 0.169,
+      "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.196,
-      "Jon Ossoff": 0.166,
+      "Jon Ossoff": 0.165,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.021,
       "Andy Beshear": 0.012,
@@ -490,8 +490,8 @@
      "share": {
       "Kamala Harris": 28.3,
       "Gavin Newsom": 16.0,
-      "Pete Buttigieg": 17.9,
-      "Jon Ossoff": 15.6,
+      "Pete Buttigieg": 17.8,
+      "Jon Ossoff": 15.5,
       "Mark Kelly": 7.1,
       "Josh Shapiro": 3.9,
       "Andy Beshear": 2.7,
@@ -503,10 +503,10 @@
     "MA": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.353,
+      "Kamala Harris": 0.354,
       "Gavin Newsom": 0.171,
       "Pete Buttigieg": 0.198,
-      "Jon Ossoff": 0.164,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.054,
       "Josh Shapiro": 0.02,
       "Andy Beshear": 0.012,
@@ -517,7 +517,7 @@
       "Kamala Harris": 28.8,
       "Gavin Newsom": 15.9,
       "Pete Buttigieg": 17.7,
-      "Jon Ossoff": 15.4,
+      "Jon Ossoff": 15.3,
       "Mark Kelly": 7.1,
       "Josh Shapiro": 4.0,
       "Andy Beshear": 2.6,
@@ -529,10 +529,10 @@
     "ME": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.343,
-      "Gavin Newsom": 0.172,
-      "Pete Buttigieg": 0.203,
-      "Jon Ossoff": 0.166,
+      "Kamala Harris": 0.344,
+      "Gavin Newsom": 0.173,
+      "Pete Buttigieg": 0.202,
+      "Jon Ossoff": 0.165,
       "Mark Kelly": 0.054,
       "Josh Shapiro": 0.021,
       "Andy Beshear": 0.011,
@@ -540,7 +540,7 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 28.1,
+      "Kamala Harris": 28.2,
       "Gavin Newsom": 16.1,
       "Pete Buttigieg": 18.0,
       "Jon Ossoff": 15.6,
@@ -555,9 +555,9 @@
     "MN": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.356,
+      "Kamala Harris": 0.357,
       "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.198,
+      "Pete Buttigieg": 0.197,
       "Jon Ossoff": 0.164,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.021,
@@ -592,10 +592,10 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 29.7,
+      "Kamala Harris": 29.8,
       "Gavin Newsom": 16.0,
       "Pete Buttigieg": 17.1,
-      "Jon Ossoff": 15.3,
+      "Jon Ossoff": 15.2,
       "Mark Kelly": 6.9,
       "Josh Shapiro": 4.0,
       "Andy Beshear": 2.6,
@@ -609,7 +609,7 @@
      "win": {
       "Kamala Harris": 0.352,
       "Gavin Newsom": 0.17,
-      "Pete Buttigieg": 0.199,
+      "Pete Buttigieg": 0.198,
       "Jon Ossoff": 0.165,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.021,
@@ -633,7 +633,7 @@
     "OK": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.358,
+      "Kamala Harris": 0.359,
       "Gavin Newsom": 0.169,
       "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.164,
@@ -644,10 +644,10 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 29.2,
+      "Kamala Harris": 29.3,
       "Gavin Newsom": 16.0,
       "Pete Buttigieg": 17.3,
-      "Jon Ossoff": 15.4,
+      "Jon Ossoff": 15.3,
       "Mark Kelly": 6.9,
       "Josh Shapiro": 4.0,
       "Andy Beshear": 2.6,
@@ -660,8 +660,8 @@
      "date": "2028-03-07",
      "win": {
       "Kamala Harris": 0.352,
-      "Gavin Newsom": 0.17,
-      "Pete Buttigieg": 0.201,
+      "Gavin Newsom": 0.171,
+      "Pete Buttigieg": 0.2,
       "Jon Ossoff": 0.164,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.02,
@@ -673,30 +673,30 @@
       "Kamala Harris": 28.6,
       "Gavin Newsom": 15.9,
       "Pete Buttigieg": 17.8,
-      "Jon Ossoff": 15.5,
-      "Mark Kelly": 7.2,
+      "Jon Ossoff": 15.4,
+      "Mark Kelly": 7.1,
       "Josh Shapiro": 3.9,
       "Andy Beshear": 2.6,
       "JB Pritzker": 2.5,
-      "Cory Booker": 2.3,
+      "Cory Booker": 2.4,
       "Wes Moore": 1.3
      }
     },
     "TN": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.363,
+      "Kamala Harris": 0.364,
       "Gavin Newsom": 0.169,
       "Pete Buttigieg": 0.19,
       "Jon Ossoff": 0.163,
       "Mark Kelly": 0.052,
-      "Josh Shapiro": 0.022,
+      "Josh Shapiro": 0.021,
       "Andy Beshear": 0.012,
       "JB Pritzker": 0.01,
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 29.6,
+      "Kamala Harris": 29.7,
       "Gavin Newsom": 16.0,
       "Pete Buttigieg": 17.1,
       "Jon Ossoff": 15.3,
@@ -714,7 +714,7 @@
       "Kamala Harris": 0.362,
       "Gavin Newsom": 0.169,
       "Pete Buttigieg": 0.192,
-      "Jon Ossoff": 0.164,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
@@ -722,7 +722,7 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 29.5,
+      "Kamala Harris": 29.6,
       "Gavin Newsom": 16.0,
       "Pete Buttigieg": 17.2,
       "Jon Ossoff": 15.3,
@@ -730,7 +730,7 @@
       "Josh Shapiro": 4.0,
       "Andy Beshear": 2.6,
       "JB Pritzker": 2.4,
-      "Cory Booker": 2.3,
+      "Cory Booker": 2.4,
       "Wes Moore": 1.3
      }
     },
@@ -748,7 +748,7 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 28.2,
+      "Kamala Harris": 28.3,
       "Gavin Newsom": 15.9,
       "Pete Buttigieg": 17.9,
       "Jon Ossoff": 15.5,
@@ -756,16 +756,16 @@
       "Josh Shapiro": 4.0,
       "Andy Beshear": 2.7,
       "JB Pritzker": 2.5,
-      "Cory Booker": 2.3,
+      "Cory Booker": 2.4,
       "Wes Moore": 1.3
      }
     },
     "VT": {
      "date": "2028-03-07",
      "win": {
-      "Kamala Harris": 0.342,
+      "Kamala Harris": 0.343,
       "Gavin Newsom": 0.17,
-      "Pete Buttigieg": 0.204,
+      "Pete Buttigieg": 0.203,
       "Jon Ossoff": 0.167,
       "Mark Kelly": 0.055,
       "Josh Shapiro": 0.02,
@@ -789,11 +789,11 @@
     "GA": {
      "date": "2028-03-14",
      "win": {
-      "Kamala Harris": 0.342,
-      "Gavin Newsom": 0.156,
+      "Kamala Harris": 0.343,
+      "Gavin Newsom": 0.157,
       "Pete Buttigieg": 0.177,
       "Jon Ossoff": 0.216,
-      "Mark Kelly": 0.048,
+      "Mark Kelly": 0.047,
       "Josh Shapiro": 0.02,
       "Andy Beshear": 0.011,
       "JB Pritzker": 0.009,
@@ -804,7 +804,7 @@
       "Gavin Newsom": 15.2,
       "Pete Buttigieg": 16.2,
       "Jon Ossoff": 20.2,
-      "Mark Kelly": 6.2,
+      "Mark Kelly": 6.1,
       "Josh Shapiro": 3.5,
       "Andy Beshear": 2.2,
       "JB Pritzker": 2.0,
@@ -816,11 +816,11 @@
     "HI": {
      "date": "2028-03-14",
      "win": {
-      "Kamala Harris": 0.35,
+      "Kamala Harris": 0.351,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.199,
       "Jon Ossoff": 0.164,
-      "Mark Kelly": 0.055,
+      "Mark Kelly": 0.054,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.012,
       "JB Pritzker": 0.01,
@@ -835,7 +835,7 @@
       "Josh Shapiro": 3.7,
       "Andy Beshear": 2.4,
       "JB Pritzker": 2.3,
-      "Cory Booker": 2.1,
+      "Cory Booker": 2.2,
       "Wes Moore": 1.1
      }
     },
@@ -843,9 +843,9 @@
      "date": "2028-03-14",
      "win": {
       "Kamala Harris": 0.359,
-      "Gavin Newsom": 0.169,
+      "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.191,
-      "Jon Ossoff": 0.164,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.012,
@@ -881,8 +881,8 @@
      "share": {
       "Kamala Harris": 29.5,
       "Gavin Newsom": 16.1,
-      "Pete Buttigieg": 18.1,
-      "Jon Ossoff": 15.7,
+      "Pete Buttigieg": 18.0,
+      "Jon Ossoff": 15.6,
       "Mark Kelly": 6.9,
       "Josh Shapiro": 3.7,
       "Andy Beshear": 2.4,
@@ -894,9 +894,9 @@
     "WY": {
      "date": "2028-03-18",
      "win": {
-      "Kamala Harris": 0.351,
+      "Kamala Harris": 0.352,
       "Gavin Newsom": 0.171,
-      "Pete Buttigieg": 0.196,
+      "Pete Buttigieg": 0.195,
       "Jon Ossoff": 0.166,
       "Mark Kelly": 0.053,
       "Josh Shapiro": 0.022,
@@ -911,9 +911,9 @@
       "Jon Ossoff": 15.8,
       "Mark Kelly": 6.6,
       "Josh Shapiro": 3.5,
-      "Andy Beshear": 2.3,
+      "Andy Beshear": 2.2,
       "JB Pritzker": 2.1,
-      "Cory Booker": 1.9,
+      "Cory Booker": 2.0,
       "Wes Moore": 1.0
      }
     },
@@ -931,9 +931,9 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 30.7,
+      "Kamala Harris": 30.8,
       "Gavin Newsom": 15.9,
-      "Pete Buttigieg": 17.8,
+      "Pete Buttigieg": 17.7,
       "Jon Ossoff": 15.4,
       "Mark Kelly": 8.9,
       "Josh Shapiro": 3.2,
@@ -946,23 +946,23 @@
      "date": "2028-03-21",
      "win": {
       "Kamala Harris": 0.361,
-      "Gavin Newsom": 0.168,
-      "Pete Buttigieg": 0.193,
+      "Gavin Newsom": 0.169,
+      "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.165,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
-      "JB Pritzker": 0.01,
+      "JB Pritzker": 0.009,
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 32.1,
+      "Kamala Harris": 32.2,
       "Gavin Newsom": 16.4,
       "Pete Buttigieg": 17.9,
       "Jon Ossoff": 15.7,
       "Mark Kelly": 6.3,
       "Josh Shapiro": 3.3,
-      "Andy Beshear": 2.1,
+      "Andy Beshear": 2.0,
       "JB Pritzker": 1.8,
       "Cory Booker": 1.8
      }
@@ -970,12 +970,12 @@
     "IL": {
      "date": "2028-03-21",
      "win": {
-      "Kamala Harris": 0.358,
+      "Kamala Harris": 0.359,
       "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.192,
-      "Jon Ossoff": 0.164,
+      "Pete Buttigieg": 0.191,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.051,
-      "Josh Shapiro": 0.022,
+      "Josh Shapiro": 0.021,
       "Andy Beshear": 0.011,
       "JB Pritzker": 0.015,
       "Cory Booker": 0.008
@@ -983,22 +983,22 @@
      "share": {
       "Kamala Harris": 31.7,
       "Gavin Newsom": 16.1,
-      "Pete Buttigieg": 17.7,
+      "Pete Buttigieg": 17.6,
       "Jon Ossoff": 15.5,
       "Mark Kelly": 6.2,
       "Josh Shapiro": 3.3,
       "Andy Beshear": 2.0,
       "JB Pritzker": 2.9,
-      "Cory Booker": 1.7
+      "Cory Booker": 1.8
      }
     },
     "KS": {
      "date": "2028-03-21",
      "win": {
-      "Kamala Harris": 0.355,
+      "Kamala Harris": 0.356,
       "Gavin Newsom": 0.17,
-      "Pete Buttigieg": 0.196,
-      "Jon Ossoff": 0.165,
+      "Pete Buttigieg": 0.195,
+      "Jon Ossoff": 0.164,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.021,
       "Andy Beshear": 0.011,
@@ -1008,7 +1008,7 @@
      "share": {
       "Kamala Harris": 31.6,
       "Gavin Newsom": 16.4,
-      "Pete Buttigieg": 18.3,
+      "Pete Buttigieg": 18.2,
       "Jon Ossoff": 15.9,
       "Mark Kelly": 6.3,
       "Josh Shapiro": 3.3,
@@ -1020,14 +1020,14 @@
     "MO": {
      "date": "2028-03-21",
      "win": {
-      "Kamala Harris": 0.359,
+      "Kamala Harris": 0.36,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.193,
-      "Jon Ossoff": 0.165,
+      "Jon Ossoff": 0.164,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.021,
-      "Andy Beshear": 0.012,
-      "JB Pritzker": 0.01,
+      "Andy Beshear": 0.011,
+      "JB Pritzker": 0.009,
       "Cory Booker": 0.009
      },
      "share": {
@@ -1045,10 +1045,10 @@
     "OH": {
      "date": "2028-03-21",
      "win": {
-      "Kamala Harris": 0.36,
+      "Kamala Harris": 0.361,
       "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.194,
-      "Jon Ossoff": 0.164,
+      "Pete Buttigieg": 0.193,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
@@ -1056,10 +1056,10 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 32.1,
+      "Kamala Harris": 32.2,
       "Gavin Newsom": 16.4,
-      "Pete Buttigieg": 17.9,
-      "Jon Ossoff": 15.8,
+      "Pete Buttigieg": 17.8,
+      "Jon Ossoff": 15.7,
       "Mark Kelly": 6.2,
       "Josh Shapiro": 3.3,
       "Andy Beshear": 2.1,
@@ -1082,7 +1082,7 @@
      },
      "share": {
       "Kamala Harris": 32.9,
-      "Gavin Newsom": 16.5,
+      "Gavin Newsom": 16.6,
       "Pete Buttigieg": 17.9,
       "Jon Ossoff": 15.7,
       "Mark Kelly": 6.1,
@@ -1095,7 +1095,7 @@
     "CT": {
      "date": "2028-04-04",
      "win": {
-      "Kamala Harris": 0.36,
+      "Kamala Harris": 0.361,
       "Gavin Newsom": 0.169,
       "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.165,
@@ -1106,11 +1106,11 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 33.2,
+      "Kamala Harris": 33.3,
       "Gavin Newsom": 16.6,
       "Pete Buttigieg": 18.4,
       "Jon Ossoff": 15.9,
-      "Mark Kelly": 6.0,
+      "Mark Kelly": 5.9,
       "Josh Shapiro": 2.9,
       "Andy Beshear": 1.8,
       "JB Pritzker": 1.6,
@@ -1120,11 +1120,11 @@
     "NY": {
      "date": "2028-04-04",
      "win": {
-      "Kamala Harris": 0.36,
-      "Gavin Newsom": 0.169,
-      "Pete Buttigieg": 0.193,
-      "Jon Ossoff": 0.165,
-      "Mark Kelly": 0.053,
+      "Kamala Harris": 0.361,
+      "Gavin Newsom": 0.17,
+      "Pete Buttigieg": 0.192,
+      "Jon Ossoff": 0.164,
+      "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
       "JB Pritzker": 0.01,
@@ -1132,8 +1132,8 @@
      },
      "share": {
       "Kamala Harris": 33.4,
-      "Gavin Newsom": 16.6,
-      "Pete Buttigieg": 18.4,
+      "Gavin Newsom": 16.7,
+      "Pete Buttigieg": 18.3,
       "Jon Ossoff": 15.9,
       "Mark Kelly": 5.9,
       "Josh Shapiro": 2.9,
@@ -1145,9 +1145,9 @@
     "WI": {
      "date": "2028-04-04",
      "win": {
-      "Kamala Harris": 0.357,
+      "Kamala Harris": 0.358,
       "Gavin Newsom": 0.171,
-      "Pete Buttigieg": 0.194,
+      "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.164,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
@@ -1156,7 +1156,7 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 33.1,
+      "Kamala Harris": 33.2,
       "Gavin Newsom": 16.7,
       "Pete Buttigieg": 18.4,
       "Jon Ossoff": 16.0,
@@ -1170,7 +1170,7 @@
     "DE": {
      "date": "2028-04-25",
      "win": {
-      "Kamala Harris": 0.361,
+      "Kamala Harris": 0.362,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.164,
@@ -1181,9 +1181,9 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 34.1,
+      "Kamala Harris": 34.2,
       "Gavin Newsom": 16.8,
-      "Pete Buttigieg": 18.3,
+      "Pete Buttigieg": 18.2,
       "Jon Ossoff": 15.9,
       "Mark Kelly": 5.7,
       "Josh Shapiro": 2.9,
@@ -1197,9 +1197,9 @@
      "win": {
       "Kamala Harris": 0.358,
       "Gavin Newsom": 0.17,
-      "Pete Buttigieg": 0.193,
+      "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.163,
-      "Mark Kelly": 0.052,
+      "Mark Kelly": 0.051,
       "Josh Shapiro": 0.027,
       "Andy Beshear": 0.011,
       "JB Pritzker": 0.01,
@@ -1222,8 +1222,8 @@
      "win": {
       "Kamala Harris": 0.353,
       "Gavin Newsom": 0.167,
-      "Pete Buttigieg": 0.209,
-      "Jon Ossoff": 0.161,
+      "Pete Buttigieg": 0.208,
+      "Jon Ossoff": 0.16,
       "Mark Kelly": 0.051,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
@@ -1231,7 +1231,7 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 33.5,
+      "Kamala Harris": 33.6,
       "Gavin Newsom": 16.4,
       "Pete Buttigieg": 20.8,
       "Jon Ossoff": 15.5,
@@ -1245,9 +1245,9 @@
     "NE": {
      "date": "2028-05-09",
      "win": {
-      "Kamala Harris": 0.358,
+      "Kamala Harris": 0.359,
       "Gavin Newsom": 0.171,
-      "Pete Buttigieg": 0.194,
+      "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.164,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
@@ -1257,7 +1257,7 @@
      },
      "share": {
       "Kamala Harris": 34.1,
-      "Gavin Newsom": 16.8,
+      "Gavin Newsom": 16.9,
       "Pete Buttigieg": 18.7,
       "Jon Ossoff": 16.0,
       "Mark Kelly": 5.7,
@@ -1270,7 +1270,7 @@
     "MD": {
      "date": "2028-05-16",
      "win": {
-      "Kamala Harris": 0.36,
+      "Kamala Harris": 0.361,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.164,
@@ -1278,13 +1278,13 @@
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
       "JB Pritzker": 0.009,
-      "Cory Booker": 0.009
+      "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 34.6,
-      "Gavin Newsom": 16.8,
-      "Pete Buttigieg": 18.6,
-      "Jon Ossoff": 16.0,
+      "Kamala Harris": 34.7,
+      "Gavin Newsom": 16.9,
+      "Pete Buttigieg": 18.5,
+      "Jon Ossoff": 15.9,
       "Mark Kelly": 5.6,
       "Josh Shapiro": 2.7,
       "Andy Beshear": 1.5,
@@ -1298,7 +1298,7 @@
       "Kamala Harris": 0.359,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.193,
-      "Jon Ossoff": 0.164,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.052,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.011,
@@ -1323,7 +1323,7 @@
       "Kamala Harris": 0.359,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.192,
-      "Jon Ossoff": 0.164,
+      "Jon Ossoff": 0.163,
       "Mark Kelly": 0.051,
       "Josh Shapiro": 0.022,
       "Andy Beshear": 0.014,
@@ -1332,20 +1332,20 @@
      },
      "share": {
       "Kamala Harris": 34.7,
-      "Gavin Newsom": 16.8,
+      "Gavin Newsom": 16.9,
       "Pete Buttigieg": 18.7,
       "Jon Ossoff": 16.0,
       "Mark Kelly": 5.5,
       "Josh Shapiro": 2.5,
       "Andy Beshear": 1.8,
       "JB Pritzker": 1.2,
-      "Cory Booker": 1.1
+      "Cory Booker": 1.2
      }
     },
     "OR": {
      "date": "2028-05-23",
      "win": {
-      "Kamala Harris": 0.358,
+      "Kamala Harris": 0.359,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.194,
       "Jon Ossoff": 0.164,
@@ -1356,10 +1356,10 @@
       "Cory Booker": 0.008
      },
      "share": {
-      "Kamala Harris": 34.5,
+      "Kamala Harris": 34.6,
       "Gavin Newsom": 16.9,
       "Pete Buttigieg": 19.0,
-      "Jon Ossoff": 16.2,
+      "Jon Ossoff": 16.1,
       "Mark Kelly": 5.6,
       "Josh Shapiro": 2.5,
       "Andy Beshear": 1.4,
@@ -1370,7 +1370,7 @@
     "DC": {
      "date": "2028-06-06",
      "win": {
-      "Kamala Harris": 0.36,
+      "Kamala Harris": 0.361,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.163,
@@ -1381,7 +1381,7 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 35.0,
+      "Kamala Harris": 35.1,
       "Gavin Newsom": 16.9,
       "Pete Buttigieg": 18.9,
       "Jon Ossoff": 16.1,
@@ -1395,7 +1395,7 @@
     "SD": {
      "date": "2028-06-06",
      "win": {
-      "Kamala Harris": 0.358,
+      "Kamala Harris": 0.359,
       "Gavin Newsom": 0.171,
       "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.163,
@@ -1406,8 +1406,8 @@
       "Cory Booker": 0.009
      },
      "share": {
-      "Kamala Harris": 34.8,
-      "Gavin Newsom": 16.9,
+      "Kamala Harris": 34.9,
+      "Gavin Newsom": 17.0,
       "Pete Buttigieg": 19.0,
       "Jon Ossoff": 16.2,
       "Mark Kelly": 5.5,
@@ -1420,8 +1420,8 @@
     "MT": {
      "date": "2028-06-13",
      "win": {
-      "Kamala Harris": 0.358,
-      "Gavin Newsom": 0.17,
+      "Kamala Harris": 0.359,
+      "Gavin Newsom": 0.171,
       "Pete Buttigieg": 0.193,
       "Jon Ossoff": 0.163,
       "Mark Kelly": 0.052,
@@ -1445,7 +1445,7 @@
     "NJ": {
      "date": "2028-06-13",
      "win": {
-      "Kamala Harris": 0.36,
+      "Kamala Harris": 0.361,
       "Gavin Newsom": 0.17,
       "Pete Buttigieg": 0.192,
       "Jon Ossoff": 0.163,
@@ -1497,29 +1497,29 @@
      "name": "JD Vance",
      "polls": 31.7,
      "delegates": 0,
-     "most": 0.4074,
-     "majority": 0.4055
+     "most": 0.408,
+     "majority": 0.4061
     },
     {
      "name": "Marco Rubio",
      "polls": 27.6,
      "delegates": 0,
-     "most": 0.3344,
-     "majority": 0.3327
+     "most": 0.3342,
+     "majority": 0.3325
     },
     {
      "name": "Ron DeSantis",
      "polls": 11.0,
      "delegates": 0,
      "most": 0.0841,
-     "majority": 0.0831
+     "majority": 0.083
     },
     {
      "name": "Robert F. Kennedy Jr.",
      "polls": 3.1,
      "delegates": 0,
-     "most": 0.0107,
-     "majority": 0.0103
+     "most": 0.0108,
+     "majority": 0.0104
     },
     {
      "name": "Ted Cruz",
@@ -1640,7 +1640,7 @@
     "NV": {
      "date": "2028-02-10",
      "win": {
-      "JD Vance": 0.46,
+      "JD Vance": 0.461,
       "Marco Rubio": 0.377,
       "Ron DeSantis": 0.109,
       "Robert F. Kennedy Jr.": 0.016,
@@ -1650,14 +1650,14 @@
      },
      "share": {
       "JD Vance": 35.7,
-      "Marco Rubio": 30.7,
+      "Marco Rubio": 30.6,
       "Ron DeSantis": 13.0,
       "Robert F. Kennedy Jr.": 4.1,
       "Ted Cruz": 3.3,
       "Tucker Carlson": 2.6,
       "Rand Paul": 2.2,
       "Vivek Ramaswamy": 1.7,
-      "Josh Hawley": 1.6,
+      "Josh Hawley": 1.7,
       "Sarah Huckabee Sanders": 1.4,
       "Thomas Massie": 1.3,
       "Glenn Youngkin": 1.2,
@@ -1667,9 +1667,9 @@
     "SC": {
      "date": "2028-02-26",
      "win": {
-      "JD Vance": 0.475,
+      "JD Vance": 0.476,
       "Marco Rubio": 0.381,
-      "Ron DeSantis": 0.101,
+      "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.012,
       "Ted Cruz": 0.008,
       "Tucker Carlson": 0.005,
@@ -1741,17 +1741,17 @@
      "date": "2028-03-04",
      "win": {
       "JD Vance": 0.463,
-      "Marco Rubio": 0.382,
+      "Marco Rubio": 0.381,
       "Ron DeSantis": 0.102,
       "Robert F. Kennedy Jr.": 0.015,
       "Ted Cruz": 0.01,
       "Tucker Carlson": 0.007,
-      "Rand Paul": 0.006
+      "Rand Paul": 0.005
      },
      "share": {
       "JD Vance": 40.6,
       "Marco Rubio": 34.1,
-      "Ron DeSantis": 11.5,
+      "Ron DeSantis": 11.4,
       "Robert F. Kennedy Jr.": 3.0,
       "Ted Cruz": 2.3,
       "Tucker Carlson": 1.8,
@@ -1763,16 +1763,16 @@
     "ND": {
      "date": "2028-03-06",
      "win": {
-      "JD Vance": 0.463,
+      "JD Vance": 0.464,
       "Marco Rubio": 0.382,
-      "Ron DeSantis": 0.101,
+      "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.016,
       "Ted Cruz": 0.01,
       "Tucker Carlson": 0.007,
       "Rand Paul": 0.006
      },
      "share": {
-      "JD Vance": 41.5,
+      "JD Vance": 41.6,
       "Marco Rubio": 34.7,
       "Ron DeSantis": 11.2,
       "Robert F. Kennedy Jr.": 2.8,
@@ -1785,15 +1785,15 @@
      "date": "2028-03-07",
      "win": {
       "JD Vance": 0.463,
-      "Marco Rubio": 0.381,
-      "Ron DeSantis": 0.104,
+      "Marco Rubio": 0.38,
+      "Ron DeSantis": 0.103,
       "Robert F. Kennedy Jr.": 0.016,
       "Ted Cruz": 0.01,
       "Tucker Carlson": 0.007,
       "Rand Paul": 0.006
      },
      "share": {
-      "JD Vance": 42.4,
+      "JD Vance": 42.5,
       "Marco Rubio": 35.4,
       "Ron DeSantis": 11.0,
       "Robert F. Kennedy Jr.": 2.6,
@@ -1806,7 +1806,7 @@
      "date": "2028-03-07",
      "win": {
       "JD Vance": 0.472,
-      "Marco Rubio": 0.384,
+      "Marco Rubio": 0.383,
       "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
@@ -1849,14 +1849,14 @@
      "win": {
       "JD Vance": 0.474,
       "Marco Rubio": 0.386,
-      "Ron DeSantis": 0.097,
+      "Ron DeSantis": 0.096,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.008,
       "Tucker Carlson": 0.006
      },
      "share": {
       "JD Vance": 43.3,
-      "Marco Rubio": 35.7,
+      "Marco Rubio": 35.6,
       "Ron DeSantis": 10.7,
       "Robert F. Kennedy Jr.": 2.4,
       "Ted Cruz": 1.8,
@@ -1867,7 +1867,7 @@
     "CO": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.47,
+      "JD Vance": 0.471,
       "Marco Rubio": 0.384,
       "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.013,
@@ -1887,8 +1887,8 @@
     "MA": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.471,
-      "Marco Rubio": 0.386,
+      "JD Vance": 0.472,
+      "Marco Rubio": 0.385,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.014,
       "Ted Cruz": 0.009,
@@ -1909,7 +1909,7 @@
      "win": {
       "JD Vance": 0.464,
       "Marco Rubio": 0.383,
-      "Ron DeSantis": 0.101,
+      "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.015,
       "Ted Cruz": 0.01,
       "Tucker Carlson": 0.007,
@@ -1917,7 +1917,7 @@
      },
      "share": {
       "JD Vance": 42.5,
-      "Marco Rubio": 35.5,
+      "Marco Rubio": 35.4,
       "Ron DeSantis": 10.9,
       "Robert F. Kennedy Jr.": 2.5,
       "Ted Cruz": 1.9,
@@ -1929,7 +1929,7 @@
      "date": "2028-03-07",
      "win": {
       "JD Vance": 0.469,
-      "Marco Rubio": 0.385,
+      "Marco Rubio": 0.384,
       "Ron DeSantis": 0.099,
       "Robert F. Kennedy Jr.": 0.014,
       "Ted Cruz": 0.009,
@@ -1949,7 +1949,7 @@
     "NC": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.472,
+      "JD Vance": 0.473,
       "Marco Rubio": 0.387,
       "Ron DeSantis": 0.097,
       "Robert F. Kennedy Jr.": 0.012,
@@ -1958,7 +1958,7 @@
      },
      "share": {
       "JD Vance": 43.2,
-      "Marco Rubio": 35.8,
+      "Marco Rubio": 35.7,
       "Ron DeSantis": 10.8,
       "Robert F. Kennedy Jr.": 2.4,
       "Ted Cruz": 1.8,
@@ -1969,7 +1969,7 @@
     "OK": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.469,
+      "JD Vance": 0.47,
       "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
@@ -1978,7 +1978,7 @@
       "Rand Paul": 0.006
      },
      "share": {
-      "JD Vance": 42.9,
+      "JD Vance": 43.0,
       "Marco Rubio": 35.7,
       "Ron DeSantis": 10.8,
       "Robert F. Kennedy Jr.": 2.4,
@@ -1990,9 +1990,9 @@
     "TN": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.469,
+      "JD Vance": 0.47,
       "Marco Rubio": 0.387,
-      "Ron DeSantis": 0.098,
+      "Ron DeSantis": 0.097,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006,
@@ -2011,7 +2011,7 @@
     "TX": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.469,
+      "JD Vance": 0.47,
       "Marco Rubio": 0.385,
       "Ron DeSantis": 0.096,
       "Robert F. Kennedy Jr.": 0.013,
@@ -2031,7 +2031,7 @@
     "UT": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.467,
+      "JD Vance": 0.468,
       "Marco Rubio": 0.382,
       "Ron DeSantis": 0.101,
       "Robert F. Kennedy Jr.": 0.014,
@@ -2042,7 +2042,7 @@
      "share": {
       "JD Vance": 42.7,
       "Marco Rubio": 35.3,
-      "Ron DeSantis": 11.0,
+      "Ron DeSantis": 10.9,
       "Robert F. Kennedy Jr.": 2.5,
       "Ted Cruz": 1.9,
       "Tucker Carlson": 1.4,
@@ -2052,7 +2052,7 @@
     "VA": {
      "date": "2028-03-07",
      "win": {
-      "JD Vance": 0.472,
+      "JD Vance": 0.473,
       "Marco Rubio": 0.385,
       "Ron DeSantis": 0.097,
       "Robert F. Kennedy Jr.": 0.012,
@@ -2083,7 +2083,7 @@
      "share": {
       "JD Vance": 42.5,
       "Marco Rubio": 35.3,
-      "Ron DeSantis": 11.0,
+      "Ron DeSantis": 10.9,
       "Robert F. Kennedy Jr.": 2.5,
       "Ted Cruz": 2.0,
       "Tucker Carlson": 1.4,
@@ -2093,15 +2093,16 @@
     "GA": {
      "date": "2028-03-14",
      "win": {
-      "JD Vance": 0.471,
+      "JD Vance": 0.472,
       "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.012,
       "Ted Cruz": 0.009,
-      "Tucker Carlson": 0.006
+      "Tucker Carlson": 0.006,
+      "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 43.7,
+      "JD Vance": 43.8,
       "Marco Rubio": 36.1,
       "Ron DeSantis": 10.6,
       "Robert F. Kennedy Jr.": 2.2,
@@ -2113,7 +2114,7 @@
      "date": "2028-03-14",
      "win": {
       "JD Vance": 0.469,
-      "Marco Rubio": 0.381,
+      "Marco Rubio": 0.38,
       "Ron DeSantis": 0.099,
       "Robert F. Kennedy Jr.": 0.015,
       "Ted Cruz": 0.01,
@@ -2121,7 +2122,7 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 43.4,
+      "JD Vance": 43.5,
       "Marco Rubio": 35.8,
       "Ron DeSantis": 10.7,
       "Robert F. Kennedy Jr.": 2.4,
@@ -2142,9 +2143,9 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 43.6,
+      "JD Vance": 43.7,
       "Marco Rubio": 36.0,
-      "Ron DeSantis": 10.7,
+      "Ron DeSantis": 10.6,
       "Robert F. Kennedy Jr.": 2.2,
       "Ted Cruz": 1.7,
       "Tucker Carlson": 1.2,
@@ -2154,8 +2155,8 @@
     "WA": {
      "date": "2028-03-14",
      "win": {
-      "JD Vance": 0.471,
-      "Marco Rubio": 0.386,
+      "JD Vance": 0.472,
+      "Marco Rubio": 0.385,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.014,
       "Ted Cruz": 0.009,
@@ -2173,10 +2174,10 @@
     "WY": {
      "date": "2028-03-18",
      "win": {
-      "JD Vance": 0.464,
-      "Marco Rubio": 0.382,
+      "JD Vance": 0.465,
+      "Marco Rubio": 0.381,
       "Ron DeSantis": 0.1,
-      "Robert F. Kennedy Jr.": 0.015,
+      "Robert F. Kennedy Jr.": 0.016,
       "Ted Cruz": 0.01,
       "Tucker Carlson": 0.007,
       "Rand Paul": 0.006
@@ -2184,7 +2185,7 @@
      "share": {
       "JD Vance": 43.8,
       "Marco Rubio": 36.3,
-      "Ron DeSantis": 10.6,
+      "Ron DeSantis": 10.5,
       "Robert F. Kennedy Jr.": 2.2,
       "Ted Cruz": 1.6,
       "Tucker Carlson": 1.2,
@@ -2196,14 +2197,14 @@
      "win": {
       "JD Vance": 0.472,
       "Marco Rubio": 0.385,
-      "Ron DeSantis": 0.098,
+      "Ron DeSantis": 0.097,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006
      },
      "share": {
       "JD Vance": 44.9,
-      "Marco Rubio": 36.9,
+      "Marco Rubio": 36.8,
       "Ron DeSantis": 10.4,
       "Robert F. Kennedy Jr.": 1.9,
       "Ted Cruz": 1.4,
@@ -2213,11 +2214,11 @@
     "FL": {
      "date": "2028-03-21",
      "win": {
-      "JD Vance": 0.441,
-      "Marco Rubio": 0.412,
-      "Ron DeSantis": 0.109,
+      "JD Vance": 0.442,
+      "Marco Rubio": 0.411,
+      "Ron DeSantis": 0.108,
       "Robert F. Kennedy Jr.": 0.011,
-      "Ted Cruz": 0.008
+      "Ted Cruz": 0.007
      },
      "share": {
       "JD Vance": 42.2,
@@ -2231,14 +2232,14 @@
      "date": "2028-03-21",
      "win": {
       "JD Vance": 0.471,
-      "Marco Rubio": 0.387,
-      "Ron DeSantis": 0.099,
+      "Marco Rubio": 0.386,
+      "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006
      },
      "share": {
-      "JD Vance": 44.8,
+      "JD Vance": 44.9,
       "Marco Rubio": 37.0,
       "Ron DeSantis": 10.4,
       "Robert F. Kennedy Jr.": 1.9,
@@ -2269,7 +2270,7 @@
     "MO": {
      "date": "2028-03-21",
      "win": {
-      "JD Vance": 0.467,
+      "JD Vance": 0.468,
       "Marco Rubio": 0.382,
       "Ron DeSantis": 0.1,
       "Robert F. Kennedy Jr.": 0.014,
@@ -2278,7 +2279,7 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 44.4,
+      "JD Vance": 44.5,
       "Marco Rubio": 36.6,
       "Ron DeSantis": 10.4,
       "Robert F. Kennedy Jr.": 2.0,
@@ -2290,7 +2291,7 @@
      "date": "2028-03-21",
      "win": {
       "JD Vance": 0.503,
-      "Marco Rubio": 0.366,
+      "Marco Rubio": 0.365,
       "Ron DeSantis": 0.091,
       "Robert F. Kennedy Jr.": 0.012,
       "Ted Cruz": 0.008,
@@ -2316,7 +2317,7 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 45.2,
+      "JD Vance": 45.3,
       "Marco Rubio": 37.3,
       "Ron DeSantis": 10.3,
       "Robert F. Kennedy Jr.": 1.8,
@@ -2328,14 +2329,14 @@
      "win": {
       "JD Vance": 0.471,
       "Marco Rubio": 0.387,
-      "Ron DeSantis": 0.098,
+      "Ron DeSantis": 0.097,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006
      },
      "share": {
       "JD Vance": 45.6,
-      "Marco Rubio": 37.6,
+      "Marco Rubio": 37.5,
       "Ron DeSantis": 10.2,
       "Robert F. Kennedy Jr.": 1.7,
       "Ted Cruz": 1.3
@@ -2344,8 +2345,8 @@
     "NY": {
      "date": "2028-04-04",
      "win": {
-      "JD Vance": 0.471,
-      "Marco Rubio": 0.387,
+      "JD Vance": 0.472,
+      "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
@@ -2371,7 +2372,7 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 45.5,
+      "JD Vance": 45.6,
       "Marco Rubio": 37.5,
       "Ron DeSantis": 10.2,
       "Robert F. Kennedy Jr.": 1.7,
@@ -2382,7 +2383,7 @@
      "date": "2028-04-04",
      "win": {
       "JD Vance": 0.47,
-      "Marco Rubio": 0.386,
+      "Marco Rubio": 0.385,
       "Ron DeSantis": 0.099,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.01,
@@ -2409,7 +2410,7 @@
      },
      "share": {
       "JD Vance": 45.9,
-      "Marco Rubio": 37.8,
+      "Marco Rubio": 37.7,
       "Ron DeSantis": 10.1,
       "Robert F. Kennedy Jr.": 1.6,
       "Ted Cruz": 1.2
@@ -2427,8 +2428,8 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 46.1,
-      "Marco Rubio": 38.0,
+      "JD Vance": 46.2,
+      "Marco Rubio": 37.9,
       "Ron DeSantis": 10.1,
       "Robert F. Kennedy Jr.": 1.5,
       "Ted Cruz": 1.1
@@ -2446,9 +2447,9 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 46.2,
-      "Marco Rubio": 38.1,
-      "Ron DeSantis": 10.1,
+      "JD Vance": 46.3,
+      "Marco Rubio": 38.0,
+      "Ron DeSantis": 10.0,
       "Robert F. Kennedy Jr.": 1.5,
       "Ted Cruz": 1.1
      }
@@ -2475,7 +2476,7 @@
      "date": "2028-05-16",
      "win": {
       "JD Vance": 0.469,
-      "Marco Rubio": 0.387,
+      "Marco Rubio": 0.386,
       "Ron DeSantis": 0.099,
       "Robert F. Kennedy Jr.": 0.013,
       "Ted Cruz": 0.009,
@@ -2484,7 +2485,7 @@
      },
      "share": {
       "JD Vance": 46.4,
-      "Marco Rubio": 38.2,
+      "Marco Rubio": 38.1,
       "Ron DeSantis": 10.0,
       "Robert F. Kennedy Jr.": 1.5,
       "Ted Cruz": 1.1
@@ -2494,7 +2495,7 @@
      "date": "2028-05-16",
      "win": {
       "JD Vance": 0.47,
-      "Marco Rubio": 0.385,
+      "Marco Rubio": 0.384,
       "Ron DeSantis": 0.099,
       "Robert F. Kennedy Jr.": 0.014,
       "Ted Cruz": 0.009,
@@ -2502,8 +2503,8 @@
       "Rand Paul": 0.005
      },
      "share": {
-      "JD Vance": 46.3,
-      "Marco Rubio": 38.1,
+      "JD Vance": 46.4,
+      "Marco Rubio": 38.0,
       "Ron DeSantis": 10.0,
       "Robert F. Kennedy Jr.": 1.5,
       "Ted Cruz": 1.1
@@ -2512,7 +2513,7 @@
     "KY": {
      "date": "2028-05-23",
      "win": {
-      "JD Vance": 0.47,
+      "JD Vance": 0.471,
       "Marco Rubio": 0.385,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
@@ -2521,7 +2522,7 @@
       "Rand Paul": 0.006
      },
      "share": {
-      "JD Vance": 46.5,
+      "JD Vance": 46.6,
       "Marco Rubio": 38.1,
       "Ron DeSantis": 9.9,
       "Robert F. Kennedy Jr.": 1.5,
@@ -2531,11 +2532,11 @@
     "OR": {
      "date": "2028-05-23",
      "win": {
-      "JD Vance": 0.469,
-      "Marco Rubio": 0.387,
+      "JD Vance": 0.47,
+      "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
-      "Ted Cruz": 0.01,
+      "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006,
       "Rand Paul": 0.005
      },
@@ -2550,11 +2551,11 @@
     "NM": {
      "date": "2028-06-06",
      "win": {
-      "JD Vance": 0.469,
+      "JD Vance": 0.47,
       "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
       "Robert F. Kennedy Jr.": 0.013,
-      "Ted Cruz": 0.01,
+      "Ted Cruz": 0.009,
       "Tucker Carlson": 0.006,
       "Rand Paul": 0.005
      },
@@ -2588,6 +2589,25 @@
     "NJ": {
      "date": "2028-06-13",
      "win": {
+      "JD Vance": 0.471,
+      "Marco Rubio": 0.386,
+      "Ron DeSantis": 0.098,
+      "Robert F. Kennedy Jr.": 0.013,
+      "Ted Cruz": 0.009,
+      "Tucker Carlson": 0.006,
+      "Rand Paul": 0.005
+     },
+     "share": {
+      "JD Vance": 46.8,
+      "Marco Rubio": 38.3,
+      "Ron DeSantis": 9.9,
+      "Robert F. Kennedy Jr.": 1.4,
+      "Ted Cruz": 1.0
+     }
+    },
+    "SD": {
+     "date": "2028-06-13",
+     "win": {
       "JD Vance": 0.47,
       "Marco Rubio": 0.386,
       "Ron DeSantis": 0.098,
@@ -2598,25 +2618,6 @@
      },
      "share": {
       "JD Vance": 46.7,
-      "Marco Rubio": 38.4,
-      "Ron DeSantis": 9.9,
-      "Robert F. Kennedy Jr.": 1.4,
-      "Ted Cruz": 1.0
-     }
-    },
-    "SD": {
-     "date": "2028-06-13",
-     "win": {
-      "JD Vance": 0.469,
-      "Marco Rubio": 0.387,
-      "Ron DeSantis": 0.098,
-      "Robert F. Kennedy Jr.": 0.013,
-      "Ted Cruz": 0.009,
-      "Tucker Carlson": 0.006,
-      "Rand Paul": 0.005
-     },
-     "share": {
-      "JD Vance": 46.6,
       "Marco Rubio": 38.3,
       "Ron DeSantis": 9.9,
       "Robert F. Kennedy Jr.": 1.4,
