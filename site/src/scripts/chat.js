@@ -4,6 +4,8 @@
 //   POST /chat/delete   {id, me}, and from the host {id, me, person: true}
 // Everything anyone types enters the page as text, never as HTML.
 
+import { locale, say } from "./say.js";
+
 const $ = (id) => document.getElementById("chat-" + id);
 const panel = document.getElementById("chat");
 const root = document.documentElement;
@@ -47,7 +49,9 @@ let who = keep.get("who"), name = keep.get("name");
 
 // ---------------------------------------------------------------- messages
 
-const dayOf = (t) => t.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", ...(t.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) });
+// Days and times as this browser writes them on the English pages, elsewhere in the page's language.
+const clock = locale === "en-US" ? [] : locale;
+const dayOf = (t) => t.toLocaleDateString(clock, { weekday: "long", month: "long", day: "numeric", ...(t.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) });
 const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 const toBottom = () => { log.scrollTop = log.scrollHeight; };
 
@@ -76,8 +80,8 @@ function add(e) {
   }
   Object.assign(li, { id: "chat-m" + e.id });
   Object.assign(li.dataset, { t: +at, day });
-  const time = el("time", "", at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-  Object.assign(time, { dateTime: e.t, title: at.toLocaleString() });
+  const time = el("time", "", at.toLocaleTimeString(clock, { hour: "numeric", minute: "2-digit" }));
+  Object.assign(time, { dateTime: e.t, title: at.toLocaleString(clock) });
   if (e.type === "call") {
     li.className = "call " + (e.party === "D" || e.party === "R" ? e.party.toLowerCase() : "");
     if (e.url) { const a = el("a", "", e.text); a.href = e.url; li.append(a); } else li.append(e.text);
@@ -86,7 +90,7 @@ function add(e) {
     Object.assign(li.dataset, { who: e.who, name: e.name });
     li.style.setProperty("--who", `var(--n${parseInt(e.who.slice(0, 6), 16) % 6})`);
     const by = el("strong", "by", e.name);
-    if (e.host) by.append(el("span", "tag", "host"));
+    if (e.host) by.append(el("span", "tag", say("host##a tag beside the name of the chat's host")));
     by.append(time);
     li.append(by, ...withLinks(e.text));
   }
@@ -102,10 +106,10 @@ function tools(li, id) {
   if (!mine && !host) return;
   const box = el("span", "tools");
   if (host && !mine && li.dataset.who)
-    box.append(button("", "Ban", `Remove ${li.dataset.name} and everything they wrote`, () => {
-      if (confirm(`Remove everything ${li.dataset.name} wrote, and keep them out for a day?`)) post("delete", { id, person: true });
+    box.append(button("", say("Ban"), say("Remove {who} and everything they wrote", { who: li.dataset.name }), () => {
+      if (confirm(say("Remove everything {who} wrote, and keep them out for a day?", { who: li.dataset.name }))) post("delete", { id, person: true });
     }));
-  box.append(button("", "×", "Delete this message", () => post("delete", { id })));
+  box.append(button("", "×", say("Delete this message"), () => post("delete", { id })));
   li.append(box);
 }
 
@@ -124,7 +128,7 @@ function flush() {
   let news = 0, mine = false;
   for (const e of events) {
     if (e.type === "reset") list.replaceChildren();
-    else if (e.type === "here") { state(e.n === 1 ? "Just you" : `${e.n} here`); caughtUp = true; }
+    else if (e.type === "here") { state(e.n === 1 ? say("Just you") : say("{n} here", { n: e.n })); caughtUp = true; }
     else if (e.type === "delete") (e.refs ?? [e.ref]).forEach(drop);
     else {
       add(e);
@@ -155,8 +159,8 @@ function connect() {
   source.onopen = () => { refused = 0; };
   source.onmessage = (m) => { if (m.lastEventId) last = m.lastEventId; onEvent(JSON.parse(m.data)); };
   source.onerror = () => { // it comes back by itself, except after a refusal: the chat is off or full
-    if (source.readyState !== EventSource.CLOSED) return state("Reconnecting…");
-    state(++refused < 3 ? "Reconnecting…" : "The chat isn't answering");
+    if (source.readyState !== EventSource.CLOSED) return state(say("Reconnecting…"));
+    state(++refused < 3 ? say("Reconnecting…") : say("The chat isn't answering"));
     retry = setTimeout(connect, Math.min(60000, 1500 * 2 ** refused));
   };
 }
@@ -166,6 +170,18 @@ function hangUp() {
   source = null;
 }
 
+/** What the server answers when it says no, in the page's language. */
+function refusal(text = "") {
+  const n = text.match(/\d+/)?.[0];
+  return /^Too fast/.test(text) ? say("Too fast. Wait a few seconds.")
+    : /^Write some/.test(text) ? say("Write something, up to {max} characters.", { max: n })
+    : /^Pick a name/.test(text) ? say("Pick a name, up to {max} characters.", { max: n })
+    : /^That message is/.test(text) ? say("That message is too long.")
+    : /^You can.t write/.test(text) ? say("You can't write here at the moment.")
+    : /^The chat is f/.test(text) ? say("The chat is full.")
+    : /^That isn.t yours/.test(text) ? say("That isn't yours to delete.")
+    : text || say("Not sent. Try again.");
+}
 async function post(what, body) {
   $("oops").textContent = "";
   const headers = { "Content-Type": "application/json", ...(host && { "X-Host-Key": host }) };
@@ -175,7 +191,7 @@ async function post(what, body) {
     if (!r.ok) throw new Error(answer.error);
     return answer;
   } catch (err) {
-    $("oops").textContent = err instanceof TypeError || err instanceof SyntaxError ? "Not sent. Try again." : err.message;
+    $("oops").textContent = err instanceof TypeError || err instanceof SyntaxError ? say("Not sent. Try again.") : refusal(err.message);
     return null;
   }
 }
@@ -186,13 +202,13 @@ function showName() {
   $("pick").hidden = !!name;
   $("as").replaceChildren();
   if (name) {
-    const change = el("button", "", "change");
+    const change = el("button", "", say("change##a button: change the name you write under"));
     change.type = "button";
     change.onclick = () => { nameBox.value = name; $("pick").hidden = false; nameBox.focus(); };
-    $("as").append(`Writing as ${name} · `, change);
+    $("as").append(say("Writing as {name}", { name }), " · ", change);
   }
   if (host) {
-    const leave = el("button", "", "stop hosting here");
+    const leave = el("button", "", say("stop hosting here"));
     leave.type = "button";
     leave.onclick = () => { host = ""; keep.set("host", ""); location.reload(); };
     $("as").append(name ? " · " : "", leave);
@@ -203,7 +219,7 @@ const size = () => { textBox.style.height = "auto"; textBox.style.height = textB
 form.onsubmit = async (ev) => {
   ev.preventDefault();
   if (!$("pick").hidden) {
-    if (!nameBox.value.trim()) { $("oops").textContent = "Pick a name first."; return nameBox.focus(); }
+    if (!nameBox.value.trim()) { $("oops").textContent = say("Pick a name first."); return nameBox.focus(); }
     keep.set("name", (name = nameBox.value.trim()));
     showName();
   }

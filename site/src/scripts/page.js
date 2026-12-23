@@ -1,5 +1,7 @@
 // What every page does: the theme button, the phone menu, ages and countdowns,
 // and a note when there is newer data than the page was built from.
+import { say } from "./say.js";
+
 const d = document.documentElement;
 const $ = (id) => document.getElementById(id);
 
@@ -19,10 +21,11 @@ $("menu-toggle").addEventListener("click", (e) => {
 // Pages are static, so the age of a time and the days to a date are worked out
 // here, by the server's clock once /build.json has answered.
 let skew = 0;
-const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 function ago(ms) {
   const m = Math.floor(ms / 60000), h = Math.floor(m / 60);
-  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : h < 24 ? `${plural(h, "hour")} ago` : `${plural(Math.floor(h / 24), "day")} ago`;
+  const days = Math.floor(h / 24);
+  return m < 1 ? say("just now") : m < 60 ? say("{n} min ago", { n: m })
+    : h < 24 ? say(h === 1 ? "{n} hour ago" : "{n} hours ago", { n: h }) : say(days === 1 ? "{n} day ago" : "{n} days ago", { n: days });
 }
 function paintTimes() {
   const now = Date.now() + skew;
@@ -34,7 +37,7 @@ function paintTimes() {
   const today = new Date(now).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   for (const el of document.querySelectorAll("[data-days-to]")) {
     const n = Math.round((Date.parse(el.dataset.daysTo) - Date.parse(today)) / 86400000);
-    el.textContent = n > 1 ? `${plural(n, "day")} to go` : n === 1 ? "tomorrow" : n === 0 ? "today" : "";
+    el.textContent = n > 1 ? say("{n} days to go", { n }) : n === 1 ? say("tomorrow") : n === 0 ? say("today") : "";
   }
   for (const el of document.querySelectorAll("[data-until]")) el.hidden = el.dataset.until < today;
 }

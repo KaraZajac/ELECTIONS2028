@@ -1,4 +1,6 @@
 // The filters on /polls/. #democrats and #republicans open one party's.
+import { say } from "./say.js";
+
 const form = document.getElementById("poll-filters");
 const rows = [...document.querySelectorAll("tr[data-party]")];
 const count = document.getElementById("poll-count");
@@ -12,7 +14,7 @@ function apply() {
     r.hidden = !show;
     n += show;
   }
-  count.textContent = `${n.toLocaleString("en-US")} poll${n === 1 ? "" : "s"}`;
+  count.textContent = say(n === 1 ? "{n} poll" : "{n} polls", { n });
 }
 function pick(key) {
   party = key;

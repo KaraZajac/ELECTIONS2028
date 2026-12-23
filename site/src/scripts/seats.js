@@ -1,5 +1,6 @@
 // The finder on /seats/. Without it the table is whole and in order; with it, a
 // dozen of each chamber show (six on a phone) until someone asks for more.
+import { say } from "./say.js";
 import { hideTip } from "./tooltip.js";
 
 const form = document.getElementById("seat-filters"), f = form.elements;
@@ -26,7 +27,7 @@ function asks(text) {
   return plain(text).replace(/\b([a-z]{2})[- ]?0*(\d{1,2})\b/g, (all, st, n) => `${st}-${n.padStart(2, "0")}`).split(/\s+/).filter(Boolean)
     .map((w) => (/^\d+$/.test(w) ? (r) => Number(r.id.split("-")[1]) === Number(w) : (r) => r.words.includes(w)));
 }
-const seats = (n) => `${n.toLocaleString("en-US")} seat${n === 1 ? "" : "s"}`;
+const seats = (n) => say(n === 1 ? "{n} seat" : "{n} seats", { n });
 
 function apply() {
   const state = f.state.value, party = f.party.value, view = VIEW[f.show.value], words = asks(f.text.value);
@@ -40,12 +41,12 @@ function apply() {
     g.body.append(...on, ...g.rows.filter((r) => !rest.has(r)), g.more);
     for (const r of g.rows) r.hidden = !shown.has(r);
     g.body.hidden = !on.length;
-    g.n.textContent = on.length < g.rows.length ? `${on.length} of ${seats(g.rows.length)}` : seats(on.length);
+    g.n.textContent = on.length < g.rows.length ? say("{on} of {n} seats", { on: on.length, n: g.rows.length }) : seats(on.length);
     g.more.hidden = shown.size === on.length;
-    g.more.querySelector("button").textContent = `Show all ${on.length}`;
+    g.more.querySelector("button").textContent = say("Show all {n}", { n: on.length });
     sum += on.length;
   }
-  count.textContent = sum ? seats(sum) : "No seat like that";
+  count.textContent = sum ? seats(sum) : say("No seat like that");
   for (const b of form.querySelectorAll("button[data-chamber]")) b.setAttribute("aria-pressed", b.dataset.chamber === chamber);
   for (const a of picks) a.toggleAttribute("aria-current", a.dataset.state === state);
   const said = { chamber, state: state.toLowerCase(), party: party.toLowerCase(), show: f.show.value, find: f.text.value.trim() };

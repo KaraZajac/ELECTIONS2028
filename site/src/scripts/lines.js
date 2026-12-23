@@ -1,9 +1,10 @@
 // The readout of TrendLines.astro: the date under the pointer, and everyone's
 // average on it, highest first. The arrow keys move it too.
+import { locale } from "./say.js";
 import { showNodes, hideTip } from "./tooltip.js";
 
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? "" });
-const day = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const day = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 for (const plot of document.querySelectorAll("[data-lines]")) {
   const { d, s } = JSON.parse(plot.dataset.lines);
@@ -16,7 +17,7 @@ for (const plot of document.querySelectorAll("[data-lines]")) {
     const rows = s.filter((c) => c.v[i] != null).sort((a, b) => b.v[i] - a.v[i]).map((c) => {
       const row = el("div", "tip-row"), key = el("span", "key-line");
       key.style.background = c.c;
-      row.append(key, el("span", "", c.n), el("b", "", c.v[i].toFixed(1) + "%"));
+      row.append(key, el("span", "", c.n), el("b", "", c.v[i].toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%"));
       return row;
     });
     showNodes([el("div", "viz-tip-label", day(d[i])), ...rows], x, y);

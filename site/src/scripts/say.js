@@ -1,0 +1,24 @@
+// Every sentence a script puts on the page goes through say() as one plain
+// string. The site's other languages get copies of these scripts with that
+// string swapped for its translation, so write the whole sentence in one piece,
+// with {names} for what changes: say("{n} seats", { n }).
+//
+// A word that also stands elsewhere in the scripts as a plain string ("change"
+// is an event, too) needs a hint after "##", which makes it unique and tells the
+// translator what it is: say("change##a button: change your name"). The hint is
+// never shown.
+//
+// A translation may bring more forms, for languages where the number decides
+// the word: "{n} мест||one:{n} место||few:{n} места".
+const page = document.documentElement.lang || "en";
+/** For dates and numbers. English pages keep what they always had. */
+export const locale = page === "en" ? "en-US" : page === "ar" ? "ar-u-nu-latn" : page;
+const rules = new Intl.PluralRules(locale);
+export const num = (n) => n.toLocaleString(locale);
+
+export function say(text, values = {}) {
+  const [other, ...forms] = text.split("##")[0].split("||");
+  const form = typeof values.n === "number" ? rules.select(values.n) + ":" : ":";
+  const t = forms.find((f) => f.startsWith(form))?.slice(form.length) ?? other;
+  return t.replace(/\{(\w+)\}/g, (_, k) => (typeof values[k] === "number" ? num(values[k]) : values[k]));
+}
