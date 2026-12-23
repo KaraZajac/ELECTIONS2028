@@ -1,13 +1,15 @@
-# Once a day: the newest primary polls, the odds they give and the files the
-# website reads (`make refresh`), committed to main. The web server publishes new
-# commits within minutes. On each of the last three days before a primary it also
-# puts a forecast on record.
+# Once a day: the newest primary polls, the odds they give, who holds the seats that
+# are up and whether they are running, and the files the website reads (`make
+# refresh`), committed to main. The web server publishes new commits within minutes.
+# On each of the last three days before a primary it also puts a forecast on record.
 #
 # GitHub starts it late: by 7 hours on its first day, and another project's daily
 # job by up to 21, or not at all. So nothing here can count on the time of day.
 #
 # If the polls can't be fetched, or VoteHub's list has shrunk, or a check fails,
 # the run stops there and commits nothing, so the site keeps the last good day.
+# If Wikipedia's articles on the seats can't be read, only the seats stay as they
+# were; after three days of that the run fails too, once the rest is committed.
 # GitHub sends an email about a failed run.
 
 name: refresh
@@ -40,6 +42,8 @@ jobs:
 
       - name: Refresh
         run: make refresh
+        env:
+          ELECTIONS_CONTACT: ${{ github.server_url }}/${{ github.repository }}      # Wikipedia asks for one
 
       - name: Commit
         run: |
@@ -52,11 +56,15 @@ jobs:
           fi
           new=$(python3 - <<'PY'
           import csv, io, subprocess
-          PATH = "data/2028/polls/primaries.csv"
-          ids = lambda text: {(r["race"], r["place"], r["source"]) for r in csv.DictReader(io.StringIO(text))}
-          before = subprocess.run(["git", "show", f"HEAD:{PATH}"], capture_output=True, text=True, check=True).stdout
-          n = len(ids(open(PATH, newline="").read()) - ids(before))
-          print(f"{n or 'no'} new poll{'' if n == 1 else 's'}")
+          def new(path, key):
+              """The rows of a table that weren't in it yesterday, going by `key`."""
+              rows = lambda text: list(csv.DictReader(io.StringIO(text)))
+              before = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True, check=True).stdout
+              known = {key(r) for r in rows(before)}
+              return [r for r in rows(open(path, newline="").read()) if key(r) not in known]
+          n = len({(r["race"], r["place"], r["source"]) for r in new("data/2028/polls/primaries.csv", lambda r: (r["race"], r["place"], r["source"]))})
+          seats = [r["label"] for c in ("house", "senate", "governor") for r in new(f"data/2028/races/{c}.csv", lambda r: (r["id"], r["source"]))]
+          print(f"{n or 'no'} new poll{'' if n == 1 else 's'}" + (f"; seats: {', '.join(seats[:8])}{', …' if len(seats) > 8 else ''}" if seats else ""))
           PY
           )
           git commit -q -m "refresh: $(date -u +%Y-%m-%dT%H:%MZ) — $new"
@@ -65,3 +73,6 @@ jobs:
             git pull -q --rebase origin main
           done
           exit 1
+
+      - name: Are the seats still being read?
+        run: python3 -c "from elections.pipeline import seats; seats.overdue()"

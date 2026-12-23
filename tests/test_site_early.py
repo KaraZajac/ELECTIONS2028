@@ -38,10 +38,12 @@ class TestSite(unittest.TestCase):
                      "primaries": [doc, d, *(x for k in ("candidates", "out", "contests") for x in d.get(k, [])), d.get("trend", {}),
                                    *doc.get("tests", []), doc.get("state_test", {})],
                      "primary_polls": [doc, *(doc["polls"] if name == "primary_polls" else [])],
-                     "map": [doc, *doc.get("contests", []), *doc.get("d_wins_at_national_margin", {}).values()]}[name]
+                     "map": [doc, *doc.get("contests", []), *doc.get("d_wins_at_national_margin", {}).values()],
+                     "seats": [doc, *doc.get("chambers", {}).values(), *doc.get("maps", []), *doc.get("seats", []),
+                               *(y for x in doc.get("seats", []) for y in (*x["holders"], x["last"] or {}))]}[name]
             keys = {k for x in lists for k in x}
             self.assertLessEqual(keys, told, f"{name}: not in the contract")
-            values = {"D", "R", "Kamala Harris", "Pete Buttigieg", "PA", "0", "p10", "p50", "p90", "said", "n", "happened", "pollsters", "latest"}
+            values = {"D", "R", "I", "Kamala Harris", "Pete Buttigieg", "PA", "0", "p10", "p50", "p90", "said", "n", "happened", "pollsters", "latest", "senate"}
             self.assertLessEqual(told - values, keys, f"{name}: in the contract, not in the file")
 
     def test_the_odds_are_marked_as_a_test(self):
@@ -90,6 +92,37 @@ class TestSite(unittest.TestCase):
                 day = dt.date.fromisoformat(e["date"])
                 self.assertIn(f"{day:%B} {day.day}", notes, e)
 
+    def test_every_seat(self):
+        doc = DOCS["seats"]
+        self.assertEqual({c: x["up"] for c, x in doc["chambers"].items()}, {"house": 435, "senate": 35, "governor": 11})
+        for c, x in doc["chambers"].items():
+            self.assertEqual((sum(x["held"].values()) + x["empty"], x["up"] + sum(x["not_up"].values())), (x["up"], x["seats"]), c)
+            self.assertEqual(sum(s["chamber"] == c for s in doc["seats"]), x["up"])
+        for s in doc["seats"]:
+            self.assertEqual(s["leaving"] is not None, s["running"] is False, s["id"])
+            self.assertTrue(s["holders"] or s["running"] is None, s["id"])
+            self.assertTrue(s["last"] is None if s["new_lines"] else s["last"] is None or ("margin" in s["last"]) != ("why" in s["last"]), s["id"])
+        self.assertEqual({s["state"] for s in doc["seats"] if s["new_lines"]}, {m["state"] for m in doc["maps"]})
+
+    def test_a_seat(self):
+        row = {"id": "house:AL-02", "chamber": "house", "state": "AL", "label": "AL-02", "incumbent": "Shomari Figures", "inc_party": "D", "inc_running": "yes",
+               "status": "Incumbent's intent unknown", "first_elected": "2024", "notes": "", "changed": "", "lean": "-13.04", "lines": "",
+               "last_year": "2026", "last_margin": "7.59", "last_d": "Shomari Figures", "last_r": "Rhett Marques"}
+        x = site_early.seat(row)
+        self.assertEqual((x["party"], x["holders"], x["running"], x["lean"]), ("D", [{"name": "Shomari Figures", "party": "D", "first_elected": 2024}], None, -13.0))
+        self.assertEqual(x["last"], {"year": 2026, "margin": 7.6, "d": "Shomari Figures", "r": "Rhett Marques"})
+        self.assertEqual({k for k in ("leaving", "changed", "note") if x[k] is not None}, set())
+        x = site_early.seat({**row, "inc_running": "no", "status": "Incumbent retiring to run for governor", "changed": "2027-03-02"})
+        self.assertEqual((x["running"], x["leaving"], x["changed"]), (False, "retiring to run for governor", "2027-03-02"))
+        x = site_early.seat({**row, "incumbent": "Shomari Figures & Barry Moore", "inc_party": "D & R", "inc_running": "both", "first_elected": "2024 & ",
+                             "status": "Incumbent running; Incumbent's intent unknown", "lines": "new", "last_year": ""})
+        self.assertEqual((x["party"], x["running"], x["new_lines"], x["last"]), (None, True, True, None))
+        self.assertEqual([tuple(h.values()) for h in x["holders"]], [("Shomari Figures", "D", 2024), ("Barry Moore", "R", None)])
+        x = site_early.seat({**row, "incumbent": "A B & C D", "inc_party": "R", "first_elected": "2010 & 2012"})
+        self.assertEqual([h["party"] for h in x["holders"]], ["R", "R"])
+        x = site_early.seat({**row, "incumbent": "", "inc_party": "R", "inc_running": "no", "first_elected": "", "notes": "to be appointed"})
+        self.assertEqual((x["party"], x["holders"], x["running"], x["leaving"], x["note"]), ("R", [], None, None, "to be appointed"))
+
     def test_what_the_checks_catch(self):
         def errors(change):
             docs = copy.deepcopy(DOCS)
@@ -105,7 +138,8 @@ class TestSite(unittest.TestCase):
                               (lambda d: contest(d).update(date="2028-01-23"), "not the calendar"),
                               (lambda d: d["primaries"].update(status="forecast"), "isn't marked as a test"),
                               (lambda d: d["primaries"]["parties"]["D"]["trend"]["avg"].update({"JD Vance": d["primaries"]["parties"]["D"]["trend"]["avg"]["Kamala Harris"]}), "from the other party"),
-                              (lambda d: d["primary_polls"]["polls"].pop(), "not every poll")):
+                              (lambda d: d["primary_polls"]["polls"].pop(), "not every poll"),
+                              (lambda d: d["seats"]["seats"][0].update(running=False), "isn't the seats in races/")):
             got = errors(change)
             self.assertTrue(got and any(words in e for e in got), (words, got))
 

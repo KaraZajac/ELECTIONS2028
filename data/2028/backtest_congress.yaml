@@ -96,7 +96,7 @@ scores:
     house:
       log_loss: 0.0983
       brier: 0.029
-      'off': 4.9172
+      'off': 4.9171
     senate:
       log_loss: 0.1443
       brier: 0.0438
@@ -109,7 +109,7 @@ scores:
     house:
       log_loss: 0.0962
       brier: 0.028
-      'off': 5.1578
+      'off': 5.1577
     senate:
       log_loss: 0.1458
       brier: 0.0442
@@ -122,7 +122,7 @@ scores:
     house:
       log_loss: 0.1134
       brier: 0.0333
-      'off': 5.1326
+      'off': 5.1325
     senate:
       log_loss: 0.1479
       brier: 0.0456
@@ -135,7 +135,7 @@ scores:
     house:
       log_loss: 0.1195
       brier: 0.0342
-      'off': 5.5128
+      'off': 5.5127
     senate:
       log_loss: 0.1504
       brier: 0.0461
@@ -148,7 +148,7 @@ scores:
     house:
       log_loss: 0.1063
       brier: 0.029
-      'off': 8.5316
+      'off': 8.5315
     senate:
       log_loss: 0.1445
       brier: 0.0448

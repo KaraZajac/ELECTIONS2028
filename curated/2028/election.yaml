@@ -100,7 +100,10 @@ lean:
   # that may lawfully be used, and in August 2026 the 11th Circuit vacated the ruling
   # against it. CHECK: a new ruling or a new law, up to 60 days before candidates file.
   new_lines:
-    GA: {congress: 118, blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2023/118-congressional-district-bef/cd118.zip}
+    GA:
+      what: Georgia goes back to its 2021 map, last used in 2022, unless a court or the legislature steps in.      # for the website
+      congress: 118
+      blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2023/118-congressional-district-bef/cd118.zip
 
 # This project's forecast before this one. Its races are learned from with the
 # older ones (pipeline/congress.py): what it knew is in data/<id>/, what came of
@@ -110,9 +113,16 @@ last:
   id: 2026
   day: "2026-11-03"
   redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
-  scorecard: https://raw.githubusercontent.com/KaraZajac/MIDTERMS2026/d9cafa14a697a99174b4f3fdd52c101b594ef713/data/scorecard.yaml
-  # Margins the scorecard lacks, or has wrong: it couldn't grade two races the
-  # forecast had none for, and Wikipedia's vote count in AL-05 had a typo (Strong
-  # 152,386 for 142,386), while its percentages were right. All three from the
-  # percentages in Wikipedia's article on the 2026 House elections (rev. 1392474155).
-  margins: {"house:AL-05": -6.3, "house:CA-24": 33.2, "house:CA-41": 35.2}
+  scorecard: https://raw.githubusercontent.com/KaraZajac/MIDTERMS2026/ad45bdc5d256fd317b2f6932014a334ab8921097/data/scorecard.yaml
+  # Margins the scorecard lacks: it couldn't grade two races, because the raters'
+  # ratings behind its forecast left them out. From the percentages in Wikipedia's
+  # article on the 2026 House elections (rev. 1392474155).
+  margins: {"house:CA-24": 33.2, "house:CA-41": 35.2}
+  # How a seat went last time where the tables of past races can't say, for the
+  # website: Louisiana's two runoffs of December 12, 2026 (Wikipedia, rev. 1391803807),
+  # and two Senate races with no margin between the parties.
+  by_hand:
+    "house:LA-05": {year: 2026, margin: -15.8, d: Patricia Moore, r: Gabe Firment}
+    "house:LA-06": {year: 2026, margin: -12.7, d: Chauna Banks, r: Blake Miguez}
+    "senate:AK": {year: 2022, why: the last two left were both Republicans}
+    "senate:LA": {year: 2022, why: every candidate was on one ballot}

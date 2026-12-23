@@ -1,22 +1,26 @@
-"""What the website reads while there is no forecast yet: both primaries and the
-map. Written to data/<election>/site/ by `elections export`; the contract is
-docs/site-data.md.
+"""What the website reads while there is no forecast yet: both primaries, the map
+and the seats that are up. Written to data/<election>/site/ by `elections export`;
+the contract is docs/site-data.md.
 
     meta.json            what this is, the polls behind it, what happens when
     primaries.json       each party's odds, contests and polling averages, and how
                          the model did on past races
     primary_polls.json   every poll, newest first
     map.json             who wins each state at each national margin
+    seats.json           who holds each seat in Congress and each governor's office
+                         that is up, whether they are running, and how it went last time
 
-Everything comes from what `elections primaries`, `elections map` and the
-backtest left in data/<election>/. Once there is a forecast, site_export.py
-writes the folder, and has to take these along.
+Everything comes from what `elections primaries`, `elections map`, `elections build
+--only seats` and the backtest left in data/<election>/. Once there is a forecast,
+site_export.py writes the folder, and has to take these along.
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import re
+from collections import Counter
 
 import yaml
 
@@ -26,10 +30,11 @@ from elections.model import nomination as N
 from elections.model import primaries as M
 from elections.model.polls import canonical_pollster
 from elections.paths import DATA, SITE
-from elections.pipeline import fetch
+from elections.pipeline import fetch, states
 from elections.pipeline import primaries as src
+from elections.pipeline import seats as up
 
-FILES = ("meta", "primaries", "primary_polls", "map")
+FILES = ("meta", "primaries", "primary_polls", "map", "seats")
 EVENTS = election.dir / "events.yaml"
 ENOUGH = 3               # polls an average needs to be a point on the trend
 SHOWN = 3.0              # % someone must have reached at some point to be on it
@@ -37,7 +42,10 @@ LOOKS = {"d90": "90 days before", "eve": "eve of the first contest", "before_sup
          "after_super": "after it"}
 ATTRIBUTION = [
     "Primary polls: VoteHub (votehub.com, CC BY 4.0)",
-    "Results of past primaries: Wikipedia contributors (CC BY-SA 4.0)",
+    "The seats up for election and results of past elections: Wikipedia contributors (CC BY-SA 4.0)",
+    "Presidential results by district: The Downballot (the-downballot.com/p/data)",
+    "Votes by census block, for districts that were redrawn: Dave's Redistricting App (CC BY-SA 4.0), from the Voting and Election "
+    "Science Team (CC BY 4.0). This data was generated using data from the Redistricting Data Hub.",
     "Polling averages of past primaries: FiveThirtyEight (CC BY 4.0)",
     "Pollster ratings: Silver Bulletin; FiveThirtyEight (CC BY 4.0)",
     "Past presidential results: MIT Election Data and Science Lab, U.S. President 1976–2024 (doi:10.7910/DVN/42MVDX)",
@@ -113,6 +121,37 @@ def polls() -> list[dict]:
     return sorted(newest, key=lambda p: (p["end"], p["start"] or ""), reverse=True)
 
 
+def seat(x: dict) -> dict:
+    """One row of the seats' tables."""
+    num = lambda v: round(float(v), 1) if v else None
+    names, runs = x["incumbent"].split(" & ") if x["incumbent"] else [], up.answer(x)
+    parties = x["inc_party"].split(" & ")
+    said = (re.sub(r"^(incumbent|interim appointee)\s+", "", s, flags=re.I) for s in x["status"].split("; "))
+    return {
+        "id": x["id"], "chamber": x["chamber"], "state": x["state"], "label": x["label"],
+        "party": x["inc_party"] if len(parties) == 1 and x["inc_party"] else None,
+        "holders": [{"name": n, "party": p or None, "first_elected": int(y) if y else None}
+                    for n, p, y in zip(names, parties * len(names) if len(parties) == 1 else parties, x["first_elected"].split(" & "))],
+        "running": runs, "leaving": "; ".join(s[:1].lower() + s[1:] for s in said) if runs is False else None,
+        "changed": x["changed"] or None, "note": x["notes"] or None,
+        "lean": num(x["lean"]), "new_lines": x["lines"] == "new",
+        "last": {"year": int(x["last_year"]), "margin": num(x["last_margin"]), "d": x["last_d"], "r": x["last_r"]} if x["last_year"]
+        else up.otherwise(x)}
+
+
+def seats() -> dict:
+    """Every seat that is up, and what each party has in its chamber."""
+    chambers, out, read = {}, [], up.last_read()
+    for name, c in election.chambers.items():
+        rows = [seat(x) for x in sorted(up.table(name), key=lambda x: x["label"])]
+        held = Counter(p for x in rows for p in ([h["party"] for h in x["holders"]] or [x["party"]]) if p)
+        chambers[name] = {"seats": c["seats"], "majority": c["majority"], "up": len(rows), "held": dict(sorted(held.items())),
+                          "empty": len(rows) - sum(held.values()), "not_up": c.get("seats_not_up") or {}, "checked": read[name][:10],
+                          "article": f"https://en.wikipedia.org/wiki/{states.OVERVIEW[name].replace(' ', '_')}"}
+        out += rows
+    return {"chambers": chambers, "maps": [{"state": st, "what": v["what"]} for st, v in election.lean.get("new_lines", {}).items()], "seats": out}
+
+
 def build() -> dict[str, dict]:
     for path, command in ((N.LATEST, "primaries"), (electoral_map.OUT, "map"), (DATA / "backtest_primaries.yaml", "backtest --only primaries")):
         if not path.exists():
@@ -129,7 +168,7 @@ def build() -> dict[str, dict]:
         "primaries": {"status": "test", "parties": {p: one_party(inp, p, x, asof) for p, x in latest["parties"].items()},
                       **past(yaml.safe_load((DATA / "backtest_primaries.yaml").read_text()))},
         "primary_polls": {"polls": every},
-        "map": json.loads(electoral_map.OUT.read_text())}
+        "map": json.loads(electoral_map.OUT.read_text()), "seats": seats()}
     return {name: {"generated": latest["generated"], "asof": asof, **files[name]} for name in FILES}
 
 

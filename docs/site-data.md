@@ -2,7 +2,7 @@
 
 The website (elections.karazajac.io, built from `site/`) reads these files and
 `docs/method.md`, nothing else. `elections export` writes them from the committed
-odds, polls and calendar, and `make verify` fails when they don't match those. A job
+odds, polls, calendar and seats, and `make verify` fails when they don't match those. A job
 on GitHub commits a new set once a day (`make refresh`). It's due at 10:17 UTC, but
 GitHub starts it hours late, at no fixed time, so a set up to two days old is normal.
 
@@ -111,3 +111,48 @@ Every poll we have, not only the ones still in the average.
 
 `ME` and `NE` are the statewide votes, two each; `ME-01`, `ME-02`, `NE-01`, `NE-02`
 and `NE-03` are their districts. The map isn't a forecast: each margin is an "if".
+
+## seats.json
+
+Every seat in Congress and every governor's office that is up in November 2028.
+
+```jsonc
+{
+  "chambers": {"senate": {               // and house, governor
+    "seats": 100, "majority": 51,
+    "up": 35,                            // specials included
+    "held": {"D": 16, "R": 19},          // the seats that are up, by who holds them
+    "empty": 0,                          // and those nobody does; with `held` it makes `up`
+    "not_up": {"D": 38, "I": 2, "R": 25},          // I: independents, who sit with the Democrats
+    "checked": "2026-12-23",             // the day Wikipedia was last read
+    "article": "https://en.wikipedia.org/wiki/…"}},
+  "maps": [{                             // states on another House map than last time
+    "state": "GA", "what": "Georgia goes back to its 2021 map, …"}],
+  "seats": [{                            // the House by district, then senators and governors by state
+    "id": "house:AL-05", "chamber": "house", "state": "AL",
+    "label": "AL-05",                    // for a state: "Ohio", "Tennessee (special)"
+    "party": "R",                        // who holds it: D, R or IND; null if nobody does, or one of each
+    "holders": [{"name": "Dale Strong", "party": "R", "first_elected": 2022}],
+    "running": null,                     // true, false, or null: they haven't said, or nobody holds it
+    "leaving": "retiring to run for Senate",       // why not, if `running` is false
+    "changed": "2027-01-08",             // the day we saw it change hands, or them say so; null: never did
+    "note": "special election in 2027",  // or null
+    "lean": -29.0,                       // against the nation, D minus R, in points
+    "new_lines": false,                  // true: not the district it was last time
+    "last": {"year": 2026, "margin": -6.4, "d": "Andrew Sneed", "r": "Dale Strong"}}]
+}
+```
+
+- **Who holds a seat** is as of January 2027, when the new Congress and governors take
+  office. Usually that's one person. It can be nobody (an empty seat, a district with new
+  lines, a senator still to be appointed: then `party` may be there without a name), or
+  two, when new lines put two members in one district.
+- **`last`** is the last general election for the seat, or a senator's or governor's own
+  last race: the margin is D minus R, in points, of the votes for those two. Without a
+  margin it's `{"year": 2026, "why": "no Republican was on the ballot"}`. It is null in a
+  district with new lines. An independent in the Democrat's place has `(IND)` after the name.
+- **`lean`** is where the last two presidential elections put the state or district
+  against the nation, the newer one counting three times as much. It isn't a forecast.
+- **A change on Wikipedia counts once it has stood for a day,** so news arrives here a day
+  or two late. If an article can't be read, its chamber stays as it was, and `checked` says
+  since when.

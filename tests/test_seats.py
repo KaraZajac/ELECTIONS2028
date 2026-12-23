@@ -1,7 +1,9 @@
 """The seats that are up in 2028: reading who holds them, how each went last time,
 and what new district lines change. On 2028's data, so in its own process."""
 
+import contextlib
 import csv
+import datetime as dt
 import io
 import os
 import tempfile
@@ -66,10 +68,10 @@ class TestWhoHoldsIt(unittest.TestCase):
         self.assertEqual(sorted(got), ["house:GA-02", "house:GA-06", "house:GA-13", "house:MN-03", "house:MN-04", "house:MN-05"])      # no delegates
         rows = {race: seats.row(race, who) for race, who in got.items()}
         self.assertEqual({r.split(":")[1]: (x["incumbent"], x["inc_party"], x["inc_running"], x["first_elected"]) for r, x in rows.items()}, {
-            "GA-02": ("Sanford Bishop", "D", "yes", "1992"), "GA-06": ("Lucy McBath & Rich McCormick", "", "both", ""),
+            "GA-02": ("Sanford Bishop", "D", "yes", "1992"), "GA-06": ("Lucy McBath & Rich McCormick", "D & R", "both", "2018 & 2022"),
             "GA-13": ("", "", "no", ""), "MN-03": ("", "", "no", ""), "MN-04": ("Betty McCollum", "D", "no", "2000"), "MN-05": ("", "D", "no", "")})
         self.assertEqual(rows["house:MN-03"]["notes"], "special election in 2027")
-        self.assertEqual(rows["house:GA-06"]["notes"], "Redistricted from the 7th district")
+        self.assertEqual(rows["house:GA-06"]["notes"], "Rich McCormick: Redistricted from the 7th district")
         self.assertEqual(rows["house:GA-02"]["status"], "Incumbent's intent unknown")
 
     def test_senate(self):
@@ -92,8 +94,121 @@ class TestWhoHoldsIt(unittest.TestCase):
                        "Incumbent lost renomination in runoff", "New representative to be elected", "New member to be elected", "Interim appointee retiring")}
         for running, texts in said.items():
             for t in texts:
-                self.assertEqual(seats.row("house:OH-09", [{"name": "x", "party": "D", "since": "", "status": t, "note": ""}])["inc_running"], running, t)
-                self.assertTrue(seats.IN.search(t) or seats.OUT.search(t), t)
+                x = seats.row("house:OH-09", [{"name": "x", "party": "D", "since": "", "status": t, "note": ""}])
+                self.assertEqual(x["inc_running"], running, t)
+                self.assertTrue(seats.IN.search(t) or seats.OUT.search(t) or seats.UNSAID.search(t), t)
+                self.assertIs(seats.answer(x), {"no": False}.get(running, None if "unknown" in t else True), t)
+
+    def test_two_members_and_one_has_said(self):
+        two = [{"name": "A B", "party": "D", "since": "2018", "status": "Incumbent's intent unknown", "note": ""},
+               {"name": "C D", "party": "D", "since": "2020", "status": "Incumbent running", "note": ""}]
+        x = seats.row("house:NJ-07", two)
+        self.assertEqual((x["incumbent"], x["inc_party"], x["inc_running"], x["first_elected"], seats.answer(x)), ("A B & C D", "D", "yes", "2018 & 2020", True))
+        self.assertIsNone(seats.answer(seats.row("house:MN-03", [{"name": "", "party": "", "since": "", "status": "Incumbent's intent unknown", "note": ""}])))
+
+    def test_no_footnotes_in_it(self):
+        page = HOUSE.replace("Incumbent retiring", "Incumbent retiring[citation needed]")
+        self.assertEqual(seats.holders("house", {"html": page})["house:MN-04"][0]["status"], "Incumbent retiring")
+
+
+class TestEveryDay(unittest.TestCase):
+    """The daily job reads Wikipedia with nobody looking: what gets into the tables, and what doesn't."""
+
+    WANT = {f"house:{d}" for d in ("GA-02", "GA-06", "GA-13", "MN-03", "MN-04", "MN-05")}
+
+    def read(self, now, earlier=None, table=None, most=10, last=None):
+        """{district: row} from the article now and a day ago, over the table as it is."""
+        page = lambda html, rev: {"title": "T", "revid": rev, "html": html, "fetched": "2027-03-02T10:17:00Z"}
+        with mock.patch.object(seats.wiki, "fetch_page", return_value=page(now, 2)), mock.patch.object(seats, "table", return_value=table or []), \
+                mock.patch.object(seats.wiki, "earlier", return_value=page(now if earlier is None else earlier, 1)), \
+                mock.patch.object(seats, "last_read", return_value=last or {}), contextlib.redirect_stdout(io.StringIO()) as self.out:
+            rows, when = seats.read("house", "T", self.WANT, most)
+        self.assertEqual(when, "2027-03-02T10:17:00Z")
+        return {x["label"]: x for x in rows}
+
+    def setUp(self):
+        self.table = [{**x, "source": "wikipedia:T@0"} for x in self.read(HOUSE).values()]
+        self.retires = HOUSE.replace(f"<td>1992</td>{UNKNOWN}", "<td>1992</td><td>Incumbent retiring</td><td>TBD</td>")
+        self.assertNotEqual(self.retires, HOUSE)
+
+    def test_nothing_new(self):
+        self.assertEqual({(x["changed"], x["source"]) for x in self.read(HOUSE, table=self.table).values()}, {("", "wikipedia:T@0")})
+        self.assertEqual(self.out.getvalue(), "")
+
+    def test_a_change_counts_once_it_has_stood_for_a_day(self):
+        x = self.read(self.retires, HOUSE, self.table)["GA-02"]                      # said today
+        self.assertEqual((x["status"], x["inc_running"], x["changed"], x["source"]), ("Incumbent's intent unknown", "yes", "", "wikipedia:T@0"))
+        self.assertIn("hasn't stood", self.out.getvalue())
+        got = self.read(self.retires, self.retires, self.table)                      # and still there tomorrow
+        x = got["GA-02"]
+        self.assertEqual((x["status"], x["inc_running"], x["changed"], x["source"]), ("Incumbent retiring", "no", "2027-03-02", "wikipedia:T@2"))
+        self.assertEqual({y["source"] for d, y in got.items() if d != "GA-02"}, {"wikipedia:T@0"})
+        for junk in ("Poopy Head", "", "<b>x</b>"):                                  # put in today, or gone by today
+            bad = HOUSE.replace("Sanford Bishop", junk)
+            for now, earlier in ((bad, HOUSE), (HOUSE, bad)):
+                self.assertEqual(self.read(now, earlier, self.table)["GA-02"]["incumbent"], "Sanford Bishop")
+
+    def test_the_day_is_of_the_news_not_of_the_wording(self):
+        table = [{**x, "changed": "2027-01-05"} if x["label"] == "GA-02" else x for x in self.read(self.retires, table=self.table).values()]
+        reworded = self.retires.replace("1992</td><td>Incumbent retiring", "1992</td><td>Incumbent retiring to run for governor")
+        x = self.read(reworded, table=table)["GA-02"]
+        self.assertEqual((x["status"], x["changed"]), ("Incumbent retiring to run for governor", "2027-01-05"))
+        x = self.read(HOUSE, table=table)["GA-02"]                                   # a change of mind is news
+        self.assertEqual((x["inc_running"], x["changed"]), ("yes", "2027-03-02"))
+        x = self.read(HOUSE.replace("Sanford Bishop</td><td>Democratic", "Sanford Bishop</td><td>Republican"), table=self.table)["GA-02"]
+        self.assertEqual((x["inc_party"], x["changed"]), ("R", "2027-03-02"))        # and so is a change of party
+
+    def test_what_stops_it(self):
+        for why, page, kw in (("5 races, not the 6", HOUSE.replace("Georgia 2<", "Georgia<"), {}),
+                              ("isn't a name", HOUSE.replace("Sanford Bishop", "See https://x.example"), {}),
+                              ("seats in new hands at once", HOUSE.replace("Sanford Bishop", "Another Person").replace("Betty McCollum", "Some Body"), {"most": 1}),
+                              ("older than the table", HOUSE, {"last": {"house": "2027-03-03T00:00:00Z"}})):
+            with self.assertRaisesRegex(SystemExit, why):
+                self.read(page, table=self.table, **kw)
+        self.assertEqual(self.read(HOUSE.replace("Betty McCollum", "Some Body"), table=self.table, most=1)["MN-04"]["incumbent"], "Some Body")
+
+    def test_one_bad_article_leaves_the_others(self):
+        was = {c: seats.table(c) for c in election.chambers}
+        with tempfile.TemporaryDirectory() as tmp:
+            def read(chamber, title, want, most):
+                if chamber == "house":
+                    raise IndexError("a table somebody broke")
+                return [dict(x) for x in was[chamber]], "2027-03-02T10:17:00Z"
+            with mock.patch.object(seats, "RACES", Path(tmp)), mock.patch.object(seats, "READ", Path(tmp) / "read.yaml"), \
+                    mock.patch.object(seats, "read", read), mock.patch.object(lean, "_stale", return_value=False), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(SystemExit, "left as they were: house"):
+                    seats.build()
+                self.assertEqual(seats.last_read(), {"senate": "2027-03-02T10:17:00Z", "governor": "2027-03-02T10:17:00Z"})
+                self.assertEqual((seats.table("senate"), seats.table("governor"), seats.table("house")), (was["senate"], was["governor"], []))
+
+    def test_three_bad_days_are_news(self):
+        ago = lambda days: (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with mock.patch.object(seats, "last_read", return_value={"house": ago(2.9), "senate": ago(0)}):
+            seats.overdue()
+        with mock.patch.object(seats, "last_read", return_value={"house": ago(3.1), "senate": ago(0)}):
+            with self.assertRaisesRegex(SystemExit, "house"):
+                seats.overdue()
+
+    def test_the_page_as_it_was(self):
+        """wiki.fetch_earlier: the revision that stood then, fetched only if it isn't here."""
+        asked = []
+
+        def answer(url, params):
+            asked.append(params)
+            return {"query": {"pages": [{"revisions": [{"revid": 7}]}]}} if params["action"] == "query" else \
+                {"parse": {"title": "T", "revid": int(params.get("oldid", 9)), "text": "x"}}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(seats.wiki, "WIKI_DIR", Path(tmp)), mock.patch.object(seats.wiki, "_polite"), \
+                mock.patch.object(seats.wiki.fetch, "get_json", answer), mock.patch.object(seats.wiki.fetch, "record"), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "pull it first"):
+                seats.wiki.earlier("T")
+            self.assertEqual(seats.wiki.fetch_page("T")["revid"], 9)
+            for _ in range(2):
+                seats.wiki.fetch_earlier("T", 24)
+            self.assertEqual((seats.wiki.earlier("T")["revid"], seats.wiki.fetch_page("T")["revid"]), (7, 9))
+        self.assertEqual([p["action"] for p in asked], ["parse", "query", "parse", "query"])
+        then = dt.datetime.fromisoformat(asked[1]["rvstart"].replace("Z", "+00:00"))
+        self.assertAlmostEqual((dt.datetime.now(dt.timezone.utc) - then).total_seconds(), 24 * 3600, delta=60)
 
 
 class TestLastTime(unittest.TestCase):
@@ -126,6 +241,17 @@ class TestLastTime(unittest.TestCase):
     def test_against_an_independent_is_another_matter(self):
         x = last("senate:UT", "Mike Lee", "R")
         self.assertEqual((x["d"], x["who"]), ("Evan McMullin (IND)", "other"))
+
+    def test_where_there_is_no_margin(self):
+        """What the website says instead."""
+        why = lambda race, lines="": (seats.otherwise({**seat(race), "lines": lines}) or {}).get("why")
+        self.assertEqual({r: why(f"house:{r}") for r in ("CA-04", "CA-06", "CA-40", "FL-10", "AK-AL", "LA-01")}, {
+            "CA-04": "no Republican was on the ballot", "CA-06": "no Republican was on the ballot", "CA-40": "no Democrat was on the ballot",
+            "FL-10": "no Republican was on the ballot", "AK-AL": "an independent came second", "LA-01": "every candidate was on one ballot"})
+        self.assertIsNone(seats.otherwise({**seat("house:GA-06"), "lines": "new"}))
+        self.assertEqual(seats.otherwise({**seat("house:LA-05"), "lines": ""})["margin"], -15.8)                 # its runoff
+        self.assertEqual(why("senate:AK"), "the last two left were both Republicans")
+        self.assertIsNone(seats.otherwise({**seat("senate:OH"), "lines": ""}))                                   # nothing known is no crash
 
     def test_what_the_forecast_makes_of_it(self):
         params = F.load_params()

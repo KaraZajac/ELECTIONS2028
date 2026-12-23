@@ -243,7 +243,10 @@ seeking their first re-election (they did a point *worse* than others).
 
 Who holds all 481, whether they're running again, where the seat leans and how it went
 last time is in [`data/2028/races/`](data/2028/races), from Wikipedia's articles and the past
-races above. `make seats` updates it. As of December 23, 2026:
+races above. The daily job updates it (`make seats` does so by hand). Anyone can edit
+those articles, so a change counts once it has stood for a day: of the last 1,389 edits to
+them and to 2026's article on the House, 74 were undone, three in four of them within the
+hour and the last after 15 ([script](research/undone_edits.py)). As of December 23, 2026:
 
 - **Hardly anyone has said.** In the House, two members are running, and three are leaving:
   Ocasio-Cortez and Burchett, both for the Senate, and Joe Wilson. In the Senate ten are
@@ -567,10 +570,10 @@ No major candidate had declared as of December 20, 2026.
 2. **The president: the model is done**, on December 21, 2026, tested on
    2008–2024. Collecting 2028's polls waits for nominees.
    **The House, Senate and governors: refitted** on December 22, 2026, on every
-   election since 2014, and [the seats collected](#the-seats) the day after. Next: their
-   candidates and polls, once there are some. `make build` read those in 2026. For 2028 it
-   has to start from the seats, and not take a race with one nominee so far for an
-   uncontested one.
+   election since 2014, and [the seats collected](#the-seats) the day after. The daily job
+   keeps those up to date. Next: their candidates and polls, once there are some. `make
+   build` read those in 2026. For 2028 it has to start from the seats, and not take a race
+   with one nominee so far for an uncontested one.
 3. **The primaries: model and primary nights built** on December 21, 2026, tested
    on the open races since 2008 and rehearsed on 2020 and 2024. By October 2027,
    once Republican states have filed their rules: finish the calendar and publish.

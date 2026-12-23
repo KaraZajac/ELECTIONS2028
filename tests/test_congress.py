@@ -57,8 +57,8 @@ class TestTables(unittest.TestCase):
         """Found on December 23, 2026, by reading the tables line by line."""
         # California elects a full term and the rest of one on the same page; the full one counts
         self.assertEqual([self.by[r]["margin"] for r in ("senate:CA:2022", "senate:CA:2024", "governor:NC:2016")], ["22.13", "17.75", "0.22"])
-        # of two that the scorecard lacks, and one where Wikipedia had a typo
-        self.assertEqual([self.at["2026", d]["margin"] for d in ("CA-24", "CA-41", "AL-05")], ["33.2", "35.2", "-6.3"])
+        # of two that the scorecard lacks, and one where it had Wikipedia's typo until December 23
+        self.assertEqual([self.at["2026", d]["margin"] for d in ("CA-24", "CA-41", "AL-05")], ["33.2", "35.2", "-6.38"])
         # whoever won the office last time, within its term, is in it now if they run again
         won = {}
         for r in sorted(self.state, key=lambda r: r["year"]):

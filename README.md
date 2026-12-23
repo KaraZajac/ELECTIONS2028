@@ -58,7 +58,7 @@ $ make seats           # who holds each seat, and who is running again
 $ make primaries       # both nominations, from the newest polls
 $ make freeze          # the evening before a primary: a forecast on record
 $ make night           # a primary night: counts, calls and what they change
-$ make refresh         # the newest polls, the odds and the website's data
+$ make refresh         # the newest polls, the odds, the seats and the website's data
 $ make chat            # the chat, on this computer only
 $ make backtest        # fit every model on past elections, and test it on them
 $ python3 -m elections --election 2026 forecast     # the same, on the midterms
@@ -78,15 +78,15 @@ never committed:
   that needs nominees.
 - **Primary nights by themselves.** `make night` is run by hand. The rest isn't:
   [once a day](.github/workflows/refresh.yml), GitHub fetches the newest polls and
-  updates the odds and the website's data (`make refresh`), and on each of the last
-  three days before a primary it puts a forecast on record. The last one counts.
-  The day before alone wouldn't do: GitHub starts these jobs hours late, up to a
-  day, and now and then not at all.
+  updates the odds, the seats and the website's data (`make refresh`), and on each
+  of the last three days before a primary it puts a forecast on record. The last
+  one counts. The day before alone wouldn't do: GitHub starts these jobs hours
+  late, up to a day, and now and then not at all.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
 - **Candidates and polls for Congress and governor.** Their models and seats are
   ready. `make build`, which read nominees, polls and ratings from each race's page
-  in 2026, still has to be fitted to 2028's. `make seats` is run by hand.
+  in 2026, still has to be fitted to 2028's.
 
 ## Licensing
 

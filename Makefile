@@ -4,7 +4,7 @@
 ELECTION ?= 2028
 export ELECTION
 
-.PHONY: help pull build verify test reproduce web-test map seats primary-polls primaries freeze night refresh forecast snapshot backtest score export chat install-hooks
+.PHONY: help pull build verify test reproduce web-test map seat-tables seats primary-polls primaries freeze night refresh forecast snapshot backtest score export chat install-hooks
 
 help:                ## list targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -33,9 +33,12 @@ map:                 ## the 2028 electoral map before any polls
 	@python3 -m elections map
 	@python3 -m elections export
 
-seats:               ## who holds each 2028 seat, who is running again, and how it went last time
+seat-tables:
 	@python3 -m elections pull --only seats
 	@python3 -m elections build --only seats
+
+seats: seat-tables   ## who holds each 2028 seat, who is running again, and how it went last time
+	@python3 -m elections export
 
 primary-polls:
 	@python3 -m elections pull --polls || true
@@ -49,10 +52,11 @@ freeze: primary-polls     ## the evening before a primary: the newest polls, and
 	@python3 -m elections primaries --freeze
 	@python3 -m elections export
 
-refresh:             ## the daily job: the newest polls or nothing, the odds, the website's data, the checks
+refresh:             ## the daily job: the newest polls or nothing, the odds, the seats, the website's data, the checks
 	@python3 -m elections pull --polls
 	@python3 -m elections build --only primaries
 	@python3 -m elections primaries --freeze-ahead
+	@$(MAKE) -s seat-tables || echo "  ! some seats stay as they were, and the rest goes on"
 	@python3 -m elections export
 	@python3 -m elections verify
 

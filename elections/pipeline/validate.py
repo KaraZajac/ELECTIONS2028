@@ -26,7 +26,7 @@ import yaml
 from elections.election import Election, election
 from elections.journal.primaries import Book, eastern
 from elections.paths import DATA, FORECAST, POLLS, RACES
-from elections.pipeline import civic, congress, excluded, primaries, primary_night, votehub
+from elections.pipeline import civic, congress, excluded, primaries, primary_night, seats, votehub
 
 APPORTIONMENT_2020 = {
     "AL": 7, "AK": 1, "AZ": 9, "AR": 4, "CA": 52, "CO": 8, "CT": 5, "DE": 1,
@@ -173,8 +173,10 @@ def check_last_time(g: Gate, rows: list[dict]) -> None:
     if not election.last:
         return
     for r in rows:
-        g.check(r["inc_party"] in ("", "D", "R", "IND") and r["inc_running"] in ("yes", "no", "both"),
+        parties, names = r["inc_party"].split(" & "), r["incumbent"].split(" & ")
+        g.check(set(parties) <= {"", "D", "R", "IND"} and len(parties) in (1, len(names)) and r["inc_running"] in ("yes", "no", "both"),
                 f"{r['id']}: held by {r['inc_party']!r}, running {r['inc_running']!r}")
+        g.check(re.fullmatch(r"(20\d\d-\d\d-\d\d)?", r["changed"]) and r["source"].startswith("wikipedia:"), f"{r['id']}: changed {r['changed']!r}, from {r['source']!r}")
         g.check(bool(r["lean"]) and r["lean_basis"] in ("2024+2020", "state"), f"{r['id']}: lean {r['lean']!r} from {r['lean_basis']!r}")
         if r["last_year"]:
             g.check(0 < election.year - int(r["last_year"]) <= 6 and abs(float(r["last_margin"])) < 100
@@ -211,6 +213,8 @@ def check_races(g: Gate) -> None:
         g.check({r["id"] for r in rows} == want and len(rows) == len(want),
                 f"{chamber}.csv has {len(rows)} races, want the {len(want)} in the definition")
         check_last_time(g, rows)
+    if election.last and house.exists():
+        g.check(seats.last_read().keys() == election.chambers.keys(), "races/read.yaml doesn't say when each table was read: run `make seats`")
 
 
 def check_polls(g: Gate, asof: str) -> None:
@@ -305,6 +309,8 @@ def check_site_early(g: Gate) -> None:
     g.check(len(docs["primary_polls"]["polls"]) == len({(r["race"], r["place"], r["source"]) for r in _csv(path)}), "site/primary_polls.json: not every poll")
     for c in docs["map"]["contests"]:
         g.check(len(c["p"]) == len(docs["map"]["margins"]) and c["p"] == sorted(c["p"]), f"site/map.json {c['id']}")
+    g.check(all(docs["seats"].get(k) == v for k, v in json.loads(json.dumps(site_early.seats())).items()),
+            "site/seats.json isn't the seats in races/: run `elections export`")
     days = [e["date"] for e in docs["meta"]["events"]]
     g.check(days == sorted(days) and all(e.get("end", e["date"]) >= e["date"] for e in docs["meta"]["events"]), "events.yaml: out of order")
     g.check(all(e["kind"] in ("vote", "party", "office", "law") for e in docs["meta"]["events"]), "events.yaml: a kind it doesn't explain")
