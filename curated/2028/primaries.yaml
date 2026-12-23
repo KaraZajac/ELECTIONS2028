@@ -1,7 +1,7 @@
-# The 2028 primaries. Written by hand, checked on 2026-12-21; `make verify`
-# checks that it holds together. States are still choosing dates: when one does,
-# correct its line and drop `assumed`. Territories are left out: their
-# delegates are few and nobody polls them.
+# The 2028 primaries. Written by hand, checked on 2026-12-21 (the candidates on
+# the day in `checked`); `make verify` checks that it holds together. States are
+# still choosing dates: when one does, correct its line and drop `assumed`.
+# Territories are left out: their delegates are few and nobody polls them.
 
 D:
   # The party's calendar, approved in August 2026: these six first, then the
@@ -21,7 +21,7 @@ D:
   # says that nobody has for as long as this is empty, with the day all three
   # lists were last checked.
   declared: {}
-  checked: "2026-12-21"
+  checked: "2026-12-23"
   # Other spellings, a poll's or a ballot's, that code can't tell are the same
   # person (it knows Josh from Joshua and Andy from Andrew):
   also:
@@ -101,7 +101,7 @@ R:
   # Dan Greaney and Royce White have declared; no poll asks about them.
   # Greg Bovino, who is in some polls, has only formed an exploratory committee.
   declared: {}
-  checked: "2026-12-21"
+  checked: "2026-12-23"
   also:
     JD Vance: [James David Vance]
     Ted Cruz: [Rafael Edward Cruz, Rafael Cruz]

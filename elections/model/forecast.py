@@ -195,15 +195,17 @@ def last_time(race: dict, params: dict) -> float | None:
     """What a race's last result adds: how far it was from what its lean (as
     it is now), its incumbent and money and that year's level said, times the
     part of such a surprise that comes back. A race's `last_*` fields say how
-    it went: `last_who` is 'same' if today's incumbent ran."""
+    it went: `last_who` is 'same' if today's incumbent ran. None if that says
+    nothing: for the Senate and governors, when it was somebody else."""
     p, margin = params[race["chamber"]], _f(race.get("last_margin"))
     levels = p.get("levels", {}).get("value", {})
     year = int(race.get("last_year") or 0)
-    if margin is None or year not in levels:
+    back = p.get("comes_back", {}).get("value", {}).get(race.get("last_who") or "other")
+    if margin is None or year not in levels or back is None:
         return None
     usual = (levels[year] + _v(p, "lean_coef") * _f(race["lean"]) + _v(p, "incumbency") * float(race.get("last_inc") or 0)
              + money_term(float(race.get("last_money") or 0), p))
-    return _v(p, "comes_back").get(race.get("last_who") or "other", 0.0) * (margin - usual)
+    return back * (margin - usual)
 
 
 def money_term(doublings: float, p: dict) -> float:
@@ -539,6 +541,8 @@ def main(*, sims: int = 50_000, seed: int | None = None, asof: str | None = None
     inp = load_inputs()
     if not inp["races"]:
         raise SystemExit(f"no races in data/{election.id}/races/ — run `elections build` first")
+    if not inp["generic"]:
+        raise SystemExit(f"no generic-ballot polls in data/{election.id}/polls/ yet, so nothing to tell the nation's mood by")
     for name in ("backtest_congress.yaml", "backtest_president.yaml") if election.president else ("backtest.yaml", "backtest_statewide.yaml"):
         if not (DATA / name).exists():
             print(f"! no data/{election.id}/{name}: parameters it would fit stay at params.yaml's "

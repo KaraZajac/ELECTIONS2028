@@ -21,7 +21,8 @@ models are built and tested, and the website is live with the chat in it, at
   before voting has usually won. Today's leaders are at 19% and 31%.
 - **The rules aren't settled.** A compact that would hand the presidency to the
   popular-vote winner is 48 electoral votes short, with five newly Democratic
-  states able to close the gap. Several states may also redraw House maps.
+  states able to close the gap. Georgia is going back to an older House map, and
+  several states may redraw theirs.
 - **The results feed is the biggest election-night risk.** civicAPI struggled
   on Nov 3 and has almost no presidential track record.
 - **The chat is live** on the website, with no accounts.
@@ -206,13 +207,13 @@ numbers from the literature. What the races say ([script](research/congress_race
 - **Whole years miss by 4.2 points,** not the 3.5 that 2026 used, which came from
   midterms only. The polls were furthest off in 2020.
 
-**The test.** Each election was forecast from three days before it, by the forecast's own
 *Corrected on December 23, 2026.* Reading the tables line by line turned up 17 incumbents
 in New York, Connecticut and Nebraska who weren't marked as such, five races missing, four
 without their polls, five without ratings, and one 2026 margin that was 3 points off
 because of a typo on Wikipedia. With those put right, a senator is worth 4.6 points instead
 of 4, and nothing else here moved by much.
 
+**The test.** Each election was forecast from three days before it, by the forecast's own
 code with everything fitted on the others (`elections backtest --only congress`):
 
 | | House | Senate | Governors |
@@ -237,6 +238,53 @@ code with everything fitted on the others (`elections backtest --only congress`)
 their state (the typical state's miss went from 2.1 points to 2.0); an error that polls,
 ratings and fundamentals all share (no difference); and the extra point 2026 gave members
 seeking their first re-election (they did a point *worse* than others).
+
+## The seats
+
+Who holds all 481, whether they're running again, where the seat leans and how it went
+last time is in [`data/2028/races/`](data/2028/races), from Wikipedia's articles and the past
+races above. `make seats` updates it. As of December 23, 2026:
+
+- **Hardly anyone has said.** In the House, two members are running, and three are leaving:
+  Ocasio-Cortez and Burchett, both for the Senate, and Joe Wilson. In the Senate ten are
+  running and Schumer isn't. For governor three are, Utah's Cox isn't, and Montana's
+  Gianforte can't. Until they say otherwise, members count as running, because more than
+  four in five do.
+- **Democrats have the seats to lose.** They hold 260 in the House, 42 of them in districts
+  that lean Republican by more than 5 points. Republicans hold none that lean Democratic.
+  Democrats won 23 of theirs by less than 5 points in 2026, Republicans 42.
+- **The closest last time:** in the Senate Nevada (0.8), Georgia and Wisconsin (both 1.0),
+  Florida (2.9) and North Carolina (3.3). For governor only New Hampshire (4.3) was under 5.
+- **Three lists agree on who holds the House:** Wikipedia's, The Downballot's and 2026's
+  results, in all 435 seats. Minnesota's 3rd is about to be empty: Kelly Morrison goes to
+  the Senate, and a special election follows in 2027.
+
+**What if?** With only that to go by, no polls and no ratings, this is what the models make
+of it ([script](research/even_year.py)). Each line is an "if", not a forecast:
+
+| The nation votes | House Democrats, of 435 | Chance of a majority | Senate Democrats, of 100 |
+|---|---:|---:|---:|
+| Democratic by 6 | 240 (229–252) | 99% | 57 (55–58) |
+| Democratic by 3 | 227 (216–238) | 86% | 56 (54–57) |
+| Democratic by 1 | 218 (207–229) | 53% | 55 (53–56) |
+| Even | 214 (202–225) | 32% | 54 (52–56) |
+| Republican by 3 | 200 (188–211) | 2% | 53 (51–55) |
+
+So Democrats would need to win the nation by about a point for even odds of keeping the
+House. The Senate is harder to lose: only 16 of their 56 seats are up, 11 of them in
+states that lean their way.
+
+**Georgia votes on other House lines than in 2026.** The 2023 law with today's map says that
+elections go by the 2021 map whenever that "may lawfully be implemented". In August 2026
+the 11th Circuit threw out the ruling against it, and in December it dismissed the last
+appeals. So unless a court or the legislature steps in, 2028 is on the 2021 map, as Loyola
+Law School's tracker says too. Nine of Georgia's 14 districts are then different ones. Two
+trade places: the 6th goes from leaning Democratic by 50 points to Republican by 16, and
+the 7th from Republican by 22 to Democratic by 24. Their leans are added up from votes by
+census block, which gives The Downballot's own figures to within 0.2 points where it has
+them. They have no "last time", and who will run where isn't clear yet.
+
+When another state redraws, its new lines go in `election.yaml` the same way.
 
 ## The primaries
 
@@ -426,12 +474,15 @@ electoral-vote winner, so it can use whichever rule is in force.
 
 | State | Status, December 2026 |
 |---|---|
+| Georgia | Back to its 2021 map, unless a court or the legislature steps in ([above](#the-seats)) |
 | Maryland | Voters approved an amendment; the legislature hasn't drawn a map |
 | New York | Needs a 2027 referendum |
-| Wisconsin | Governor-elect Crowley says he would sign a new map |
-| Mississippi | Republicans plan to redraw |
+| Wisconsin | Governor-elect Crowley says he would sign a new map, and the state's Supreme Court has heard two suits against today's |
+| Mississippi | Republicans plan to redraw. In December they redrew the state legislature's districts |
+| Alabama | Uses the legislature's 2023 map; the case against it goes on |
+| Utah | Uses a map a judge picked, "at least for" 2026 |
 | South Carolina, Indiana, Virginia | Possible |
-| Colorado, Georgia, Missouri | Attempts failed; current maps stay |
+| Colorado, Missouri | Attempts failed; current maps stay |
 
 **Smaller ones.** Nebraska's attempts to go winner-take-all have failed so far,
 and none reached the November ballot, but it could try again. Alaska voters
@@ -492,7 +543,7 @@ records.
 
 | Date | Event |
 |---|---|
-| January 2027 | Klobuchar and Blackburn become governors; their Senate replacements take over |
+| January 2027 | The new Congress meets on the 3rd; once the House Clerk lists it, `python3 -m elections.pipeline.holders` records who holds each seat, for election night. Klobuchar and Blackburn become governors; their Senate replacements take over |
 | 2027 sessions | States act on the popular-vote compact and House maps |
 | June 2027 | First of 12 planned Democratic debates |
 | October 1, 2027 | Republican states' delegate rules due; the primary forecast starts |
@@ -516,8 +567,10 @@ No major candidate had declared as of December 20, 2026.
 2. **The president: the model is done**, on December 21, 2026, tested on
    2008–2024. Collecting 2028's polls waits for nominees.
    **The House, Senate and governors: refitted** on December 22, 2026, on every
-   election since 2014. Next: their 2028 races, 35 for the Senate, 11 for governor and
-   435 for the House, with who holds each and how it went last time.
+   election since 2014, and [the seats collected](#the-seats) the day after. Next: their
+   candidates and polls, once there are some. `make build` read those in 2026. For 2028 it
+   has to start from the seats, and not take a race with one nominee so far for an
+   uncontested one.
 3. **The primaries: model and primary nights built** on December 21, 2026, tested
    on the open races since 2008 and rehearsed on 2020 and 2024. By October 2027,
    once Republican states have filed their rules: finish the calendar and publish.
@@ -547,8 +600,8 @@ Decided on December 21, 2026:
 
 ## Sources
 
-Facts here were checked on December 21, 2026. Wikipedia pages change daily, so
-recheck before relying on them.
+Facts here were checked on December 21, 2026, and the seats and House maps on
+December 23. Wikipedia pages change daily, so recheck before relying on them.
 
 - Ballot: Wikipedia on the 2028 [Senate](https://en.wikipedia.org/wiki/2028_United_States_Senate_elections),
   [House](https://en.wikipedia.org/wiki/2028_United_States_House_of_Representatives_elections),
@@ -569,6 +622,12 @@ recheck before relying on them.
   [redistricting before 2028](https://rollcall.com/2026/11/09/redistricting-house-congress-maps-2028-elections/);
   [Alaska's vote](https://alaskapublic.org/news/politics/elections/2026-11-03/early-results-show-alaskans-rejecting-ranked-choice-voting-repeal);
   [Nebraska's 2026 ballot](https://en.wikipedia.org/wiki/2026_United_States_ballot_measures)
+- Georgia's House map: [the 2023 law](https://gov.georgia.gov/document/2023-special-session-signed-legislation/sb-3ex/download)
+  (SB 3EX, section 2), [Loyola Law School's tracker](https://redistricting.lls.edu/state/georgia/),
+  [the December rulings](https://citylandnyc.org/ny-elections-census-and-redistricting-update-week-of-12-21-26)
+- Other maps: Loyola's pages on [Alabama](https://redistricting.lls.edu/state/alabama/),
+  [Mississippi](https://redistricting.lls.edu/state/mississippi/) and [Utah](https://redistricting.lls.edu/state/utah/);
+  Wikipedia on [Wisconsin's 2028 House elections](https://en.wikipedia.org/wiki/2028_United_States_House_of_Representatives_elections_in_Wisconsin)
 - Data: [VoteHub API](https://votehub.com/polls/api/), [civicAPI](https://civicapi.org/),
   [MEDSL results](https://doi.org/10.7910/DVN/42MVDX),
   [Census Bureau](https://www.census.gov/data/developers.html),

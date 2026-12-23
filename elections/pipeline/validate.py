@@ -71,6 +71,9 @@ def check_definition(g: Gate, e: Election) -> None:
         if c.get("not_up"):
             g.check(dict(Counter(c["not_up"].values())) == c["seats_not_up"],
                     f"{where}: {name} not_up doesn't match seats_not_up")
+    if e.last:                       # which of a state's seats a special fills, for how it went last time
+        senate = e.chambers["senate"]
+        g.check(set(senate.get("special_class") or {}) == set(senate.get("specials") or []), f"{where}: special_class doesn't match specials")
     if e.president:
         ev, by_district = e.president["votes"], e.president["by_district"]
         g.check(sum(ev.values()) == 538 and e.president["majority"] == 270, f"{where}: electoral votes")
@@ -165,6 +168,21 @@ def check_primary_record(g: Gate, party: str, contests: dict[str, dict]) -> None
             g.check(st in contests and r["date"] == contests[st]["date"], f"primaries/results.csv: {party} {st} on {r['date']}")
 
 
+def check_last_time(g: Gate, rows: list[dict]) -> None:
+    """Who holds each seat and how it went last time (seats.py)."""
+    if not election.last:
+        return
+    for r in rows:
+        g.check(r["inc_party"] in ("", "D", "R", "IND") and r["inc_running"] in ("yes", "no", "both"),
+                f"{r['id']}: held by {r['inc_party']!r}, running {r['inc_running']!r}")
+        g.check(bool(r["lean"]) and r["lean_basis"] in ("2024+2020", "state"), f"{r['id']}: lean {r['lean']!r} from {r['lean_basis']!r}")
+        if r["last_year"]:
+            g.check(0 < election.year - int(r["last_year"]) <= 6 and abs(float(r["last_margin"])) < 100
+                    and r["last_who"] in ("same", "other") and r["last_inc"] in ("-1", "0", "1"), f"{r['id']}: last time {r['last_margin']!r}, {r['last_who']!r}")
+        else:
+            g.check(not (r["last_margin"] or r["last_who"]), f"{r['id']}: a last result without a year")
+
+
 def check_races(g: Gate) -> None:
     house = RACES / "house.csv"
     if house.exists():
@@ -183,6 +201,7 @@ def check_races(g: Gate) -> None:
                 g.check(-100 < lean < 100, f"house {r['id']}: lean {lean} out of range")
             g.check(r.get("fixed", "") in ("", "D", "R", "I", "L", "G", "O"),
                     f"house {r['id']}: bad fixed {r.get('fixed')!r}")
+        check_last_time(g, rows)
     for chamber, c in election.chambers.items():
         path = RACES / f"{chamber}.csv"
         if chamber == "house" or not path.exists():
@@ -191,6 +210,7 @@ def check_races(g: Gate) -> None:
         want = {f"{chamber}:{s}" for s in c["up"]} | {f"{chamber}:{s}-special" for s in c.get("specials") or []}
         g.check({r["id"] for r in rows} == want and len(rows) == len(want),
                 f"{chamber}.csv has {len(rows)} races, want the {len(want)} in the definition")
+        check_last_time(g, rows)
 
 
 def check_polls(g: Gate, asof: str) -> None:

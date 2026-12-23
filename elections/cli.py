@@ -49,8 +49,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--polls", action="store_true", help="this election's primary polls anew, and nothing else")
 
     p = sub.add_parser("build", help="sources -> data/")
-    p.add_argument("--only", choices=["president", "primaries", "congress"], help="just the presidential contests and "
-                   "history, past primaries, or past races for Congress and governor")
+    p.add_argument("--only", choices=["president", "primaries", "congress", "seats"], help="just the presidential contests "
+                   "and history, past primaries, past races for Congress and governor, or who holds the seats that are up")
     sub.add_parser("verify", help="validation gate")
 
     p = sub.add_parser("forecast", help="run the model")
@@ -125,8 +125,8 @@ def main(argv: list[str] | None = None) -> None:
             pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
         if args.only:
-            from elections.pipeline import congress, president, primaries
-            {"president": president, "primaries": primaries, "congress": congress}[args.only].build()
+            from elections.pipeline import congress, president, primaries, seats
+            {"president": president, "primaries": primaries, "congress": congress, "seats": seats}[args.only].build()
         else:
             from elections.pipeline import build
             build.main()

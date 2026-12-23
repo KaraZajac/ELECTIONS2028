@@ -46,6 +46,7 @@ chambers:
     up: [AL, AK, AZ, AR, CA, CO, CT, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, MD,
          MO, NV, NH, NY, NC, ND, OH, OK, OR, PA, SC, SD, UT, VT, WA, WI]
     specials: [TN]
+    special_class: {TN: 1}           # Blackburn's seat, last elected in 2024
     note: >-
       Control takes 51 seats, or 50 with the vice presidency, which goes with
       the presidential race (Sanders and King caucus with Democrats). An
@@ -83,8 +84,9 @@ voting:
 # the governors' pages don't exist yet.
 
 # Presidential results by district (The Downballot), for partisan lean.
-# CHECK: these are the 2026 lines, still in force everywhere. Maryland, New
-# York, Wisconsin and Mississippi may redraw before 2028.
+# CHECK: the 2026 lines, in force everywhere but in Georgia. Maryland, New York
+# and Wisconsin may redraw before 2028, and Mississippi, South Carolina and
+# Alabama could.
 lean:
   lines: {id: 2026, url: "https://docs.google.com/spreadsheets/d/1eZfaFI-c-PFOoKx1-zZA2MP0_dxRq_LVK0re3BOQqy0/export?format=csv&gid=1491069057"}
   before: {id: 2024, url: "https://docs.google.com/spreadsheets/d/1ng1i_Dm_RMDnEvauH44pgE6JCUsapcuu8F2pCfeLWFo/export?format=csv&gid=1491069057"}
@@ -92,6 +94,13 @@ lean:
   redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
   congress: 120
   blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip
+  # States that will vote on other lines than in 2026, and where those come from.
+  # Georgia: back to its 2021 map, last used in 2022 (for the 118th Congress). The
+  # 2023 law with today's map (SB 3EX, section 2) gives way to the 2021 one whenever
+  # that may lawfully be used, and in August 2026 the 11th Circuit vacated the ruling
+  # against it. CHECK: a new ruling or a new law, up to 60 days before candidates file.
+  new_lines:
+    GA: {congress: 118, blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2023/118-congressional-district-bef/cd118.zip}
 
 # This project's forecast before this one. Its races are learned from with the
 # older ones (pipeline/congress.py): what it knew is in data/<id>/, what came of

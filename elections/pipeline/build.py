@@ -230,40 +230,14 @@ def keep_provenance(files: dict, vh_info: dict, before: dict, fec_reused: bool) 
     return dict(sorted(files.items())), vh_info
 
 
-LEAN_DIR = DATA / "lean"
-# Only the blended lean index is committed for districts: The Downballot asks
-# that its spreadsheets not be reproduced, and the per-year district margins
-# would come close. (State margins are official results and are kept.)
-LEAN_COLS = ["id", "lean", "lean_basis", "pres20_source"]
-
-
-def lean_tables() -> tuple[dict, dict]:
-    """Recompute lean when its raw sources are present (writing the derived
-    tables to data/lean/), else reuse the committed derived tables — so CI
-    refreshes never need the ~125 MB of block files."""
-    if lean.SHEET.exists() and lean.SHEET_BEFORE.exists():
-        dist, st = lean.build()
-        _write(LEAN_DIR / "districts.csv", [{"id": k, **v} for k, v in dist.items()], LEAN_COLS)
-        _write(LEAN_DIR / "states.csv", [{"id": k, **v} for k, v in st.items()],
-               ["id", "pres24_margin", "pres20_margin", "lean"])
-        files = fetch.load_manifest().get("files", {})
-        prov = {k: {"url": v["url"], "fetched": v["fetched"], "sha256": v["sha256"]}
-                for k, v in files.items()
-                if k.startswith(("downballot-pres-by-cd", "census-cd", "dra-blocks"))}
-        (LEAN_DIR / "sources.yaml").write_text(yaml.safe_dump(prov, sort_keys=True))
-        return dist, st
-    if not (LEAN_DIR / "districts.csv").exists():
-        raise SystemExit("no lean sources and no data/lean/ — run `elections pull --only lean`")
-    with open(LEAN_DIR / "districts.csv", newline="") as f:
-        dist = {r.pop("id"): r for r in csv.DictReader(f)}
-    with open(LEAN_DIR / "states.csv", newline="") as f:
-        st = {r.pop("id"): r for r in csv.DictReader(f)}
-    return dist, st
-
-
 # ----------------------------------------------------------------- main
 
 def main() -> None:
+    if election.last:
+        # It knows nothing of how a race went last time (seats.py), and takes one
+        # with a single nominee so far for uncontested. To be taught both.
+        raise SystemExit(f"`elections build` isn't ready for {election.id}'s nominees, polls and ratings. "
+                         "What is known of its races so far: `elections build --only seats`")
     m = fetch.load_manifest()
     if not m.get("files"):
         raise SystemExit(f"{fetch.shown(SOURCES)}/ is empty — run `elections pull` first")
@@ -284,7 +258,7 @@ def main() -> None:
     house = sorted(uniq, key=lambda r: (r["race"]["state"], r["race"]["label"]))
 
     print("build: partisan lean")
-    dist_lean, state_lean = lean_tables()
+    dist_lean, state_lean = lean.tables()
     fe = first_elected()
     for r in house:
         x = r["race"]

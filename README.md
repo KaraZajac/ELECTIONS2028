@@ -9,9 +9,11 @@ model, frozen before the polls open and scored after. The website is
 out of it, and it still makes the 2026 forecast exactly. The presidential and
 primary models are built and tested on 2008–2024, and primary nights have been
 rehearsed on 2020 and 2024. The House, Senate and governor models are refitted
-on every election since 2014, 2026 included. There is no 2028 forecast yet, only
-early odds from testing the primary model: no major candidate has declared. What
-was found, what comes next and when is in [RESEARCH.md](RESEARCH.md).
+on every election since 2014, 2026 included, and all 481 seats up in 2028 are
+listed, with who holds each and how it went last time. There is no 2028 forecast
+yet, only early odds from testing the primary model: no major candidate has
+declared. What was found, what comes next and when is in
+[RESEARCH.md](RESEARCH.md).
 
 ## How it's laid out
 
@@ -27,6 +29,8 @@ elections/                   the code: pipeline/ (download, build, results),
                              model/ (averages, simulation), journal/ (scoring)
 data/2028/                   what the pipeline builds: so far the presidential
                              contests, primary polls, past results and backtests
+data/2028/races/             every seat that's up: who holds it, whether they're
+                             running, where it leans, how it went last time
 data/2028/primaries/         the primaries' odds; from 2028 also the forecasts
                              frozen before each day of voting, results and grades
 data/2028/site/              what the website reads; docs/site-data.md explains it
@@ -50,6 +54,7 @@ $ make help            # every command
 $ make verify          # the 2028 definition, any data, and all the tests
 $ make reproduce       # does it still make the forecast sealed on Nov 3, 2026?
 $ make map             # what the 2028 map says before there are any polls
+$ make seats           # who holds each seat, and who is running again
 $ make primaries       # both nominations, from the newest polls
 $ make freeze          # the evening before a primary: a forecast on record
 $ make night           # a primary night: counts, calls and what they change
@@ -63,7 +68,8 @@ Python 3.11 or later with PyYAML and NumPy. Two settings go in `.env`, which is
 never committed:
 
 - `ELECTIONS_CONTACT=https://…`, before the first full `make pull`. Wikipedia
-  turns away anonymous clients after a few dozen pages.
+  turns away anonymous clients after a few dozen pages. This project gives its
+  own address, https://github.com/KaraZajac/ELECTIONS2028.
 - `CENSUS_API_KEY=…`, to download the voter traits again.
 
 ## Not here yet
@@ -78,8 +84,9 @@ never committed:
   day, and now and then not at all.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
-- **The 2028 races for Congress and governor.** Their models are ready. Who holds
-  each seat, who's running and how it went last time still has to be collected.
+- **Candidates and polls for Congress and governor.** Their models and seats are
+  ready. `make build`, which read nominees, polls and ratings from each race's page
+  in 2026, still has to be fitted to 2028's. `make seats` is run by hand.
 
 ## Licensing
 

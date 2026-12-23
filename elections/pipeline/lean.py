@@ -19,6 +19,8 @@ Sources, in order of preference:
                             presidential votes (VEST) aggregated to the
                             new districts with the Census Bureau's block
                             equivalency file for that Congress
+  both, new lines since     the same block data, 2024's included, for states
+    that sheet              that will vote on other lines (lean.new_lines)
 
 The Downballot asks that its spreadsheets not be reproduced wholesale, so
 raw copies stay in sources/ (gitignored); data/ carries only the derived
@@ -31,9 +33,13 @@ import csv
 import io
 import zipfile
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import yaml
 
 from elections.election import election
-from elections.paths import SOURCES
+from elections.paths import DATA, SOURCES
 from elections.pipeline import fetch
 
 LINES, BEFORE = (f"{election.lean[k]['id']}-lines" for k in ("lines", "before"))      # '2026-lines'
@@ -41,6 +47,7 @@ SHEET, SHEET_BEFORE = (SOURCES / "lean" / f"downballot-{k}.csv" for k in (LINES,
 CD = f"cd{election.lean['congress']}"
 DRA = "https://data.dra2020.net/file/dra-block-data/Election_Data_Block_{st}.v07.zip"
 REDRAWN = election.lean["redrawn"]
+NEW = election.lean.get("new_lines") or {}       # {state: {congress, blocks}}: not the sheet's lines
 FIPS = {"AL": "01", "AK": "02", "AZ": "04", "AR": "05", "CA": "06", "CO": "08", "CT": "09", "DE": "10",
         "FL": "12", "GA": "13", "HI": "15", "ID": "16", "IL": "17", "IN": "18", "IA": "19", "KS": "20",
         "KY": "21", "LA": "22", "ME": "23", "MD": "24", "MA": "25", "MI": "26", "MN": "27", "MS": "28",
@@ -67,8 +74,9 @@ def pull(force: bool = False) -> None:
     print("lean: presidential results by district")
     for key, lines, path in (("lines", LINES, SHEET), ("before", BEFORE, SHEET_BEFORE)):
         fetch.fetch_to(f"downballot-pres-by-cd-{lines}", election.lean[key]["url"], f"lean/{path.name}", force=force)
-    fetch.fetch_to(f"census-{CD}-bef", election.lean["blocks"], f"blocks/{CD}.zip", force=force)
-    for st in REDRAWN:
+    for cd, url in {CD: election.lean["blocks"], **{f"cd{v['congress']}": v["blocks"] for v in NEW.values()}}.items():
+        fetch.fetch_to(f"census-{cd}-bef", url, f"blocks/{cd}.zip", force=force)
+    for st in [*REDRAWN, *NEW]:
         fetch.fetch_to(f"dra-blocks-{st}", DRA.format(st=st), f"blocks/dra-{st}.zip", force=force)
 
 
@@ -100,44 +108,52 @@ def read_downballot(path) -> dict:
     return out
 
 
-def aggregate_blocks(states: list[str]) -> dict:
-    """district -> {'d20','r20','d24','r24'} from DRA block data + the BEF."""
-    bef = SOURCES / "blocks" / f"{CD}.zip"
-    want = {FIPS[s]: s for s in states}
-    blk2cd: dict[str, str] = {}
-    with zipfile.ZipFile(bef) as z:
+def districts_of(st: str, cd: str = CD) -> dict[str, str]:
+    """{census block: its district} on the lines of a Congress ('cd120'), from
+    the Census Bureau's block equivalency file."""
+    fips = FIPS[st]
+    with zipfile.ZipFile(SOURCES / "blocks" / f"{cd}.zip") as z:
+        # one file per state (CD120_48.txt, 13_GA_CD118.txt); else the national one
         names = z.namelist()
-        for fips, st in want.items():
-            # one file per state (CD120_48.txt); fall back to the national file
-            name = next((n for n in names if n.endswith(f"{CD.upper()}_{fips}.txt")), None) or \
-                next(n for n in names if "national" in n.lower())
-            with z.open(name) as f:
-                t = io.TextIOWrapper(f, encoding="utf-8")
-                next(t)
-                for line in t:
-                    p = line.rstrip("\n").split(",")
-                    if len(p) > 5 and p[1] == fips:
-                        blk2cd[p[0]] = f"{st}-" + ("AL" if p[5] == "00" else p[5])
-    fields = ["E_20_PRES_Dem", "E_20_PRES_Rep", "E_24_PRES_Dem", "E_24_PRES_Rep"]
-    agg: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
-    for st in states:
-        path = SOURCES / "blocks" / f"dra-{st}.zip"
-        with zipfile.ZipFile(path) as z:
-            name = next(n for n in z.namelist() if n.endswith(".csv"))
-            with z.open(name) as f:
-                r = csv.reader(io.TextIOWrapper(f, encoding="utf-8"))
-                hdr = next(r)
-                idx = [hdr.index(c) for c in fields]
-                for row in r:
-                    if not row:
-                        continue
-                    cd = blk2cd.get(row[0])
-                    if cd is None:
-                        continue
-                    a = agg[cd]
-                    for i, j in enumerate(idx):
-                        a[i] += int(float(row[j] or 0))
-    return {cd: {"d20": a[0], "r20": a[1], "d24": a[2], "r24": a[3]} for cd, a in agg.items()}
+        name = next((n for n in names if n.endswith((f"{cd.upper()}_{fips}.txt", f"{fips}_{st}_{cd.upper()}.txt"))), None) or \
+            next(n for n in names if "national" in n.lower())
+        with z.open(name) as f:                       # GEOID comes first; the national file has 8 million lines
+            at = [c.strip() for c in f.readline().decode("utf-8-sig").split(",")].index("CDFP")
+            mine = (line.decode().strip().split(",") for line in f if line.startswith(fips.encode()))
+            return {r[0]: f"{st}-" + ("AL" if r[at] == "00" else r[at]) for r in mine}
+
+
+def add_up(st: str, cd: str = CD) -> dict[str, dict[str, int]]:
+    """{district: {'d20','r20','d24','r24'}} for a state on a Congress's
+    lines, from DRA's votes by block."""
+    to = districts_of(st, cd)
+    fields = {"d20": "E_20_PRES_Dem", "r20": "E_20_PRES_Rep", "d24": "E_24_PRES_Dem", "r24": "E_24_PRES_Rep"}
+    agg: dict[str, dict[str, int]] = defaultdict(lambda: dict.fromkeys(fields, 0))
+    with zipfile.ZipFile(SOURCES / "blocks" / f"dra-{st}.zip") as z:
+        with z.open(next(n for n in z.namelist() if n.endswith(".csv"))) as f:
+            rows = csv.reader(io.TextIOWrapper(f, encoding="utf-8"))
+            head = next(rows)
+            at = {k: head.index(c) for k, c in fields.items()}
+            for r in rows:
+                if r and (d := to.get(r[0])):
+                    for k, i in at.items():
+                        agg[d][k] += int(float(r[i] or 0))
+    return dict(agg)
+
+
+def moved(st: str) -> set[str]:
+    """The districts of a state on new lines that aren't, to the block, what
+    they were in the last election."""
+    old, new = districts_of(st), districts_of(st, f"cd{NEW[st]['congress']}")
+    return {d for b in old.keys() | new.keys() if old.get(b) != new.get(b) for d in (old.get(b), new.get(b)) if d}
+
+
+def by_blocks(jobs: list[tuple[str, str]]) -> dict[str, dict[str, int]]:
+    """add_up() for several (state, lines), side by side; none if a file is missing."""
+    if not all((SOURCES / "blocks" / f).exists() for st, cd in jobs for f in (f"dra-{st}.zip", f"{cd}.zip")):
+        return {}
+    with ProcessPoolExecutor(4) as pool:
+        return {d: v for got in pool.map(add_up, *zip(*jobs)) for d, v in got.items()} if jobs else {}
 
 
 def build() -> tuple[dict, dict]:
@@ -145,10 +161,7 @@ def build() -> tuple[dict, dict]:
     now, before = read_downballot(SHEET), read_downballot(SHEET_BEFORE)
     if len(now) != 435:
         raise SystemExit(f"downballot {LINES} sheet: {len(now)} districts, want 435")
-    need_blocks = sorted({cd.split("-")[0] for cd, v in now.items() if v["d20"] is None})
-    have_blocks = all((SOURCES / "blocks" / f"dra-{st}.zip").exists() for st in need_blocks) \
-        and (SOURCES / "blocks" / f"{CD}.zip").exists()
-    blocks = aggregate_blocks(need_blocks) if (need_blocks and have_blocks) else {}
+    blocks = by_blocks([(st, CD) for st in sorted({cd.split("-")[0] for cd, v in now.items() if v["d20"] is None})])
     n24, n20 = national_margin(2024), national_margin(2020)
     rows = {}
     for cd, v in sorted(now.items()):
@@ -195,4 +208,54 @@ def build() -> tuple[dict, dict]:
                       "lean": round(lean, 2)}
     for row in rows.values():
         row.pop("_votes")
+    # after the states' sums, which don't depend on lines
+    votes = by_blocks([(st, f"cd{v['congress']}") for st, v in NEW.items()])
+    if NEW and not votes:
+        raise SystemExit(f"no block data for the new lines of {', '.join(NEW)} — run `elections pull --only lean`")
+    for cd in sorted(d for st in NEW for d in moved(st)):
+        m24, m20 = (two_party(votes[cd][f"d{y}"], votes[cd][f"r{y}"]) for y in (24, 20))
+        rows[cd] = {"pres24_margin": round(m24, 2), "pres20_margin": round(m20, 2), "lean_basis": "2024+2020",
+                    "lean": round(W24 * (m24 - n24) + (1 - W24) * (m20 - n20), 2),
+                    "pres20_source": f"dra-blocks (cd{NEW[cd[:2]]['congress']} lines)", "moved": "yes"}
     return rows, states
+
+
+DIR = DATA / "lean"
+# Only the blended lean index is committed for districts: The Downballot asks
+# that its spreadsheets not be reproduced, and the per-year district margins
+# would come close. (State margins are official results and are kept.)
+COLS = {"districts": ["id", "lean", "lean_basis", "pres20_source", "moved"],
+        "states": ["id", "pres24_margin", "pres20_margin", "lean"]}
+
+
+def _stale() -> bool:
+    """Is anything the derived tables depend on newer than they are?"""
+    made = DIR / "districts.csv"
+    return not made.exists() or any(p.stat().st_mtime > made.stat().st_mtime for p in (
+        SHEET, SHEET_BEFORE, *(SOURCES / "blocks").glob("*.zip"), election.dir / "election.yaml", Path(__file__)))
+
+
+def tables() -> tuple[dict, dict]:
+    """build()'s, when its raw sources are present and new (writing the derived
+    tables to data/lean/), else the committed derived tables: CI refreshes never
+    need the ~125 MB of block files."""
+    if SHEET.exists() and SHEET_BEFORE.exists() and _stale():
+        got = dict(zip(COLS, build()))
+        DIR.mkdir(parents=True, exist_ok=True)
+        for name, rows in got.items():
+            with open(DIR / f"{name}.csv", "w", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=COLS[name], extrasaction="ignore", lineterminator="\n")
+                w.writeheader()
+                w.writerows({"id": k, **v} for k, v in rows.items())
+        files = fetch.load_manifest().get("files", {})
+        prov = {k: {"url": v["url"], "fetched": v["fetched"], "sha256": v["sha256"]}
+                for k, v in files.items() if k.startswith(("downballot-pres-by-cd", "census-cd", "dra-blocks"))}
+        (DIR / "sources.yaml").write_text(yaml.safe_dump(prov, sort_keys=True))
+        return got["districts"], got["states"]
+    if not (DIR / "districts.csv").exists():
+        raise SystemExit("no lean sources and no data/lean/ — run `elections pull --only lean`")
+    out = []
+    for name in COLS:
+        with open(DIR / f"{name}.csv", newline="") as f:
+            out.append({r.pop("id"): r for r in csv.DictReader(f)})
+    return tuple(out)

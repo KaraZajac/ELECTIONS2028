@@ -19,6 +19,8 @@ Groups (select with --only):
              the lines this election uses.
   congress   Past House, Senate and governor races, for the backtest: results,
              polls, ratings, money (sources in congress.py).
+  seats      Wikipedia's three articles on the elections: who holds each seat
+             that is up, and whether they are running again.
   president  Presidential results since 1976, the polls of 2008-2024, and
              voter traits from the Census (needs CENSUS_API_KEY in .env).
   primaries  Past primary results by state (Wikipedia) and averages (538).
@@ -28,7 +30,7 @@ Groups (select with --only):
 
 from __future__ import annotations
 
-from elections.pipeline import congress, fetch, finance, lean, president, primaries, states, votehub, wiki
+from elections.pipeline import congress, fetch, finance, lean, president, primaries, seats, states, votehub, wiki
 
 SB_RATINGS = "https://www.natesilver.net/api/v1/file/9e28b3fd-62d8-4d41-bdd2-04d40a1b2eef.xlsx"
 FTE_RATINGS = ("https://raw.githubusercontent.com/fivethirtyeight/data/master/"
@@ -84,6 +86,7 @@ GROUPS = {
     "lean": lean.pull,
     "votehub": pull_votehub,
     "congress": congress.pull,
+    "seats": seats.pull,
     "president": president.pull,
     "primaries": primaries.pull,
 }
