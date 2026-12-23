@@ -92,3 +92,13 @@ lean:
   redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
   congress: 120
   blocks: https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip
+
+# This project's forecast before this one. Its races are learned from with the
+# older ones (pipeline/congress.py): what it knew is in data/<id>/, what came of
+# them in its final scorecard. `redrawn`: whose House districts weren't those of
+# two years before.
+last:
+  id: 2026
+  day: "2026-11-03"
+  redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
+  scorecard: https://raw.githubusercontent.com/KaraZajac/MIDTERMS2026/d9cafa14a697a99174b4f3fdd52c101b594ef713/data/scorecard.yaml

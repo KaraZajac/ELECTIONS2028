@@ -26,7 +26,7 @@ import yaml
 from elections.election import Election, election
 from elections.journal.primaries import Book, eastern
 from elections.paths import DATA, FORECAST, POLLS, RACES
-from elections.pipeline import civic, excluded, primaries, primary_night, votehub
+from elections.pipeline import civic, congress, excluded, primaries, primary_night, votehub
 
 APPORTIONMENT_2020 = {
     "AL": 7, "AK": 1, "AZ": 9, "AR": 4, "CA": 52, "CO": 8, "CT": 5, "DE": 1,
@@ -130,6 +130,26 @@ def check_primaries(g: Gate, spec: dict) -> None:
     for i, r in enumerate(polls):
         g.check(0 <= float(r["share"]) <= 100 and r["race"][-1] in spec and r["source"].startswith("votehub:")
                 and excluded.match(r["pollster"]) is None, f"primaries.csv:{i + 2}: {r['pollster']} {r['share']}")
+
+
+def check_congress(g: Gate) -> None:
+    """Past races for Congress and governor, and the fit on them."""
+    if not congress.HOUSE.exists():
+        return
+    house, state, polls = _csv(congress.HOUSE), _csv(congress.STATEWIDE), _csv(congress.POLLS)
+    ids = {r["id"] for r in state}
+    g.check(len({(r["year"], r["district"]) for r in house}) == len(house) and len(ids) == len(state), "past races: one is there twice")
+    for r in [*house, *state]:
+        name = r.get("id") or f"house:{r['district']}:{r['year']}"
+        g.check(abs(float(r["margin"])) < 100 and abs(float(r["lean"])) < 90 and r["incumbent"] in ("-1", "0", "1")
+                and (not r["rating"] or abs(float(r["rating"])) <= 3), f"{name}: {r['margin']} {r['lean']} {r['incumbent']} {r['rating']}")
+        g.check(r["last"] in (("", "same", "other") if "district" in r else ids | {""}), f"{name}: last time {r['last']!r}")
+    for p in polls:
+        g.check(congress.in_time(p) and excluded.match(p["pollster"]) is None, f"race_polls.csv: {p['race']}, {p['pollster']} {p['end']}")
+    fit = DATA / "backtest_congress.yaml"
+    if fit.exists():
+        n = Counter(r.get("chamber", "house") for r in [*house, *state])
+        g.check(yaml.safe_load(fit.read_text())["races"] == dict(n), "backtest_congress.yaml is of other races: `elections backtest --only congress`")
 
 
 def check_primary_record(g: Gate, party: str, contests: dict[str, dict]) -> None:
@@ -369,6 +389,7 @@ def main() -> int:
     check_definition(g, election)
     check_president(g)
     check_primaries(g, primaries.definition())
+    check_congress(g)
     check_races(g)
     check_polls(g, asof)
     check_forecast(g)

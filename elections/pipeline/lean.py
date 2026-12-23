@@ -84,15 +84,18 @@ def read_downballot(path) -> dict:
     """district -> {'d24','r24','t24','d20','r20','t20'} (ints or None)."""
     out = {}
     with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.reader(f):
+        rows = list(csv.reader(f))
+        # the sheets don't all start in the same column
+        d24, d20 = next((r.index("Harris"), r.index("Biden")) for r in rows if "Harris" in r and "Biden" in r)
+        for row in rows:
             if not row or "-" not in row[0] or len(row[0]) > 6:
                 continue
             st, _, n = row[0].partition("-")
             if len(st) != 2 or not (n == "AL" or n.isdigit()):
                 continue
             g = row + [""] * 17
-            out[row[0]] = {"d24": _num(g[4]), "r24": _num(g[5]), "t24": _num(g[6]),
-                           "d20": _num(g[11]), "r20": _num(g[12]), "t20": _num(g[13]),
+            out[row[0]] = {"d24": _num(g[d24]), "r24": _num(g[d24 + 1]), "t24": _num(g[d24 + 2]),
+                           "d20": _num(g[d20]), "r20": _num(g[d20 + 1]), "t20": _num(g[d20 + 2]),
                            "incumbent": g[1], "party": g[2].strip("()")}
     return out
 

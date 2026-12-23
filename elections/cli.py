@@ -49,8 +49,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--polls", action="store_true", help="this election's primary polls anew, and nothing else")
 
     p = sub.add_parser("build", help="sources -> data/")
-    p.add_argument("--only", choices=["president", "primaries"], help="just the presidential contests and history, "
-                   "or past primaries")
+    p.add_argument("--only", choices=["president", "primaries", "congress"], help="just the presidential contests and "
+                   "history, past primaries, or past races for Congress and governor")
     sub.add_parser("verify", help="validation gate")
 
     p = sub.add_parser("forecast", help="run the model")
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> None:
                    help="also freeze data/forecast/snapshots/<timestamp>.json")
 
     p = sub.add_parser("backtest", help="fit the model on past elections, and test it on them")
-    p.add_argument("--only", choices=["president", "primaries"], help="just one model")
+    p.add_argument("--only", choices=["president", "primaries", "congress"], help="just one model")
 
     p = sub.add_parser("primaries", help="both parties' nominations, from today's polls")
     p.add_argument("--asof", help="ISO date to stand on (default today)")
@@ -125,8 +125,8 @@ def main(argv: list[str] | None = None) -> None:
             pull.main(only=args.only, force=args.force)
     elif args.cmd == "build":
         if args.only:
-            from elections.pipeline import president, primaries
-            {"president": president, "primaries": primaries}[args.only].build()
+            from elections.pipeline import congress, president, primaries
+            {"president": president, "primaries": primaries, "congress": congress}[args.only].build()
         else:
             from elections.pipeline import build
             build.main()
@@ -137,13 +137,12 @@ def main(argv: list[str] | None = None) -> None:
         from elections.model import forecast
         forecast.main(sims=args.sims, seed=args.seed, asof=args.asof, snapshot=args.snapshot)
     elif args.cmd == "backtest":
-        from elections.model import backtest, backtest_president, backtest_primaries, backtest_statewide
-        if args.only is None:
-            backtest.main()
-            backtest_statewide.main()
-        if election.president and args.only != "primaries":
+        from elections.model import backtest_congress, backtest_president, backtest_primaries
+        if args.only in (None, "congress"):
+            backtest_congress.main()
+        if election.president and args.only in (None, "president"):
             backtest_president.main()
-        if election.president and args.only != "president":
+        if election.president and args.only in (None, "primaries"):
             backtest_primaries.main()
     elif args.cmd == "primaries":
         from elections.model import nomination

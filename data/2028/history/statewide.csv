@@ -1,0 +1,412 @@
+id,year,chamber,state,d,d_party,r,margin,lean,incumbent,rating,last,source
+senate:AK:2014,2014,senate,AK,Mark Begich,D,Dan Sullivan,-2.27,-21.41,1,-0.5,,wikipedia:2014 United States Senate election in Alaska@1382385660
+senate:AR:2014,2014,senate,AR,Mark Pryor,D,Tom Cotton,-17.79,-28.22,1,-1.0,,wikipedia:2014 United States Senate election in Arkansas@1382403727
+senate:CO:2014,2014,senate,CO,Mark Udall,D,Cory Gardner,-2.06,1.5,1,-0.5,,wikipedia:2014 United States Senate election in Colorado@1382462405
+senate:DE:2014,2014,senate,DE,Chris Coons,D,Kevin Wade,13.87,15.59,1,3.0,,wikipedia:2014 United States Senate election in Delaware@1382474999
+senate:GA:2014,2014,senate,GA,Michelle Nunn,D,David Perdue,-7.83,-12.15,0,-0.33,,wikipedia:2014 United States Senate election in Georgia@1382486863
+senate:ID:2014,2014,senate,ID,Nels Mitchell,D,Jim Risch,-30.66,-36.04,-1,-3.0,,wikipedia:2014 United States Senate election in Idaho@1382490069
+senate:IL:2014,2014,senate,IL,Dick Durbin,D,Jim Oberweis,11.28,14.33,1,3.0,,wikipedia:2014 United States Senate election in Illinois@1382498570
+senate:IA:2014,2014,senate,IA,Bruce Braley,D,Joni Ernst,-8.7,1.96,0,-0.33,,wikipedia:2014 United States Senate election in Iowa@1382510210
+senate:KS:2014,2014,senate,KS,Greg Orman,IND,Pat Roberts,-11.1,-25.38,-1,-0.33,,wikipedia:2014 United States Senate election in Kansas@1382513915
+senate:KY:2014,2014,senate,KY,Alison Lundergan Grimes,D,Mitch McConnell,-15.96,-26.33,-1,-1.67,,wikipedia:2014 United States Senate election in Kentucky@1382712942
+senate:ME:2014,2014,senate,ME,Shenna Bellows,D,Susan Collins,-36.98,11.3,-1,-3.0,,wikipedia:2014 United States Senate election in Maine@1382530607
+senate:MA:2014,2014,senate,MA,Ed Markey,D,Brian Herr,23.92,19.38,1,3.0,,wikipedia:2014 United States Senate election in Massachusetts@1382543387
+senate:MI:2014,2014,senate,MI,Gary Peters,D,Terri Lynn Land,13.85,6.49,0,1.67,,wikipedia:2014 United States Senate election in Michigan@1382547252
+senate:MN:2014,2014,senate,MN,Al Franken,D,Mike McFadden,10.66,3.63,1,2.0,,wikipedia:2014 United States Senate election in Minnesota@1382551635
+senate:MS:2014,2014,senate,MS,Travis Childers,D,Thad Cochran,-22.5,-16.92,-1,-2.67,,wikipedia:2014 United States Senate election in Mississippi@1382555139
+senate:MT:2014,2014,senate,MT,Amanda Curtis,D,Steve Daines,-18.11,-16.04,0,-3.0,,wikipedia:2014 United States Senate election in Montana@1382562079
+senate:NE:2014,2014,senate,NE,Dave Domina,D,Ben Sasse,-34.28,-25.4,0,-3.0,,wikipedia:2014 United States Senate election in Nebraska@1382564605
+senate:NH:2014,2014,senate,NH,Jeanne Shaheen,D,Scott Brown,3.26,1.78,1,0.5,,wikipedia:2014 United States Senate election in New Hampshire@1382571766
+senate:NJ:2014,2014,senate,NJ,Cory Booker,D,Jeff Bell,13.76,12.46,1,3.0,,wikipedia:2014 United States Senate election in New Jersey@1382576311
+senate:NM:2014,2014,senate,NM,Tom Udall,D,Allen Weh,11.12,6.88,1,3.0,,wikipedia:2014 United States Senate election in New Mexico@1382578585
+senate:NC:2014,2014,senate,NC,Kay Hagan,D,Thom Tillis,-1.63,-6.37,1,0.33,,wikipedia:2014 United States Senate election in North Carolina@1382589882
+senate:OK:2014,2014,senate,OK,Matt Silverstein,D,Jim Inhofe,-40.87,-37.88,-1,-3.0,,wikipedia:2014 United States Senate election in Oklahoma@1382601719
+senate:OR:2014,2014,senate,OR,Jeff Merkley,D,Monica Wehby,20.37,8.71,1,2.0,,wikipedia:2014 United States Senate election in Oregon@1382605258
+senate:RI:2014,2014,senate,RI,Jack Reed,D,Mark Zaccaria,41.41,23.22,1,3.0,,wikipedia:2014 United States Senate election in Rhode Island@1382619132
+senate:SC:2014,2014,senate,SC,Brad Hutto,D,Lindsey Graham,-16.64,-15.13,-1,-3.0,,wikipedia:2014 United States Senate election in South Carolina@1382624372
+senate:SD:2014,2014,senate,SD,Rick Weiland,D,Mike Rounds,-26.11,-20.88,0,-1.67,,wikipedia:2014 United States Senate election in South Dakota@1382627201
+senate:TN:2014,2014,senate,TN,Gordon Ball,D,Lamar Alexander,-32.01,-24.24,-1,-3.0,,wikipedia:2014 United States Senate election in Tennessee@1382632386
+senate:TX:2014,2014,senate,TX,David Alameel,D,John Cornyn,-28.35,-19.88,-1,-3.0,,wikipedia:2014 United States Senate election in Texas@1382638631
+senate:VA:2014,2014,senate,VA,Mark Warner,D,Ed Gillespie,0.83,-0.36,1,2.0,,wikipedia:2014 United States Senate election in Virginia@1382657654
+senate:WV:2014,2014,senate,WV,Natalie Tennant,D,Shelley Moore Capito,-28.63,-28.75,0,-2.67,,wikipedia:2014 United States Senate election in West Virginia@1382667365
+senate:WY:2014,2014,senate,WY,Charlie Hardy,D,Mike Enzi,-61.07,-44.92,-1,-3.0,,wikipedia:2014 United States Senate election in Wyoming@1382678932
+senate:HI-special:2014,2014,senate,HI,Brian Schatz,D,Campbell Cavasso,43.16,39.15,1,3.0,,wikipedia:2014 United States Senate special election in Hawaii@1382328971
+senate:OK-special:2014,2014,senate,OK,Connie Johnson,D,James Lankford,-40.14,-37.88,0,-3.0,,wikipedia:2014 United States Senate special election in Oklahoma@1382601725
+senate:SC-special:2014,2014,senate,SC,Joyce Dickerson,D,Tim Scott,-24.46,-15.13,-1,-3.0,,wikipedia:2014 United States Senate special election in South Carolina@1382624384
+governor:AL:2014,2014,governor,AL,Parker Griffith,D,Robert J. Bentley,-27.37,-27.17,-1,-3.0,,wikipedia:2014 Alabama gubernatorial election@1382382223
+governor:AK:2014,2014,governor,AK,Bill Walker,IND,Sean Parnell,2.37,-21.41,-1,0.0,,wikipedia:2014 Alaska gubernatorial election@1382385664
+governor:AZ:2014,2014,governor,AZ,Fred DuVal,D,Doug Ducey,-12.44,-13.98,0,-1.33,,wikipedia:2014 Arizona gubernatorial election@1382396721
+governor:AR:2014,2014,governor,AR,Mike Ross,D,Asa Hutchinson,-14.38,-28.22,0,-1.33,,wikipedia:2014 Arkansas gubernatorial election@1382403696
+governor:CA:2014,2014,governor,CA,Jerry Brown,D,Neel Kashkari,19.94,19.05,1,3.0,,wikipedia:2014 California gubernatorial election@1382411807
+governor:CO:2014,2014,governor,CO,John Hickenlooper,D,Bob Beauprez,3.51,1.5,1,0.5,,wikipedia:2014 Colorado gubernatorial election@1382462380
+governor:CT:2014,2014,governor,CT,Dannel Malloy,D,Thomas C. Foley,2.59,13.92,0,0.33,,wikipedia:2014 Connecticut gubernatorial election@1382469829
+governor:FL:2014,2014,governor,FL,Charlie Crist,D,Rick Scott,-1.13,-3.53,-1,0.33,,wikipedia:2014 Florida gubernatorial election@1382479899
+governor:GA:2014,2014,governor,GA,Jason Carter,D,Nathan Deal,-8.05,-12.15,-1,-0.67,,wikipedia:2014 Georgia gubernatorial election@1382486871
+governor:HI:2014,2014,governor,HI,David Ige,D,Duke Aiona,14.31,39.15,0,1.33,,wikipedia:2014 Hawaii gubernatorial election@1381054482
+governor:ID:2014,2014,governor,ID,A.J. Balukoff,D,Butch Otter,-16.26,-36.04,-1,-2.33,,wikipedia:2014 Idaho gubernatorial election@1382490076
+governor:IL:2014,2014,governor,IL,Pat Quinn,D,Bruce Rauner,-4.06,14.33,1,0.33,,wikipedia:2014 Illinois gubernatorial election@1382498509
+governor:IA:2014,2014,governor,IA,Jack Hatch / Monica Vernon,D,Terry Branstad  / Kim Reynolds,-22.57,1.96,-1,-2.67,,wikipedia:2014 Iowa gubernatorial election@1382510182
+governor:KS:2014,2014,governor,KS,Paul Davis,D,Sam Brownback,-3.85,-25.38,-1,0.33,,wikipedia:2014 Kansas gubernatorial election@1382513903
+governor:ME:2014,2014,governor,ME,Mike Michaud,D,Paul LePage,-5.25,11.3,-1,0.33,,wikipedia:2014 Maine gubernatorial election@1382530585
+governor:MD:2014,2014,governor,MD,Anthony Brown,D,Larry Hogan,-3.85,21.55,0,0.5,,wikipedia:2014 Maryland gubernatorial election@1382536482
+governor:MA:2014,2014,governor,MA,Martha Coakley,D,Charlie Baker,-1.96,19.38,0,-0.5,,wikipedia:2014 Massachusetts gubernatorial election@1382543399
+governor:MI:2014,2014,governor,MI,Mark Schauer,D,Rick Snyder,-4.16,6.49,-1,-0.5,,wikipedia:2014 Michigan gubernatorial election@1383055021
+governor:MN:2014,2014,governor,MN,Mark Dayton,D,Jeff Johnson,5.88,3.63,1,2.33,,wikipedia:2014 Minnesota gubernatorial election@1382551646
+governor:NE:2014,2014,governor,NE,Chuck Hassebrook,D,Pete Ricketts,-18.6,-25.4,0,-3.0,,wikipedia:2014 Nebraska gubernatorial election@1382564598
+governor:NV:2014,2014,governor,NV,Bob Goodman,D,Brian Sandoval,-49.44,3.4,-1,-3.0,,wikipedia:2014 Nevada gubernatorial election@1382566948
+governor:NH:2014,2014,governor,NH,Maggie Hassan,D,Walt Havenstein,4.96,1.78,1,1.33,,wikipedia:2014 New Hampshire gubernatorial election@1382571755
+governor:NM:2014,2014,governor,NM,Gary K. King,D,Susana Martinez,-14.45,6.88,-1,-2.67,,wikipedia:2014 New Mexico gubernatorial election@1382578566
+governor:NY:2014,2014,governor,NY,Andrew Cuomo,D,Rob Astorino,14.76,27.05,0,3.0,,wikipedia:2014 New York gubernatorial election@1382584556
+governor:OH:2014,2014,governor,OH,Ed FitzGerald,D,John Kasich,-31.67,-1.46,-1,-3.0,,wikipedia:2014 Ohio gubernatorial election@1382598499
+governor:OK:2014,2014,governor,OK,Joe Dorman,D,Mary Fallin,-15.29,-37.88,-1,-3.0,,wikipedia:2014 Oklahoma gubernatorial election@1382601679
+governor:OR:2014,2014,governor,OR,John Kitzhaber,D,Dennis Richardson,6.13,8.71,1,2.33,,wikipedia:2014 Oregon gubernatorial election@1382605239
+governor:PA:2014,2014,governor,PA,Tom Wolf,D,Tom Corbett,9.86,1.81,-1,2.33,,wikipedia:2014 Pennsylvania gubernatorial election@1382613130
+governor:RI:2014,2014,governor,RI,Gina Raimondo,D,Allan Fung,5.8,23.22,0,0.5,,wikipedia:2014 Rhode Island gubernatorial election@1382619102
+governor:SC:2014,2014,governor,SC,Vincent Sheheen,D,Nikki Haley,-14.88,-15.13,-1,-2.0,,wikipedia:2014 South Carolina gubernatorial election@1382624367
+governor:SD:2014,2014,governor,SD,Susan Wismer,D,Dennis Daugaard,-46.96,-20.88,-1,-3.0,,wikipedia:2014 South Dakota gubernatorial election@1382627173
+governor:TN:2014,2014,governor,TN,Charles Brown,D,Bill Haslam,-50.95,-24.24,-1,-3.0,,wikipedia:2014 Tennessee gubernatorial election@1382632391
+governor:TX:2014,2014,governor,TX,Wendy Davis,D,Greg Abbott,-20.75,-19.88,0,-2.67,,wikipedia:2014 Texas gubernatorial election@1382638613
+governor:VT:2014,2014,governor,VT,Peter Shumlin,D,Scott Milne,1.38,31.92,1,3.0,,wikipedia:2014 Vermont gubernatorial election@1382649815
+governor:WI:2014,2014,governor,WI,Mary Burke,D,Scott Walker,-5.74,3.82,-1,-0.5,,wikipedia:2014 Wisconsin gubernatorial election@1382674331
+governor:WY:2014,2014,governor,WY,Pete Gosar,D,Matt Mead,-37.09,-44.92,-1,-3.0,,wikipedia:2014 Wyoming gubernatorial election@1382678940
+senate:AL:2016,2016,senate,AL,Ron Crumpton,D,Richard Shelby,-28.14,-27.17,-1,-3.0,,wikipedia:2016 United States Senate election in Alabama@1382382344
+senate:AK:2016,2016,senate,AK,Joe Miller,L,Lisa Murkowski,-20.67,-21.41,-1,-2.67,,wikipedia:2016 United States Senate election in Alaska@1382518304
+senate:AZ:2016,2016,senate,AZ,Ann Kirkpatrick,D,John McCain,-13.72,-13.98,-1,-1.67,,wikipedia:2016 United States Senate election in Arizona@1382410298
+senate:AR:2016,2016,senate,AR,Conner Eldridge,D,John Boozman,-24.6,-28.22,-1,-3.0,,wikipedia:2016 United States Senate election in Arkansas@1382403798
+senate:CO:2016,2016,senate,CO,Michael Bennet,D,Darryl Glenn,6.01,1.5,1,2.67,,wikipedia:2016 United States Senate election in Colorado@1382462515
+senate:CT:2016,2016,senate,CT,Richard Blumenthal,D,Dan Carter,29.21,13.92,0,3.0,,wikipedia:2016 United States Senate election in Connecticut@1382469947
+senate:FL:2016,2016,senate,FL,Patrick Murphy,D,Marco Rubio,-7.96,-3.53,-1,-1.0,,wikipedia:2016 United States Senate election in Florida@1382480034
+senate:GA:2016,2016,senate,GA,Jim Barksdale,D,Johnny Isakson,-14.35,-12.15,-1,-2.67,,wikipedia:2016 United States Senate election in Georgia@1382486974
+senate:HI:2016,2016,senate,HI,Brian Schatz,D,John Carroll,53.59,39.15,1,3.0,senate:HI-special:2014,wikipedia:2016 United States Senate election in Hawaii@1381054537
+senate:ID:2016,2016,senate,ID,Jerry Sturgill,D,Mike Crapo,-40.92,-36.04,-1,-3.0,,wikipedia:2016 United States Senate election in Idaho@1382490143
+senate:IL:2016,2016,senate,IL,Tammy Duckworth,D,Mark Kirk,15.94,14.33,-1,1.33,,wikipedia:2016 United States Senate election in Illinois@1382498745
+senate:IN:2016,2016,senate,IN,Evan Bayh,D,Todd Young,-10.26,-12.44,0,-0.33,,wikipedia:2016 United States Senate election in Indiana@1382505583
+senate:IA:2016,2016,senate,IA,Patty Judge,D,Chuck Grassley,-25.52,1.96,-1,-2.67,,wikipedia:2016 United States Senate election in Iowa@1382510311
+senate:KS:2016,2016,senate,KS,Patrick Wiesner,D,Jerry Moran,-31.71,-25.38,-1,-3.0,,wikipedia:2016 United States Senate election in Kansas@1382513983
+senate:KY:2016,2016,senate,KY,Jim Gray,D,Rand Paul,-14.55,-26.33,-1,-3.0,,wikipedia:2016 United States Senate election in Kentucky@1382521004
+senate:MD:2016,2016,senate,MD,Chris Van Hollen,D,Kathy Szeliga,26.11,21.55,0,3.0,,wikipedia:2016 United States Senate election in Maryland@1382536562
+senate:MO:2016,2016,senate,MO,Jason Kander,D,Roy Blunt,-2.92,-12.1,-1,-0.33,,wikipedia:2016 United States Senate election in Missouri@1382558839
+senate:NV:2016,2016,senate,NV,Catherine Cortez Masto,D,Joe Heck,2.65,3.4,0,0.33,,wikipedia:2016 United States Senate election in Nevada@1382567024
+senate:NH:2016,2016,senate,NH,Maggie Hassan,D,Kelly Ayotte,0.14,1.78,-1,0.33,,wikipedia:2016 United States Senate election in New Hampshire@1382571836
+senate:NY:2016,2016,senate,NY,Chuck Schumer,D,Wendy Long,44.43,27.05,0,3.0,,wikipedia:2016 United States Senate election in New York@1382584694
+senate:NC:2016,2016,senate,NC,Deborah Ross,D,Richard Burr,-5.91,-6.37,-1,-0.33,,wikipedia:2016 United States Senate election in North Carolina@1382589995
+senate:ND:2016,2016,senate,ND,Eliot Glassheim,D,John Hoeven,-64.44,-22.27,-1,-3.0,,wikipedia:2016 United States Senate election in North Dakota@1382592536
+senate:OH:2016,2016,senate,OH,Ted Strickland,D,Rob Portman,-21.93,-1.46,-1,-2.0,,wikipedia:2016 United States Senate election in Ohio@1382598658
+senate:OK:2016,2016,senate,OK,Mike Workman,D,James Lankford,-46.75,-37.88,-1,-3.0,senate:OK-special:2014,wikipedia:2016 United States Senate election in Oklahoma@1382601785
+senate:OR:2016,2016,senate,OR,Ronald Wyden,D,Mark Callahan,25.85,8.71,1,3.0,,wikipedia:2016 United States Senate election in Oregon@1382605354
+senate:PA:2016,2016,senate,PA,Katie McGinty,D,Pat Toomey,-1.49,1.81,-1,0.33,,wikipedia:2016 United States Senate election in Pennsylvania@1382613294
+senate:SC:2016,2016,senate,SC,Thomas Dixon,D,Tim Scott,-24.25,-15.13,-1,-3.0,senate:SC-special:2014,wikipedia:2016 United States Senate election in South Carolina@1382624465
+senate:SD:2016,2016,senate,SD,Jay Williams,D,John Thune,-43.66,-20.88,-1,-3.0,,wikipedia:2016 United States Senate election in South Dakota@1382627240
+senate:UT:2016,2016,senate,UT,Misty Snow,D,Mike Lee,-43.16,-49.1,-1,-3.0,,wikipedia:2016 United States Senate election in Utah@1382643266
+senate:VT:2016,2016,senate,VT,Patrick Leahy,D,Scott Milne,29.95,31.92,1,3.0,,wikipedia:2016 United States Senate election in Vermont@1382649952
+senate:WA:2016,2016,senate,WA,Patty Murray,D,Chris Vance,18.03,10.92,1,3.0,,wikipedia:2016 United States Senate election in Washington@1382662601
+senate:WI:2016,2016,senate,WI,Russ Feingold,D,Ron Johnson,-3.47,3.82,-1,0.5,,wikipedia:2016 United States Senate election in Wisconsin@1382674477
+governor:DE:2016,2016,governor,DE,John Carney,D,Colin Bonini,19.64,15.59,0,3.0,,wikipedia:2016 Delaware gubernatorial election@1382475038
+governor:IN:2016,2016,governor,IN,John R. Gregg/Christina Hale,D,Eric Holcomb/Suzanne Crouch,-6.15,-12.44,0,0.17,,wikipedia:2016 Indiana gubernatorial election@1382505546
+governor:MO:2016,2016,governor,MO,Chris Koster,D,Eric Greitens,-5.76,-12.1,0,-0.33,,wikipedia:2016 Missouri gubernatorial election@1382558794
+governor:MT:2016,2016,governor,MT,Steve Bullock,D,Greg Gianforte,4.03,-16.04,1,1.0,,wikipedia:2016 Montana gubernatorial election@1382562105
+governor:NH:2016,2016,governor,NH,Colin Van Ostern,D,Chris Sununu,-2.38,1.78,0,0.33,,wikipedia:2016 New Hampshire gubernatorial election@1382571803
+governor:ND:2016,2016,governor,ND,Marvin Nelson,D,Doug Burgum,-59.56,-22.27,0,-3.0,,wikipedia:2016 North Dakota gubernatorial election@1382592516
+governor:UT:2016,2016,governor,UT,Mike Weinholtz,D,Gary Herbert,-39.8,-49.1,-1,-3.0,,wikipedia:2016 Utah gubernatorial election@1382643257
+governor:VT:2016,2016,governor,VT,Sue Minter,D,Phil Scott,-9.01,31.92,0,-0.5,,wikipedia:2016 Vermont gubernatorial election@1382649906
+governor:WA:2016,2016,governor,WA,Jay Inslee,D,Bill Bryant,8.78,10.92,1,3.0,,wikipedia:2016 Washington gubernatorial election@1382662486
+governor:WV:2016,2016,governor,WV,Jim Justice,D,Bill Cole,7.42,-28.75,0,0.5,,wikipedia:2016 West Virginia gubernatorial election@1382667404
+senate:AZ:2018,2018,senate,AZ,Kyrsten Sinema,D,Martha McSally,2.4,-7.89,0,0.5,,wikipedia:2018 United States Senate election in Arizona@1382397067
+senate:CT:2018,2018,senate,CT,Chris Murphy,D,Matthew Corey,20.41,12.35,0,3.0,,wikipedia:2018 United States Senate election in Connecticut@1382470101
+senate:DE:2018,2018,senate,DE,Tom Carper,D,Rob Arlett,22.64,10.97,1,3.0,,wikipedia:2018 United States Senate election in Delaware@1382475140
+senate:FL:2018,2018,senate,FL,Bill Nelson,D,Rick Scott,-0.12,-3.46,1,0.5,,wikipedia:2018 United States Senate election in Florida@1382480296
+senate:HI:2018,2018,senate,HI,Mazie Hirono,D,Ron Curtis,42.3,34.27,1,3.0,,wikipedia:2018 United States Senate election in Hawaii@1381054575
+senate:IN:2018,2018,senate,IN,Joe Donnelly,D,Mike Braun,-6.16,-20.52,1,-0.33,,wikipedia:2018 United States Senate election in Indiana@1382505628
+senate:ME:2018,2018,senate,ME,Angus King,IND,Eric Brakey,21.31,3.58,1,,,wikipedia:2018 United States Senate election in Maine@1382530753
+senate:MD:2018,2018,senate,MD,Ben Cardin,D,Tony Campbell,36.31,24.93,1,3.0,,wikipedia:2018 United States Senate election in Maryland@1382536648
+senate:MA:2018,2018,senate,MA,Elizabeth Warren,D,Geoff Diehl,25.04,25.12,1,3.0,,wikipedia:2018 United States Senate election in Massachusetts@1382543555
+senate:MI:2018,2018,senate,MI,Debbie Stabenow,D,John James,6.64,-0.52,1,2.67,,wikipedia:2018 United States Senate election in Michigan@1382547468
+senate:MN:2018,2018,senate,MN,Amy Klobuchar,D,Jim Newberger,24.96,0.47,1,3.0,,wikipedia:2018 United States Senate election in Minnesota@1382551834
+senate:MS:2018,2018,senate,MS,David Baria,D,Roger Wicker,-19.41,-19.28,-1,-3.0,,wikipedia:2018 United States Senate election in Mississippi@1382555219
+senate:MO:2018,2018,senate,MO,Claire McCaskill,D,Josh Hawley,-6.0,-19.87,1,-0.5,,wikipedia:2018 United States Senate election in Missouri@1382558905
+senate:MT:2018,2018,senate,MT,Jon Tester,D,Matt Rosendale,3.66,-22.93,1,0.5,,wikipedia:2018 United States Senate election in Montana@1382562192
+senate:NE:2018,2018,senate,NE,Jane Raybould,D,Deb Fischer,-19.8,-28.63,0,-3.0,,wikipedia:2018 United States Senate election in Nebraska@1382564703
+senate:NV:2018,2018,senate,NV,Jacky Rosen,D,Dean Heller,5.25,0.9,-1,0.5,,wikipedia:2018 United States Senate election in Nevada@1382567108
+senate:NJ:2018,2018,senate,NJ,Bob Menendez,D,Bob Hugin,11.54,12.65,1,1.33,,wikipedia:2018 United States Senate election in New Jersey@1382576452
+senate:NM:2018,2018,senate,NM,Martin Heinrich,D,Mick Rich,27.84,6.88,1,3.0,,wikipedia:2018 United States Senate election in New Mexico@1382578686
+senate:NY:2018,2018,senate,NY,Kirsten Gillibrand,D,Chele Chiavacci Farley,34.0,25.39,0,3.0,,wikipedia:2018 United States Senate election in New York@1383021845
+senate:ND:2018,2018,senate,ND,Heidi Heitkamp,D,Kevin Cramer,-10.91,-37.52,1,-1.0,,wikipedia:2018 United States Senate election in North Dakota@1382592579
+senate:OH:2018,2018,senate,OH,Sherrod Brown,D,Jim Renacci,6.81,-8.39,1,2.33,,wikipedia:2018 United States Senate election in Ohio@1382598843
+senate:PA:2018,2018,senate,PA,Bob Casey Jr.,D,Lou Barletta,13.35,-1.95,1,2.67,,wikipedia:2018 United States Senate election in Pennsylvania@1382613447
+senate:RI:2018,2018,senate,RI,Sheldon Whitehouse,D,Robert Flanders,23.16,16.73,1,3.0,,wikipedia:2018 United States Senate election in Rhode Island@1382619258
+senate:TN:2018,2018,senate,TN,Phil Bredesen,D,Marsha Blackburn,-10.94,-28.36,0,-0.67,,wikipedia:2018 United States Senate election in Tennessee@1382632578
+senate:TX:2018,2018,senate,TX,Beto O'Rourke,D,Ted Cruz,-2.59,-13.82,-1,-1.0,,wikipedia:2018 United States Senate election in Texas@1382639095
+senate:UT:2018,2018,senate,UT,Jenny Wilson,D,Mitt Romney,-33.88,-33.64,0,-3.0,,wikipedia:2018 United States Senate election in Utah@1382643378
+senate:VT:2018,2018,senate,VT,Bernie Sanders,IND,Lawrence Zupan,42.11,29.15,1,,,wikipedia:2018 United States Senate election in Vermont@1382650065
+senate:VA:2018,2018,senate,VA,Tim Kaine,D,Corey Stewart,16.32,2.47,1,3.0,,wikipedia:2018 United States Senate election in Virginia@1382657906
+senate:WA:2018,2018,senate,WA,Maria Cantwell,D,Susan Hutchison,16.87,14.25,1,3.0,,wikipedia:2018 United States Senate election in Washington@1382662684
+senate:WV:2018,2018,senate,WV,Joe Manchin,D,Patrick Morrisey,3.45,-42.83,1,0.83,,wikipedia:2018 United States Senate election in West Virginia@1382667571
+senate:WI:2018,2018,senate,WI,Tammy Baldwin,D,Leah Vukmir,10.84,-1.63,1,2.33,,wikipedia:2018 United States Senate election in Wisconsin@1382674729
+senate:WY:2018,2018,senate,WY,Gary Trauner,D,John Barrasso,-37.98,-51.89,-1,-3.0,,wikipedia:2018 United States Senate election in Wyoming@1382679128
+senate:MN-special:2018,2018,senate,MN,Tina Smith,D,Karin Housley,11.14,0.47,1,1.67,,wikipedia:2018 United States Senate special election in Minnesota@1382551843
+governor:AL:2018,2018,governor,AL,Walt Maddox,D,Kay Ivey,-19.1,-29.92,-1,-3.0,,wikipedia:2018 Alabama gubernatorial election@1382382479
+governor:AK:2018,2018,governor,AK,Mark Begich,D,Mike Dunleavy,-7.33,-18.98,0,-0.83,,wikipedia:2018 Alaska gubernatorial election@1382385815
+governor:AZ:2018,2018,governor,AZ,David Garcia,D,Doug Ducey,-14.47,-7.89,-1,-2.0,governor:AZ:2014,wikipedia:2018 Arizona gubernatorial election@1382396993
+governor:AR:2018,2018,governor,AR,Jared Henderson,D,Asa Hutchinson,-34.56,-30.25,-1,-3.0,governor:AR:2014,wikipedia:2018 Arkansas gubernatorial election@1382403874
+governor:CA:2018,2018,governor,CA,Gavin Newsom,D,John H. Cox,23.9,27.38,0,3.0,,wikipedia:2018 California gubernatorial election@1382412316
+governor:CO:2018,2018,governor,CO,Jared Polis,D,Walker Stapleton,11.03,2.65,0,1.0,,wikipedia:2018 Colorado gubernatorial election@1382462571
+governor:CT:2018,2018,governor,CT,Ned Lamont,D,Bob Stefanowski,3.3,12.35,0,0.67,,wikipedia:2018 Connecticut gubernatorial election@1382470051
+governor:FL:2018,2018,governor,FL,Andrew Gillum,D,Ron DeSantis,-0.4,-3.46,0,0.5,,wikipedia:2018 Florida gubernatorial election@1382480239
+governor:GA:2018,2018,governor,GA,Stacey Abrams,D,Brian Kemp,-1.4,-8.72,0,-0.17,,wikipedia:2018 Georgia gubernatorial election@1382487089
+governor:HI:2018,2018,governor,HI,David Ige,D,Andria Tupola,30.06,34.27,1,3.0,governor:HI:2014,wikipedia:2018 Hawaii gubernatorial election@1381054559
+governor:ID:2018,2018,governor,ID,Paulette Jordan,D,Brad Little,-22.03,-38.42,0,-3.0,,wikipedia:2018 Idaho gubernatorial election@1382490190
+governor:IL:2018,2018,governor,IL,JB Pritzker,D,Bruce Rauner,16.82,15.07,-1,2.0,governor:IL:2014,wikipedia:2018 Illinois gubernatorial election@1382498826
+governor:IA:2018,2018,governor,IA,Fred Hubbell,D,Kim Reynolds,-2.8,-8.86,-1,0.5,governor:IA:2014,wikipedia:2018 Iowa gubernatorial election@1382510345
+governor:KS:2018,2018,governor,KS,Laura Kelly,D,Kris Kobach,5.53,-24.97,0,0.33,,wikipedia:2018 Kansas gubernatorial election@1383022185
+governor:ME:2018,2018,governor,ME,Janet Mills,D,Shawn Moody,8.2,3.58,0,0.5,,wikipedia:2018 Maine gubernatorial election@1382530715
+governor:MD:2018,2018,governor,MD,Ben Jealous,D,Larry Hogan,-11.98,24.93,-1,-2.0,governor:MD:2014,wikipedia:2018 Maryland gubernatorial election@1382536623
+governor:MA:2018,2018,governor,MA,Jay Gonzalez,D,Charlie Baker,-33.58,25.12,-1,-3.0,governor:MA:2014,wikipedia:2018 Massachusetts gubernatorial election@1382740527
+governor:MI:2018,2018,governor,MI,Gretchen Whitmer,D,Bill Schuette,9.86,-0.52,0,1.33,,wikipedia:2018 Michigan gubernatorial election@1382547403
+governor:MN:2018,2018,governor,MN,Tim Walz,D,Jeff Johnson,11.86,0.47,0,1.67,,wikipedia:2018 Minnesota gubernatorial election@1382551824
+governor:NE:2018,2018,governor,NE,Bob Krist,D,Pete Ricketts,-18.0,-28.63,0,-3.0,,wikipedia:2018 Nebraska gubernatorial election@1382708474
+governor:NV:2018,2018,governor,NV,Steve Sisolak,D,Adam Laxalt,4.31,0.9,0,0.5,,wikipedia:2018 Nevada gubernatorial election@1382567070
+governor:NH:2018,2018,governor,NH,Molly Kelly,D,Chris Sununu,-7.15,-1.04,-1,-1.0,governor:NH:2016,wikipedia:2018 New Hampshire gubernatorial election@1382571877
+governor:NM:2018,2018,governor,NM,Michelle Lujan Grisham,D,Steve Pearce,14.4,6.88,0,1.0,,wikipedia:2018 New Mexico gubernatorial election@1382578674
+governor:NY:2018,2018,governor,NY,Andrew Cuomo,D,Marc Molinaro,24.44,25.39,0,3.0,,wikipedia:2018 New York gubernatorial election@1382584835
+governor:OH:2018,2018,governor,OH,Richard Cordray,D,Mike DeWine,-3.85,-8.39,0,0.33,,wikipedia:2018 Ohio gubernatorial election@1382598761
+governor:OK:2018,2018,governor,OK,Drew Edmondson,D,Kevin Stitt,-12.54,-40.09,0,-0.67,,wikipedia:2018 Oklahoma gubernatorial election@1382601825
+governor:OR:2018,2018,governor,OR,Kate Brown,D,Knute Buehler,6.83,9.62,1,0.5,governor:OR-special:2016,wikipedia:2018 Oregon gubernatorial election@1382605402
+governor:PA:2018,2018,governor,PA,Tom Wolf,D,Scott Wagner,17.34,-1.95,1,2.33,governor:PA:2014,wikipedia:2018 Pennsylvania gubernatorial election@1382613389
+governor:RI:2018,2018,governor,RI,Gina Raimondo,D,Allan Fung,17.21,16.73,1,1.33,governor:RI:2014,wikipedia:2018 Rhode Island gubernatorial election@1382619240
+governor:SC:2018,2018,governor,SC,James Smith,D,Henry McMaster,-8.04,-16.59,-1,-2.67,,wikipedia:2018 South Carolina gubernatorial election@1382624543
+governor:SD:2018,2018,governor,SD,Billie Sutton,D,Kristi Noem,-3.43,-31.32,0,-0.5,,wikipedia:2018 South Dakota gubernatorial election@1382627297
+governor:TN:2018,2018,governor,TN,Karl Dean,D,Bill Lee,-21.41,-28.36,0,-2.67,,wikipedia:2018 Tennessee gubernatorial election@1382632538
+governor:TX:2018,2018,governor,TX,Lupe Valdez,D,Greg Abbott,-13.53,-13.82,-1,-3.0,governor:TX:2014,wikipedia:2018 Texas gubernatorial election@1382639025
+governor:VT:2018,2018,governor,VT,Christine Hallquist,D,Phil Scott,-15.64,29.15,-1,-3.0,governor:VT:2016,wikipedia:2018 Vermont gubernatorial election@1382650074
+governor:WI:2018,2018,governor,WI,Tony Evers,D,Scott Walker,1.12,-1.63,-1,0.33,governor:WI:2014,wikipedia:2018 Wisconsin gubernatorial election@1382674629
+governor:WY:2018,2018,governor,WY,Mary Throne,D,Mark Gordon,-41.82,-51.89,0,-3.0,,wikipedia:2018 Wyoming gubernatorial election@1382679067
+senate:AL:2020,2020,senate,AL,Doug Jones,D,Tommy Tuberville,-20.39,-29.92,1,-1.33,,wikipedia:2020 United States Senate election in Alabama@1382382654
+senate:AK:2020,2020,senate,AK,Al Gross,IND,Dan Sullivan,-13.36,-18.98,-1,-1.0,senate:AK:2014,wikipedia:2020 United States Senate election in Alaska@1382385905
+senate:AR:2020,2020,senate,AR,Ricky Dale Harrington Jr.,L,Tom Cotton,-33.06,-30.25,-1,-3.0,senate:AR:2014,wikipedia:2020 United States Senate election in Arkansas@1382404022
+senate:CO:2020,2020,senate,CO,John Hickenlooper,D,Cory Gardner,9.54,2.65,-1,1.33,senate:CO:2014,wikipedia:2020 United States Senate election in Colorado@1382462776
+senate:DE:2020,2020,senate,DE,Chris Coons,D,Lauren Witzke,22.13,10.97,1,3.0,senate:DE:2014,wikipedia:2020 United States Senate election in Delaware@1382475227
+senate:GA:2020,2020,senate,GA,Jon Ossoff,D,David Perdue,-1.82,-8.72,-1,0.0,senate:GA:2014,wikipedia:2020–21 United States Senate election in Georgia@1382487330
+senate:ID:2020,2020,senate,ID,Paulette Jordan,D,Jim Risch,-30.64,-38.42,-1,-3.0,senate:ID:2014,wikipedia:2020 United States Senate election in Idaho@1382490307
+senate:IL:2020,2020,senate,IL,Dick Durbin,D,Mark Curran,17.13,15.07,1,3.0,senate:IL:2014,wikipedia:2020 United States Senate election in Illinois@1382499113
+senate:IA:2020,2020,senate,IA,Theresa Greenfield,D,Joni Ernst,-6.8,-8.86,-1,-0.33,senate:IA:2014,wikipedia:2020 United States Senate election in Iowa@1382532162
+senate:KS:2020,2020,senate,KS,Barbara Bollier,D,Roger Marshall,-12.04,-24.97,0,-0.83,,wikipedia:2020 United States Senate election in Kansas@1382514177
+senate:KY:2020,2020,senate,KY,Amy McGrath,D,Mitch McConnell,-20.35,-32.03,-1,-2.33,senate:KY:2014,wikipedia:2020 United States Senate election in Kentucky@1382521270
+senate:ME:2020,2020,senate,ME,Sara Gideon,D,Susan Collins,-9.21,3.58,-1,0.5,senate:ME:2014,wikipedia:2020 United States Senate election in Maine@1382530857
+senate:MA:2020,2020,senate,MA,Ed Markey,D,Kevin O'Connor,33.38,25.12,1,3.0,senate:MA:2014,wikipedia:2020 United States Senate election in Massachusetts@1382543647
+senate:MI:2020,2020,senate,MI,Gary Peters,D,John James,1.72,-0.52,1,1.0,senate:MI:2014,wikipedia:2020 United States Senate election in Michigan@1382547572
+senate:MN:2020,2020,senate,MN,Tina Smith,D,Jason Lewis,5.68,0.47,1,2.67,senate:MN-special:2018,wikipedia:2020 United States Senate election in Minnesota@1382551954
+senate:MS:2020,2020,senate,MS,Mike Espy,D,Cindy Hyde-Smith,-10.16,-19.28,-1,-2.33,,wikipedia:2020 United States Senate election in Mississippi@1382555281
+senate:MT:2020,2020,senate,MT,Steve Bullock,D,Steve Daines,-10.02,-22.93,-1,,senate:MT:2014,wikipedia:2020 United States Senate election in Montana@1382562252
+senate:NE:2020,2020,senate,NE,Chris Janicek,D,Ben Sasse,-43.95,-28.63,0,-3.0,,wikipedia:2020 United States Senate election in Nebraska@1382564761
+senate:NH:2020,2020,senate,NH,Jeanne Shaheen,D,"Bryant ""Corky"" Messner",16.03,-1.04,1,2.67,senate:NH:2014,wikipedia:2020 United States Senate election in New Hampshire@1382571998
+senate:NJ:2020,2020,senate,NJ,Cory Booker,D,Rikin Mehta,16.62,12.65,1,3.0,senate:NJ:2014,wikipedia:2020 United States Senate election in New Jersey@1382576529
+senate:NM:2020,2020,senate,NM,Ben Ray Luján,D,Mark Ronchetti,6.27,6.88,0,2.67,,wikipedia:2020 United States Senate election in New Mexico@1382578748
+senate:NC:2020,2020,senate,NC,Cal Cunningham,D,Thom Tillis,-1.83,-6.12,-1,0.5,senate:NC:2014,wikipedia:2020 United States Senate election in North Carolina@1382826488
+senate:OK:2020,2020,senate,OK,Abby Broyles,D,Jim Inhofe,-31.53,-40.09,-1,-3.0,senate:OK:2014,wikipedia:2020 United States Senate election in Oklahoma@1382601996
+senate:OR:2020,2020,senate,OR,Jeff Merkley,D,Jo Rae Perkins,18.27,9.62,1,3.0,senate:OR:2014,wikipedia:2020 United States Senate election in Oregon@1382605553
+senate:RI:2020,2020,senate,RI,Jack Reed,D,Allen Waters,33.18,16.73,1,3.0,senate:RI:2014,wikipedia:2020 United States Senate election in Rhode Island@1382619348
+senate:SC:2020,2020,senate,SC,Jaime Harrison,D,Lindsey Graham,-10.42,-16.59,-1,-0.5,senate:SC:2014,wikipedia:2020 United States Senate election in South Carolina@1382624650
+senate:SD:2020,2020,senate,SD,Daniel Ahlers,D,Mike Rounds,-31.47,-31.32,-1,-3.0,senate:SD:2014,wikipedia:2020 United States Senate election in South Dakota@1382627410
+senate:TN:2020,2020,senate,TN,Marquita Bradshaw,D,Bill Hagerty,-27.77,-28.36,0,-3.0,,wikipedia:2020 United States Senate election in Tennessee@1382632716
+senate:TX:2020,2020,senate,TX,MJ Hegar,D,John Cornyn,-9.89,-13.82,-1,-1.0,senate:TX:2014,wikipedia:2020 United States Senate election in Texas@1382639321
+senate:VA:2020,2020,senate,VA,Mark Warner,D,Daniel Gade,12.1,2.47,1,3.0,senate:VA:2014,wikipedia:2020 United States Senate election in Virginia@1382658112
+senate:WV:2020,2020,senate,WV,Paula Jean Swearengin,D,Shelley Moore Capito,-44.49,-42.83,-1,-3.0,senate:WV:2014,wikipedia:2020 United States Senate election in West Virginia@1382667724
+senate:WY:2020,2020,senate,WY,Merav Ben-David,D,Cynthia Lummis,-46.27,-51.89,0,-3.0,,wikipedia:2020 United States Senate election in Wyoming@1382679224
+senate:AZ-special:2020,2020,senate,AZ,Mark Kelly,D,Martha McSally,2.35,-7.89,-1,0.83,senate:AZ:2018,wikipedia:2020 United States Senate special election in Arizona@1382397268
+governor:DE:2020,2020,governor,DE,John Carney,D,Julianne Murray,21.23,10.97,1,3.0,governor:DE:2016,wikipedia:2020 Delaware gubernatorial election@1382475167
+governor:IN:2020,2020,governor,IN,Woody Myers,D,Eric Holcomb,-27.61,-20.52,-1,-3.0,,wikipedia:2020 Indiana gubernatorial election@1382505733
+governor:MO:2020,2020,governor,MO,Nicole Galloway,D,Mike Parson,-16.78,-19.87,-1,-1.0,,wikipedia:2020 Missouri gubernatorial election@1382558960
+governor:MT:2020,2020,governor,MT,Mike Cooney,D,Greg Gianforte,-13.41,-22.93,0,-0.33,,wikipedia:2020 Montana gubernatorial election@1382562222
+governor:NH:2020,2020,governor,NH,Dan Feltes,D,Chris Sununu,-32.25,-1.04,-1,-2.33,governor:NH:2018,wikipedia:2020 New Hampshire gubernatorial election@1382571956
+governor:NC:2020,2020,governor,NC,Roy Cooper,D,Dan Forest,4.58,-6.12,1,1.67,,wikipedia:2020 North Carolina gubernatorial election@1382590176
+governor:ND:2020,2020,governor,ND,Shelley Lenz,D,Doug Burgum,-44.35,-37.52,-1,-3.0,governor:ND:2016,wikipedia:2020 North Dakota gubernatorial election@1382592605
+governor:UT:2020,2020,governor,UT,Christopher Peterson,D,Spencer Cox,-34.96,-33.64,0,-3.0,,wikipedia:2020 Utah gubernatorial election@1382643491
+governor:VT:2020,2020,governor,VT,David Zuckerman,PROGRESSIVE,Phil Scott,-42.92,29.15,-1,-3.0,governor:VT:2018,wikipedia:2020 Vermont gubernatorial election@1382650136
+governor:WA:2020,2020,governor,WA,Jay Inslee,D,Loren Culp,13.48,14.25,1,3.0,governor:WA:2016,wikipedia:2020 Washington gubernatorial election@1382662797
+governor:WV:2020,2020,governor,WV,Ben Salango,D,Jim Justice,-35.5,-42.83,-1,-2.67,,wikipedia:2020 West Virginia gubernatorial election@1382667636
+senate:AL:2022,2022,senate,AL,Will Boyd,D,Katie Britt,-36.65,-30.54,0,-3.0,,wikipedia:2022 United States Senate election in Alabama@1382382881
+senate:AZ:2022,2022,senate,AZ,Mark Kelly,D,Blake Masters,4.99,-4.69,1,0.5,senate:AZ-special:2020,wikipedia:2022 United States Senate election in Arizona@1382926135
+senate:AR:2022,2022,senate,AR,Natalie James,D,John Boozman,-35.78,-32.44,-1,-3.0,senate:AR:2016,wikipedia:2022 United States Senate election in Arkansas@1382404172
+senate:CO:2022,2022,senate,CO,Michael Bennet,D,Joe O'Dea,15.05,7.77,1,1.67,senate:CO:2016,wikipedia:2022 United States Senate election in Colorado@1382462892
+senate:CT:2022,2022,senate,CT,Richard Blumenthal,D,Leora Levy,14.92,14.88,0,3.0,,wikipedia:2022 United States Senate election in Connecticut@1383127738
+senate:FL:2022,2022,senate,FL,Val Demings,D,Marco Rubio,-16.59,-6.83,-1,-2.0,senate:FL:2016,wikipedia:2022 United States Senate election in Florida@1382480805
+senate:GA:2022,2022,senate,GA,Raphael Warnock,D,Herschel Walker,0.98,-5.13,1,-0.33,,wikipedia:2022 United States Senate election in Georgia@1382487439
+senate:HI:2022,2022,senate,HI,Brian Schatz,D,Bob McDermott,46.45,27.29,1,3.0,senate:HI:2016,wikipedia:2022 United States Senate election in Hawaii@1381054657
+senate:ID:2022,2022,senate,ID,David Roth,D,Mike Crapo,-35.72,-36.95,-1,-3.0,senate:ID:2016,wikipedia:2022 United States Senate election in Idaho@1382490399
+senate:IL:2022,2022,senate,IL,Tammy Duckworth,D,Kathy Salvi,15.58,13.52,1,3.0,senate:IL:2016,wikipedia:2022 United States Senate election in Illinois@1383129896
+senate:IN:2022,2022,senate,IN,Thomas McDermott Jr.,D,Todd Young,-21.5,-21.33,-1,-3.0,senate:IN:2016,wikipedia:2022 United States Senate election in Indiana@1382505872
+senate:IA:2022,2022,senate,IA,Michael Franken,D,Chuck Grassley,-12.2,-12.79,-1,-3.0,senate:IA:2016,wikipedia:2022 United States Senate election in Iowa@1382510594
+senate:KS:2022,2022,senate,KS,Mark Holland,D,Jerry Moran,-23.66,-20.78,-1,-3.0,senate:KS:2016,wikipedia:2022 United States Senate election in Kansas@1382514270
+senate:KY:2022,2022,senate,KY,Charles Booker,D,Rand Paul,-23.62,-31.62,-1,-3.0,senate:KY:2016,wikipedia:2022 United States Senate election in Kentucky@1382521366
+senate:MD:2022,2022,senate,MD,Chris Van Hollen,D,Chris Chaffee,31.74,28.57,1,3.0,senate:MD:2016,wikipedia:2022 United States Senate election in Maryland@1382536831
+senate:MO:2022,2022,senate,MO,Trudy Busch Valentine,D,Eric Schmitt,-13.58,-20.65,0,-3.0,,wikipedia:2022 United States Senate election in Missouri@1383128904
+senate:NV:2022,2022,senate,NV,Catherine Cortez Masto,D,Adam Laxalt,0.8,-1.5,1,0.33,senate:NV:2016,wikipedia:2022 United States Senate election in Nevada@1382567251
+senate:NH:2022,2022,senate,NH,Maggie Hassan,D,Don Bolduc,9.35,1.74,1,0.83,senate:NH:2016,wikipedia:2022 United States Senate election in New Hampshire@1382572079
+senate:NY:2022,2022,senate,NY,Chuck Schumer,D,Joe Pinion,14.08,20.3,0,3.0,,wikipedia:2022 United States Senate election in New York@1382929022
+senate:NC:2022,2022,senate,NC,Cheri Beasley,D,Ted Budd,-3.3,-5.96,0,-0.83,,wikipedia:2022 United States Senate election in North Carolina@1382840368
+senate:ND:2022,2022,senate,ND,Katrina Christiansen,D,John Hoeven,-38.61,-39.71,-1,-3.0,senate:ND:2016,wikipedia:2022 United States Senate election in North Dakota@1382592696
+senate:OH:2022,2022,senate,OH,Tim Ryan,D,JD Vance,-6.11,-12.23,0,-1.0,,wikipedia:2022 United States Senate election in Ohio@1382599141
+senate:OK:2022,2022,senate,OK,Madison Horn,D,James Lankford,-33.41,-39.05,-1,-3.0,senate:OK:2016,wikipedia:2022 United States Senate election in Oklahoma@1382602126
+senate:OR:2022,2022,senate,OR,Ron Wyden,D,Jo Rae Perkins,15.41,11.56,1,3.0,senate:OR:2016,wikipedia:2022 United States Senate election in Oregon@1382605642
+senate:PA:2022,2022,senate,PA,John Fetterman,D,Mehmet Oz,5.04,-3.29,0,-0.33,,wikipedia:2022 United States Senate election in Pennsylvania@1383006396
+senate:SC:2022,2022,senate,SC,Krystle Matthews,D,Tim Scott,-25.9,-16.6,-1,-3.0,senate:SC:2016,wikipedia:2022 United States Senate election in South Carolina@1382624743
+senate:SD:2022,2022,senate,SD,Brian Bengs,D,John Thune,-45.39,-32.12,-1,-3.0,senate:SD:2016,wikipedia:2022 United States Senate election in South Dakota@1382627537
+senate:UT:2022,2022,senate,UT,Evan McMullin,IND,Mike Lee,-10.85,-26.22,-1,-2.0,senate:UT:2016,wikipedia:2022 United States Senate election in Utah@1382643645
+senate:VT:2022,2022,senate,VT,Peter Welch,D,Gerald Malloy,41.91,31.06,0,3.0,,wikipedia:2022 United States Senate election in Vermont@1382650356
+senate:WA:2022,2022,senate,WA,Patty Murray,D,Tiffany Smiley,14.55,15.3,1,2.0,senate:WA:2016,wikipedia:2022 United States Senate election in Washington@1382891519
+senate:WI:2022,2022,senate,WI,Mandela Barnes,D,Ron Johnson,-1.01,-3.71,-1,-0.83,senate:WI:2016,wikipedia:2022 United States Senate election in Wisconsin@1382675159
+senate:OK-special:2022,2022,senate,OK,Kendra Horn,D,Markwayne Mullin,-27.35,-39.05,0,-3.0,,wikipedia:2022 United States Senate special election in Oklahoma@1382602138
+governor:AL:2022,2022,governor,AL,Yolanda Rochelle Flowers,D,Kay Ivey,-39.27,-30.54,-1,-3.0,governor:AL:2018,wikipedia:2022 Alabama gubernatorial election@1382382819
+governor:AK:2022,2022,governor,AK,Les Gara,D,Mike Dunleavy,-35.01,-16.07,-1,-2.0,governor:AK:2018,wikipedia:2022 Alaska gubernatorial election@1382385963
+governor:AZ:2022,2022,governor,AZ,Katie Hobbs,D,Kari Lake,0.67,-4.69,0,-0.33,,wikipedia:2022 Arizona gubernatorial election@1382397328
+governor:AR:2022,2022,governor,AR,Chris Jones,D,Sarah Huckabee Sanders,-28.29,-32.44,0,-3.0,,wikipedia:2022 Arkansas gubernatorial election@1382404085
+governor:CA:2022,2022,governor,CA,Gavin Newsom,D,Brian Dahle,18.36,26.44,1,3.0,governor:CA:2018,wikipedia:2022 California gubernatorial election@1382413055
+governor:CO:2022,2022,governor,CO,Jared Polis,D,Heidi Ganahl,19.8,7.77,1,3.0,governor:CO:2018,wikipedia:2022 Colorado gubernatorial election@1382462825
+governor:CT:2022,2022,governor,CT,Ned Lamont,D,Bob Stefanowski,13.05,14.88,0,2.67,,wikipedia:2022 Connecticut gubernatorial election@1382470298
+governor:FL:2022,2022,governor,FL,Charlie Crist,D,Ron DeSantis,-19.53,-6.83,-1,-2.33,governor:FL:2018,wikipedia:2022 Florida gubernatorial election@1382999505
+governor:GA:2022,2022,governor,GA,Stacey Abrams,D,Brian Kemp,-7.59,-5.13,-1,-1.33,governor:GA:2018,wikipedia:2022 Georgia gubernatorial election@1382487372
+governor:HI:2022,2022,governor,HI,Josh Green,D,Duke Aiona,26.32,27.29,0,3.0,,wikipedia:2022 Hawaii gubernatorial election@1381054637
+governor:ID:2022,2022,governor,ID,Stephen Heidt,D,Brad Little,-49.8,-36.95,-1,-3.0,governor:ID:2018,wikipedia:2022 Idaho gubernatorial election@1382490350
+governor:IL:2022,2022,governor,IL,JB Pritzker,D,Darren Bailey,12.89,13.52,1,3.0,governor:IL:2018,wikipedia:2022 Illinois gubernatorial election@1382499183
+governor:IA:2022,2022,governor,IA,Deidre DeJear,D,Kim Reynolds,-18.98,-12.79,-1,-3.0,governor:IA:2018,wikipedia:2022 Iowa gubernatorial election@1382510530
+governor:KS:2022,2022,governor,KS,Laura Kelly,D,Derek Schmidt,2.28,-20.78,1,-0.33,governor:KS:2018,wikipedia:2022 Kansas gubernatorial election@1382514242
+governor:ME:2022,2022,governor,ME,Janet Mills,D,Paul LePage,13.49,3.82,1,1.0,governor:ME:2018,wikipedia:2022 Maine gubernatorial election@1382530895
+governor:MD:2022,2022,governor,MD,Wes Moore,D,Dan Cox,33.54,28.57,0,3.0,,wikipedia:2022 Maryland gubernatorial election@1382536780
+governor:MA:2022,2022,governor,MA,Maura Healey,D,Geoff Diehl,29.67,29.02,0,3.0,,wikipedia:2022 Massachusetts gubernatorial election@1382543722
+governor:MI:2022,2022,governor,MI,Gretchen Whitmer,D,Tudor Dixon,10.7,-1.92,1,0.83,governor:MI:2018,wikipedia:2022 Michigan gubernatorial election@1382547632
+governor:MN:2022,2022,governor,MN,Tim Walz,D,Scott Jensen,7.91,1.89,1,1.67,governor:MN:2018,wikipedia:2022 Minnesota gubernatorial election@1382552023
+governor:NE:2022,2022,governor,NE,Carol Blood,D,Jim Pillen,-24.41,-25.43,0,-3.0,,wikipedia:2022 Nebraska gubernatorial election@1382564812
+governor:NV:2022,2022,governor,NV,Steve Sisolak,D,Joe Lombardo,-1.57,-1.5,1,-0.33,governor:NV:2018,wikipedia:2022 Nevada gubernatorial election@1382567197
+governor:NH:2022,2022,governor,NH,Tom Sherman,D,Chris Sununu,-15.76,1.74,-1,-3.0,governor:NH:2020,wikipedia:2022 New Hampshire gubernatorial election@1382572029
+governor:NM:2022,2022,governor,NM,Michelle Lujan Grisham,D,Mark Ronchetti,6.54,6.62,1,0.83,governor:NM:2018,wikipedia:2022 New Mexico gubernatorial election@1382578805
+governor:NY:2022,2022,governor,NY,Kathy Hochul,D,Lee Zeldin,6.4,20.3,0,2.0,,wikipedia:2022 New York gubernatorial election@1382585251
+governor:OH:2022,2022,governor,OH,Nan Whaley,D,Mike DeWine,-25.08,-12.23,-1,-3.0,governor:OH:2018,wikipedia:2022 Ohio gubernatorial election@1382599078
+governor:OK:2022,2022,governor,OK,Joy Hofmeister,D,Kevin Stitt,-14.05,-39.05,-1,-2.0,governor:OK:2018,wikipedia:2022 Oklahoma gubernatorial election@1382602055
+governor:OR:2022,2022,governor,OR,Tina Kotek,D,Christine Drazan,3.78,11.56,0,0.33,,wikipedia:2022 Oregon gubernatorial election@1382605578
+governor:PA:2022,2022,governor,PA,Josh Shapiro,D,Doug Mastriano,15.04,-3.29,0,1.67,,wikipedia:2022 Pennsylvania gubernatorial election@1383006299
+governor:RI:2022,2022,governor,RI,Dan McKee,D,Ashley Kalus,19.69,16.07,1,2.67,,wikipedia:2022 Rhode Island gubernatorial election@1382619397
+governor:SC:2022,2022,governor,SC,Joe Cunningham,D,Henry McMaster,-17.6,-16.6,-1,-3.0,governor:SC:2018,wikipedia:2022 South Carolina gubernatorial election@1382624701
+governor:SD:2022,2022,governor,SD,Jamie Smith,D,Kristi Noem,-27.6,-32.12,-1,-3.0,governor:SD:2018,wikipedia:2022 South Dakota gubernatorial election@1382627470
+governor:TN:2022,2022,governor,TN,Jason Martin,D,Bill Lee,-32.7,-28.54,-1,-3.0,governor:TN:2018,wikipedia:2022 Tennessee gubernatorial election@1382632744
+governor:TX:2022,2022,governor,TX,Beto O'Rourke,D,Greg Abbott,-11.04,-10.59,-1,-2.33,governor:TX:2018,wikipedia:2022 Texas gubernatorial election@1382639540
+governor:VT:2022,2022,governor,VT,Brenda Siegel,D,Phil Scott,-49.52,31.06,-1,-3.0,governor:VT:2020,wikipedia:2022 Vermont gubernatorial election@1382650281
+governor:WI:2022,2022,governor,WI,Tony Evers,D,Tim Michels,3.43,-3.71,1,-0.33,governor:WI:2018,wikipedia:2022 Wisconsin gubernatorial election@1382675047
+governor:WY:2022,2022,governor,WY,Theresa Livingston,D,Mark Gordon,-64.81,-50.56,-1,-3.0,governor:WY:2018,wikipedia:2022 Wyoming gubernatorial election@1382679271
+senate:AZ:2024,2024,senate,AZ,Ruben Gallego,D,Kari Lake,2.46,-4.69,0,1.0,,wikipedia:2024 United States Senate election in Arizona@1382397629
+senate:CT:2024,2024,senate,CT,Chris Murphy,D,Matthew Corey,19.2,14.88,0,3.0,,wikipedia:2024 United States Senate election in Connecticut@1382470573
+senate:DE:2024,2024,senate,DE,Lisa Blunt Rochester,D,Eric Hansen,17.78,13.46,0,3.0,,wikipedia:2024 United States Senate election in Delaware@1382475355
+senate:FL:2024,2024,senate,FL,Debbie Mucarsel-Powell,D,Rick Scott,-12.99,-6.83,-1,-2.0,senate:FL:2018,wikipedia:2024 United States Senate election in Florida@1382480990
+senate:HI:2024,2024,senate,HI,Mazie Hirono,D,Bob McDermott,33.89,27.29,1,3.0,senate:HI:2018,wikipedia:2024 United States Senate election in Hawaii@1381463766
+senate:IN:2024,2024,senate,IN,Valerie McCray,D,Jim Banks,-20.4,-21.33,0,-3.0,,wikipedia:2024 United States Senate election in Indiana@1382506009
+senate:ME:2024,2024,senate,ME,Angus King,IND,Demi Kouzounas,20.09,3.82,1,,senate:ME:2018,wikipedia:2024 United States Senate election in Maine@1382531026
+senate:MD:2024,2024,senate,MD,Angela Alsobrooks,D,Larry Hogan,12.11,28.57,0,2.0,,wikipedia:2024 United States Senate election in Maryland@1382536909
+senate:MA:2024,2024,senate,MA,Elizabeth Warren,D,John Deaton,19.85,29.02,1,3.0,senate:MA:2018,wikipedia:2024 United States Senate election in Massachusetts@1382543843
+senate:MI:2024,2024,senate,MI,Elissa Slotkin,D,Mike Rogers,0.35,-1.92,0,0.5,,wikipedia:2024 United States Senate election in Michigan@1382547781
+senate:MN:2024,2024,senate,MN,Amy Klobuchar,D,Royce White,16.24,1.89,1,3.0,senate:MN:2018,wikipedia:2024 United States Senate election in Minnesota@1383075750
+senate:MS:2024,2024,senate,MS,Ty Pinkins,D,Roger Wicker,-25.62,-21.11,-1,-3.0,senate:MS:2018,wikipedia:2024 United States Senate election in Mississippi@1382555351
+senate:MO:2024,2024,senate,MO,Lucas Kunce,D,Josh Hawley,-14.1,-20.65,-1,-3.0,senate:MO:2018,wikipedia:2024 United States Senate election in Missouri@1382559209
+senate:MT:2024,2024,senate,MT,Jon Tester,D,Tim Sheehy,-7.28,-22.13,1,-0.83,senate:MT:2018,wikipedia:2024 United States Senate election in Montana@1382562372
+senate:NE:2024,2024,senate,NE,Dan Osborn,IND,Deb Fischer,-6.69,-25.43,-1,-1.0,senate:NE:2018,wikipedia:2024 United States Senate election in Nebraska@1382564902
+senate:NV:2024,2024,senate,NV,Jacky Rosen,D,Sam Brown,1.75,-1.5,1,1.0,senate:NV:2018,wikipedia:2024 United States Senate election in Nevada@1382567308
+senate:NJ:2024,2024,senate,NJ,Andy Kim,D,Curtis Bashaw,9.86,11.77,0,3.0,,wikipedia:2024 United States Senate election in New Jersey@1382576689
+senate:NM:2024,2024,senate,NM,Martin Heinrich,D,Nella Domenici,10.11,6.62,1,3.0,senate:NM:2018,wikipedia:2024 United States Senate election in New Mexico@1382578883
+senate:NY:2024,2024,senate,NY,Kirsten Gillibrand,D,Mike Sapraicone,18.41,20.3,0,3.0,,wikipedia:2024 United States Senate election in New York@1382585490
+senate:ND:2024,2024,senate,ND,Katrina Christiansen,D,Kevin Cramer,-33.03,-39.71,-1,-3.0,senate:ND:2018,wikipedia:2024 United States Senate election in North Dakota@1382592773
+senate:OH:2024,2024,senate,OH,Sherrod Brown,D,Bernie Moreno,-3.75,-12.23,1,-0.33,senate:OH:2018,wikipedia:2024 United States Senate election in Ohio@1383113423
+senate:PA:2024,2024,senate,PA,Bob Casey Jr.,D,Dave McCormick,-0.22,-3.29,1,0.5,senate:PA:2018,wikipedia:2024 United States Senate election in Pennsylvania@1382613959
+senate:RI:2024,2024,senate,RI,Sheldon Whitehouse,D,Patricia Morgan,20.1,16.07,1,3.0,senate:RI:2018,wikipedia:2024 United States Senate election in Rhode Island@1382619556
+senate:TN:2024,2024,senate,TN,Gloria Johnson,D,Marsha Blackburn,-30.25,-28.54,-1,-3.0,senate:TN:2018,wikipedia:2024 United States Senate election in Tennessee@1382632933
+senate:TX:2024,2024,senate,TX,Colin Allred,D,Ted Cruz,-8.71,-10.59,-1,-0.83,senate:TX:2018,wikipedia:2024 United States Senate election in Texas@1382640033
+senate:UT:2024,2024,senate,UT,Caroline Gleich,D,John Curtis,-32.64,-26.22,0,-3.0,,wikipedia:2024 United States Senate election in Utah@1382643809
+senate:VT:2024,2024,senate,VT,Bernie Sanders,IND,Gerald Malloy,32.64,31.06,1,,senate:VT:2018,wikipedia:2024 United States Senate election in Vermont@1382650472
+senate:VA:2024,2024,senate,VA,Tim Kaine,D,Hung Cao,8.95,5.16,1,3.0,senate:VA:2018,wikipedia:2024 United States Senate election in Virginia@1382658432
+senate:WA:2024,2024,senate,WA,Maria Cantwell,D,Raul Garcia,18.5,15.3,1,3.0,senate:WA:2018,wikipedia:2024 United States Senate election in Washington@1382725359
+senate:WV:2024,2024,senate,WV,Glenn Elliott,D,Jim Justice,-42.48,-44.76,0,-3.0,,wikipedia:2024 United States Senate election in West Virginia@1382667909
+senate:WI:2024,2024,senate,WI,Tammy Baldwin,D,Eric Hovde,0.87,-3.71,1,0.5,senate:WI:2018,wikipedia:2024 United States Senate election in Wisconsin@1382675420
+senate:WY:2024,2024,senate,WY,Scott Morrow,D,John Barrasso,-51.38,-50.56,-1,-3.0,senate:WY:2018,wikipedia:2024 United States Senate election in Wyoming@1382679421
+senate:NE-special:2024,2024,senate,NE,Preston Love Jr.,D,Pete Ricketts,-25.16,-25.43,0,-3.0,,wikipedia:2024 United States Senate special election in Nebraska@1382564906
+governor:DE:2024,2024,governor,DE,Matt Meyer,D,Mike Ramone,12.14,13.46,0,3.0,,wikipedia:2024 Delaware gubernatorial election@1382475327
+governor:IN:2024,2024,governor,IN,Jennifer McCormick,D,Mike Braun,-13.9,-21.33,0,-2.0,,wikipedia:2024 Indiana gubernatorial election@1382505961
+governor:MO:2024,2024,governor,MO,Crystal Quade,D,Mike Kehoe,-20.87,-20.65,0,-3.0,,wikipedia:2024 Missouri gubernatorial election@1382559161
+governor:MT:2024,2024,governor,MT,Ryan Busse,D,Greg Gianforte,-20.76,-22.13,-1,-3.0,governor:MT:2020,wikipedia:2024 Montana gubernatorial election@1382562336
+governor:NH:2024,2024,governor,NH,Joyce Craig,D,Kelly Ayotte,-9.54,1.74,0,-0.33,,wikipedia:2024 New Hampshire gubernatorial election@1382572124
+governor:NC:2024,2024,governor,NC,Josh Stein,D,Mark Robinson,15.59,-5.96,0,2.0,,wikipedia:2024 North Carolina gubernatorial election@1382590411
+governor:ND:2024,2024,governor,ND,Merrill Piepkorn,D,Kelly Armstrong,-44.86,-39.71,0,-3.0,,wikipedia:2024 North Dakota gubernatorial election@1382592726
+governor:UT:2024,2024,governor,UT,Brian King,D,Spencer Cox,-30.03,-26.22,-1,-3.0,governor:UT:2020,wikipedia:2024 Utah gubernatorial election@1382643736
+governor:VT:2024,2024,governor,VT,Esther Charlestin,D,Phil Scott,-54.16,31.06,-1,-3.0,governor:VT:2022,wikipedia:2024 Vermont gubernatorial election@1382650401
+governor:WA:2024,2024,governor,WA,Bob Ferguson,D,Dave Reichert,11.25,15.3,0,2.0,,wikipedia:2024 Washington gubernatorial election@1382874410
+governor:WV:2024,2024,governor,WV,Steve Williams,D,Patrick Morrisey,-32.5,-44.76,0,-3.0,,wikipedia:2024 West Virginia gubernatorial election@1382667824
+governor:NJ:2025,2025,governor,NJ,Mikie Sherrill,D,Jack Ciattarelli,14.45,8.55,0,1.0,,wikipedia:2025 New Jersey gubernatorial election@1382576741
+governor:VA:2025,2025,governor,VA,Abigail Spanberger,D,Winsome Earle-Sears,15.39,6.99,0,1.67,,wikipedia:2025 Virginia gubernatorial election@1382658487
+governor:OR-special:2016,2016,governor,OR,Kate Brown,D,Bud Pierce,7.62,8.71,1,2.67,,wikipedia:2016 Oregon gubernatorial special election@1382605319
+senate:AL:2026,2026,senate,AL,Everett Wess,D,Barry Moore,-9.49,-29.63,0,-3.0,,data/2026
+senate:AK:2026,2026,senate,AK,Mary Peltola,D,Dan S. Sullivan,4.54,-12.91,-1,0.33,senate:AK:2020,data/2026
+senate:AR:2026,2026,senate,AR,Hallie Shoffner,D,Tom Cotton,-12.16,-30.62,-1,-3.0,senate:AR:2020,data/2026
+senate:CO:2026,2026,senate,CO,John Hickenlooper,D,Mark Baisley,26.73,11.93,1,3.0,senate:CO:2020,data/2026
+senate:DE:2026,2026,senate,DE,Chris Coons,D,Michael Katz,27.15,16.02,1,3.0,senate:DE:2020,data/2026
+senate:GA:2026,2026,senate,GA,Jon Ossoff,D,Mike Collins,18.06,-1.61,1,2.0,senate:GA:2020,data/2026
+senate:ID:2026,2026,senate,ID,Todd Achilles,IND,Jim Risch,-25.46,-36.09,-1,-3.0,senate:ID:2020,data/2026
+senate:IL:2026,2026,senate,IL,Juliana Stratton,D,Don Tracy,26.15,12.67,0,3.0,,data/2026
+senate:IA:2026,2026,senate,IA,Josh Turek,D,Ashley Hinson,4.34,-12.18,0,-0.33,,data/2026
+senate:KS:2026,2026,senate,KS,Adam Hamilton,D,Roger Marshall,5.53,-16.06,-1,0.33,senate:KS:2020,data/2026
+senate:KY:2026,2026,senate,KY,Charles Booker,D,Andy Barr,-12.35,-29.88,0,-3.0,,data/2026
+senate:LA:2026,2026,senate,LA,Jamie Davis,D,Julia Letlow,-1.77,-21.51,0,-2.0,,data/2026
+senate:ME:2026,2026,senate,ME,Troy Jackson,D,Susan Collins,5.71,7.64,-1,0.33,senate:ME:2020,data/2026
+senate:MA:2026,2026,senate,MA,Ed Markey,D,John Deaton,33.5,27.98,1,3.0,senate:MA:2020,data/2026
+senate:MI:2026,2026,senate,MI,Abdul El-Sayed,D,Mike Rogers,7.26,-0.38,0,0.83,,data/2026
+senate:MN:2026,2026,senate,MN,Peggy Flanagan,D,Michele Tafoya,10.46,5.07,0,1.33,,data/2026
+senate:MS:2026,2026,senate,MS,Scott Colom,D,Cindy Hyde-Smith,0.84,-21.56,-1,-2.0,senate:MS:2020,data/2026
+senate:MT:2026,2026,senate,MT,Seth Bodnar,IND,Kurt Alme,-12.16,-19.64,0,-3.0,,data/2026
+senate:NE:2026,2026,senate,NE,Dan Osborn,IND,Pete Ricketts,-6.05,-20.53,-1,-0.83,senate:NE-special:2024,data/2026
+senate:NH:2026,2026,senate,NH,Chris Pappas,D,John E. Sununu,14.04,3.98,0,1.17,,data/2026
+senate:NJ:2026,2026,senate,NJ,Cory Booker,D,Justin Murphy,28.67,8.55,1,3.0,senate:NJ:2020,data/2026
+senate:NM:2026,2026,senate,NM,Ben Ray Luján,D,Larry Marker,26.53,7.36,1,3.0,senate:NM:2020,data/2026
+senate:NC:2026,2026,senate,NC,Roy Cooper,D,Michael Whatley,20.14,-2.8,0,1.67,,data/2026
+senate:OK:2026,2026,senate,OK,N'Kiyla Jasmine Thomas,D,Kevin Hern,-18.56,-34.68,0,-3.0,,data/2026
+senate:OR:2026,2026,senate,OR,Jeff Merkley,D,David Brock Smith,20.33,15.29,1,3.0,senate:OR:2020,data/2026
+senate:RI:2026,2026,senate,RI,Jack Reed,D,Raymond McKay,39.07,15.91,1,3.0,senate:RI:2020,data/2026
+senate:SC:2026,2026,senate,SC,Annie Andrews,D,Darline Graham,4.6,-16.56,-1,-0.83,senate:SC:2020,data/2026
+senate:SD:2026,2026,senate,SD,Brian Bengs,IND,Mike Rounds,-21.0,-29.14,-1,-3.0,senate:SD:2020,data/2026
+senate:TN:2026,2026,senate,TN,Marquita Bradshaw,D,Bill Hagerty,-12.4,-28.51,-1,-3.0,senate:TN:2020,data/2026
+senate:TX:2026,2026,senate,TX,James Talarico,D,Ken Paxton,12.38,-11.83,0,0.5,,data/2026
+senate:VA:2026,2026,senate,VA,Mark Warner,D,Bert Mizusawa,23.53,6.99,1,3.0,senate:VA:2020,data/2026
+senate:WV:2026,2026,senate,WV,Rachel Fetty Anderson,D,Shelley Moore Capito,-21.14,-41.92,-1,-3.0,senate:WV:2020,data/2026
+senate:WY:2026,2026,senate,WY,James Byrd,D,Harriet Hageman,-30.47,-46.47,0,-3.0,,data/2026
+senate:OH-special:2026,2026,senate,OH,Sherrod Brown,D,Jon Husted,5.61,-10.53,-1,0.5,,data/2026
+senate:FL-special:2026,2026,senate,FL,Angie Nixon,D,Ashley Moody,-2.89,-10.77,-1,-2.0,,data/2026
+governor:AL:2026,2026,governor,AL,Doug Jones,D,Tommy Tuberville,-3.93,-29.63,0,-2.67,,data/2026
+governor:AK:2026,2026,governor,AK,Jonathan Kreiss-Tomkins,D,Bernadette Wilson,29.43,-12.91,0,1.17,,data/2026
+governor:AZ:2026,2026,governor,AZ,Katie Hobbs,D,Andy Biggs,13.46,-4.12,1,1.5,governor:AZ:2022,data/2026
+governor:AR:2026,2026,governor,AR,Fredrick Love,D,Sarah Huckabee Sanders,-16.43,-30.62,-1,-3.0,governor:AR:2022,data/2026
+governor:CA:2026,2026,governor,CA,Xavier Becerra,D,Steve Hilton,31.32,23.05,0,3.0,,data/2026
+governor:CO:2026,2026,governor,CO,Phil Weiser,D,Victor Marx,29.59,11.93,0,3.0,,data/2026
+governor:CT:2026,2026,governor,CT,Ned Lamont,D,Ryan Fazio,19.13,16.16,1,3.0,governor:CT:2022,data/2026
+governor:FL:2026,2026,governor,FL,David Jolly,D,Byron Donalds,-1.29,-10.77,0,-1.0,,data/2026
+governor:GA:2026,2026,governor,GA,Keisha Lance Bottoms,D,Rick Jackson,8.67,-1.61,0,0.5,,data/2026
+governor:HI:2026,2026,governor,HI,Josh Green,D,Gary Cordery,45.28,25.18,1,3.0,governor:HI:2022,data/2026
+governor:ID:2026,2026,governor,ID,Terri Pickens,D,Brad Little,-27.66,-36.09,-1,-3.0,governor:ID:2022,data/2026
+governor:IL:2026,2026,governor,IL,JB Pritzker,D,Darren Bailey,25.86,12.67,1,3.0,governor:IL:2022,data/2026
+governor:IA:2026,2026,governor,IA,Rob Sand,D,Zach Lahn,11.08,-12.18,0,1.0,,data/2026
+governor:KS:2026,2026,governor,KS,Cindy Holscher,D,Ty Masterson,1.0,-16.06,0,-0.5,,data/2026
+governor:ME:2026,2026,governor,ME,Hannah Pingree,D,Bobby Charles,17.87,7.64,0,2.67,,data/2026
+governor:MD:2026,2026,governor,MD,Wes Moore,D,Dan Cox,36.72,30.64,1,3.0,governor:MD:2022,data/2026
+governor:MA:2026,2026,governor,MA,Maura Healey,D,Michael Minogue,29.01,27.98,1,3.0,governor:MA:2022,data/2026
+governor:MI:2026,2026,governor,MI,Jocelyn Benson,D,John James,11.06,-0.38,0,1.33,,data/2026
+governor:MN:2026,2026,governor,MN,Amy Klobuchar,D,Lisa Demuth,13.1,5.07,0,2.67,,data/2026
+governor:NE:2026,2026,governor,NE,Lynne Walz,D,Jim Pillen,-8.01,-20.53,-1,-1.67,governor:NE:2022,data/2026
+governor:NV:2026,2026,governor,NV,Aaron Ford,D,Joe Lombardo,8.19,-1.77,-1,0.33,governor:NV:2022,data/2026
+governor:NH:2026,2026,governor,NH,Cinde Warmington,D,Kelly Ayotte,-4.32,3.98,-1,-2.0,governor:NH:2024,data/2026
+governor:NM:2026,2026,governor,NM,Deb Haaland,D,Gregg Hull,14.73,7.36,0,2.67,,data/2026
+governor:NY:2026,2026,governor,NY,Kathy Hochul,D,Bruce Blakeman,20.59,15.37,1,2.67,governor:NY:2022,data/2026
+governor:OH:2026,2026,governor,OH,Amy Acton,D,Vivek Ramaswamy,8.74,-10.53,0,0.83,,data/2026
+governor:OK:2026,2026,governor,OK,Cyndi Munson,D,Mike Mazzei,-6.13,-34.68,0,-2.0,,data/2026
+governor:OR:2026,2026,governor,OR,Tina Kotek,D,Christine Drazan,10.0,15.29,1,0.83,governor:OR:2022,data/2026
+governor:PA:2026,2026,governor,PA,Josh Shapiro,D,Stacy Garrity,22.71,-1.01,1,3.0,governor:PA:2022,data/2026
+governor:RI:2026,2026,governor,RI,Helena Buonanno Foulkes,D,Aaron C. Guckian,62.82,15.91,0,3.0,,data/2026
+governor:SC:2026,2026,governor,SC,Jermaine Johnson,D,Alan Wilson,-4.51,-16.56,0,-3.0,,data/2026
+governor:SD:2026,2026,governor,SD,Dan Ahlers,D,Larry Rhoden,-26.99,-29.14,-1,-3.0,,data/2026
+governor:TN:2026,2026,governor,TN,Jerri Green,D,Marsha Blackburn,-2.91,-28.51,0,-2.67,,data/2026
+governor:TX:2026,2026,governor,TX,Gina Hinojosa,D,Greg Abbott,7.28,-11.83,-1,-0.83,governor:TX:2022,data/2026
+governor:VT:2026,2026,governor,VT,Amanda Janoo,D,Phil Scott,-6.72,33.72,-1,-1.67,governor:VT:2024,data/2026
+governor:WI:2026,2026,governor,WI,David Crowley,D,Tom Tiffany,7.99,-0.5,0,0.83,,data/2026
+governor:WY:2026,2026,governor,WY,Kenneth Casner,D,Eric Barlow,-64.77,-46.47,0,-3.0,,data/2026

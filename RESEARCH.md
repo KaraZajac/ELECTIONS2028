@@ -50,7 +50,7 @@ models are built and tested, and the website is live with the chat in it, at
 | Piece | State for 2028 |
 |---|---|
 | Poll parser | Works today, unchanged, on Wikipedia's 2028 pages: 99 general-election and 385 primary poll entries |
-| House, Senate, governor models | Carry over. Refit with 2026 as a third midterm |
+| House, Senate, governor models | Carried over and [refitted](#congress-and-governors) on every election since 2014, 2026 included |
 | Simulator | Has the presidency now. The browser's copy and the live view don't yet |
 | Site | Same design. New: president and primary pages, electoral map, chat panel |
 | Live results, county maps | The code carries over; the data source is the question (below). County outlines are missing for IN, MO, ND, UT and WA, which had no statewide race in 2026 |
@@ -67,7 +67,8 @@ keeps it that way (`make reproduce`). The website isn't copied yet.
 - The model beat the three big raters: Brier score 0.045 against Sabato's
   0.049, Cook's 0.055 and Inside Elections' 0.060 (lower is better).
 - Adding expert ratings made it slightly worse: 0.0451 with them, 0.0433
-  without. Test their weight before reusing it.
+  without. Tested on six elections instead of one, they are worth keeping, but
+  [not as they were used](#congress-and-governors).
 - Democrats beat the polls by 3.8 points on average in the 64 polled Senate and
   governor races. Refusing to guess the direction of the polling error was right.
 - Pages move and files vanish mid-season. Keep the rule that a failed download
@@ -170,11 +171,66 @@ elections since 2000.
 
 **Left out on purpose, for now:**
 
-- *Expert ratings.* They didn't help in 2026 and haven't been tested here.
+- *Expert ratings.* They haven't been tested for president.
 - *The economy.* There are only about 20 postwar elections to learn from. FRED's
   terms rule it out, but BEA and BLS publish the same series in the public domain.
 - *Ranked choice.* Maine and Alaska rank choices for president. It matters only if
   a third candidate does well there.
+
+## Congress and governors
+
+[`backtest_congress.py`](elections/model/backtest_congress.py) fits the House, Senate
+and governor models on 2,670 past races: every contested House seat since 2016 and
+every Senate and governor race since 2014, with 2026's final results. 2026's own model
+had learned the House from two midterms, and took most of its Senate and governor
+numbers from the literature. What the races say ([script](research/congress_races.py)):
+
+- **Ratings are worth having, as a ranking.** 2026 alone said to drop them. But in
+  every year since 2018, Cook, Inside Elections and Sabato told close House races apart
+  better than lean, incumbents and money do. Their overall level is another matter: in
+  2026 it was 8.6 points too low for Democrats in those races. So the forecast now takes
+  that level out and leaves the national mood to the polls. (2026 also stretched House
+  ratings by a number measured on statewide races, which made it worse.)
+- **Surprises come back.** If a member did 10 points better than the district's lean,
+  the member's incumbency and money and that year's mood explain, expect about 5 of
+  them again: between 0.38 and 0.57 of the surprise in each of four pairs of elections.
+  For governors it's about three quarters, for senators, six years on, about a quarter.
+  A newcomer inherits about a quarter from the last candidate.
+- **Raters know that already.** With ratings in hand, last time's result makes margins
+  better but doesn't help to call House winners. Before there are ratings, it does.
+- **Incumbents:** worth 2.6 points in the House, 4 in the Senate (2026 assumed 2.5) and
+  6 for governor (2026 assumed 4).
+- **Two assumptions held up.** The House shares 0.76 of a year's polling miss (assumed:
+  0.7) and about half of its district's swing for president (0.57 in 2016, 0.43 in 2024;
+  assumed: 0.5).
+- **Whole years miss by 4.2 points,** not the 3.5 that 2026 used, which came from
+  midterms only. The polls were furthest off in 2020.
+
+**The test.** Each election was forecast from three days before it, by the forecast's own
+code with everything fitted on the others (`elections backtest --only congress`):
+
+| | House | Senate | Governors |
+|---|---:|---:|---:|
+| Typical miss in a race, 2026's recipe | 8.5 | 5.4 | 7.4 |
+| Typical miss in a race, now | 4.9 | 4.6 | 6.6 |
+| Chances (log loss, lower is better), 2026's recipe | 0.106 | 0.146 | 0.169 |
+| Chances, now | 0.098 | 0.145 | 0.165 |
+
+- The miss leaves out what a whole year was off by. 2026's recipe has an edge here,
+  because some of its numbers were fitted on these very years. On 2026 itself, which
+  neither fit had seen, the House went from 0.179 to 0.124 and governors from 0.151 to
+  0.141, while the Senate got worse, from 0.225 to 0.250.
+- Democrats' seats landed inside the 80% range 17 times out of 19. The two misses were
+  the House in 2020 and the Senate in 2026.
+- **What still goes wrong is whole years.** When polls miss everywhere at once, as in
+  2020 and 2026, nothing learned about single races helps. That's why the ranges are wide.
+- Other sensible settings score the same to within the noise, so there is nothing left
+  to tune here.
+
+**Tried and left out:** moving House races with the swing that presidential polls show in
+their state (the typical state's miss went from 2.1 points to 2.0); an error that polls,
+ratings and fundamentals all share (no difference); and the extra point 2026 gave members
+seeking their first re-election (they did a point *worse* than others).
 
 ## The primaries
 
@@ -453,6 +509,9 @@ No major candidate had declared as of December 20, 2026.
    out of it, VoteHub is fixed, and it still makes the 2026 forecast exactly.
 2. **The president: the model is done**, on December 21, 2026, tested on
    2008–2024. Collecting 2028's polls waits for nominees.
+   **The House, Senate and governors: refitted** on December 22, 2026, on every
+   election since 2014. Next: their 2028 races, 35 for the Senate, 11 for governor and
+   435 for the House, with who holds each and how it went last time.
 3. **The primaries: model and primary nights built** on December 21, 2026, tested
    on the open races since 2008 and rehearsed on 2020 and 2024. By October 2027,
    once Republican states have filed their rules: finish the calendar and publish.

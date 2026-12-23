@@ -2,6 +2,10 @@
 # `elections backtest` / the poll adjuster from data in this repo) or
 # `prior` (set from the published forecasting literature, documented in
 # docs/method.md, and open to being overturned by a backtest).
+#
+# For 2028, most of what stands here for Congress and governors is replaced by
+# data/2028/backtest_congress.yaml's `fit` (forecast.load_params). These are
+# 2026's: change one and its forecast is no longer the sealed one.
 
 national:
   # sd of the shared (national) polling error at E-3, on the statewide-poll
@@ -82,7 +86,8 @@ president:
   max_age_days: {value: 150, basis: prior}
   # when a state's presidential margin comes in a point off, how far its other
   # races do. Senate: 0.6 on 40 races decided by under 15 in 2016, 2020 and 2024
-  # (correlation 0.73). Governors: none seen (14 races). House: assumed.
+  # (correlation 0.73). Governors: none seen (14 races). House: 0.57 of a district's
+  # swing in 2016, 0.43 in 2024 (research/congress_races.py).
   with_state: {value: {senate: 0.6, house: 0.5, governor: 0.0}, basis: fit-informed}
 
 # The primaries (model/primaries.py), in logs of support: 0.1 is about a tenth

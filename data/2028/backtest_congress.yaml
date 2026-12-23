@@ -1,0 +1,470 @@
+generated_by: python3 -m elections backtest --only congress
+what: every contested House race 2016-2026 and Senate and governor race 2014-2026
+  (one-party races and Louisiana's left out); each election forecast from three days
+  before it, by a model fitted on the others
+fit:
+  house:
+    lean_coef: 0.858
+    incumbency: 2.57
+    comes_back:
+      same: 0.48
+      other: 0.26
+    levels:
+      2016: 0.11
+      2018: 6.95
+      2020: 1.57
+      2022: -0.55
+      2024: -1.46
+      2026: 12.94
+    sd_fundamentals: 7.67
+    sd_fundamentals_open: 7.67
+    sd_fundamentals_last_time: 5.11
+    sd_fundamentals_open_last_time: 5.11
+    money_coef: 1.17
+    money_cap: 4.68
+    freshman_bonus: 0.0
+    translation_sd: 1.59
+  senate:
+    lean_coef: 0.882
+    incumbency: 4.05
+    comes_back:
+      same: 0.27
+    levels:
+      2014: -1.72
+      2016: -0.03
+      2018: 9.44
+      2020: 4.14
+      2022: 2.17
+      2024: 1.48
+      2026: 14.62
+    sd_fundamentals: 8.75
+    sd_fundamentals_last_time: 6.0
+  governor:
+    lean_coef: 0.637
+    incumbency: 5.94
+    comes_back:
+      same: 0.75
+    levels:
+      2014: -5.74
+      2016: -3.76
+      2018: 2.51
+      2020: -6.27
+      2022: -3.82
+      2024: -4.13
+      2026: 10.7
+    sd_fundamentals: 12.2
+    sd_fundamentals_last_time: 10.84
+    level: -3.47
+  national:
+    sd: 4.24
+    loading:
+      house: 0.76
+      senate: 1.0
+      governor: 1.0
+  polls:
+    sd_nonsampling: 0.0
+    sd_nonsampling_house: 0.0
+    sd_per_poll: 8.55
+  ratings:
+    own_level: true
+    sd: 5.0
+    k:
+      house: 0.84
+      statewide: 1.0
+races:
+  house: 2259
+  senate: 232
+  governor: 179
+missed_by:
+  statewide_polls:
+    2014: -4.12
+    2016: -2.66
+    2018: 0.24
+    2020: -7.24
+    2022: -2.28
+    2024: -4.57
+    2025: 6.88
+    2026: 3.8
+  house_against_generic_ballot:
+    2018: -1.31
+    2020: -6.4
+    2022: 0.34
+    2024: -2.26
+    2026: 4.05
+scores:
+  new:
+    house:
+      log_loss: 0.0984
+      brier: 0.029
+      'off': 4.9149
+    senate:
+      log_loss: 0.1446
+      brier: 0.0441
+      'off': 4.5984
+    governor:
+      log_loss: 0.1649
+      brier: 0.0521
+      'off': 6.5529
+  without last time:
+    house:
+      log_loss: 0.0962
+      brier: 0.028
+      'off': 5.1551
+    senate:
+      log_loss: 0.1465
+      brier: 0.0446
+      'off': 4.7806
+    governor:
+      log_loss: 0.1664
+      brier: 0.0524
+      'off': 7.0107
+  without ratings:
+    house:
+      log_loss: 0.1135
+      brier: 0.0334
+      'off': 5.1296
+    senate:
+      log_loss: 0.1491
+      brier: 0.0461
+      'off': 4.6672
+    governor:
+      log_loss: 0.1794
+      brier: 0.0547
+      'off': 6.6688
+  with neither:
+    house:
+      log_loss: 0.1196
+      brier: 0.0343
+      'off': 5.5093
+    senate:
+      log_loss: 0.1523
+      brier: 0.0467
+      'off': 4.8929
+    governor:
+      log_loss: 0.1866
+      brier: 0.0574
+      'off': 7.1926
+  2026's recipe:
+    house:
+      log_loss: 0.1056
+      brier: 0.0291
+      'off': 8.5317
+    senate:
+      log_loss: 0.1456
+      brier: 0.0452
+      'off': 5.3516
+    governor:
+      log_loss: 0.1693
+      brier: 0.055
+      'off': 7.4159
+elections:
+  house:
+    2018:
+      n: 379
+      right: 367
+      won: 189
+      seats: 185
+      band:
+      - 163
+      - 209
+      log_loss:
+        new: 0.0973
+        without last time: 0.0964
+        without ratings: 0.125
+        with neither: 0.1359
+        2026's recipe: 0.0886
+    2020:
+      n: 379
+      right: 357
+      won: 190
+      seats: 213
+      band:
+      - 201
+      - 225
+      log_loss:
+        new: 0.1403
+        without last time: 0.1252
+        without ratings: 0.1536
+        with neither: 0.1582
+        2026's recipe: 0.1348
+    2022:
+      n: 382
+      right: 369
+      won: 192
+      seats: 191
+      band:
+      - 170
+      - 209
+      log_loss:
+        new: 0.0805
+        without last time: 0.0805
+        without ratings: 0.1021
+        with neither: 0.1021
+        2026's recipe: 0.079
+    2024:
+      n: 393
+      right: 386
+      won: 196
+      seats: 198
+      band:
+      - 184
+      - 212
+      log_loss:
+        new: 0.0504
+        without last time: 0.053
+        without ratings: 0.0606
+        with neither: 0.0693
+        2026's recipe: 0.043
+    2026:
+      n: 408
+      right: 389
+      won: 240
+      seats: 225
+      band:
+      - 206
+      - 241
+      log_loss:
+        new: 0.1236
+        without last time: 0.1256
+        without ratings: 0.1273
+        with neither: 0.1336
+        2026's recipe: 0.1794
+  senate:
+    2014:
+      n: 34
+      right: 33
+      won: 12
+      seats: 13
+      band:
+      - 11
+      - 17
+      log_loss:
+        new: 0.1014
+        without last time: 0.1014
+        without ratings: 0.1038
+        with neither: 0.1038
+        2026's recipe: 0.0921
+    2016:
+      n: 32
+      right: 30
+      won: 11
+      seats: 12
+      band:
+      - 9
+      - 16
+      log_loss:
+        new: 0.1608
+        without last time: 0.1608
+        without ratings: 0.1728
+        with neither: 0.1728
+        2026's recipe: 0.1713
+    2018:
+      n: 33
+      right: 30
+      won: 23
+      seats: 21
+      band:
+      - 17
+      - 25
+      log_loss:
+        new: 0.1412
+        without last time: 0.1412
+        without ratings: 0.1549
+        with neither: 0.1549
+        2026's recipe: 0.1382
+    2020:
+      n: 33
+      right: 30
+      won: 13
+      seats: 16
+      band:
+      - 13
+      - 19
+      log_loss:
+        new: 0.1611
+        without last time: 0.1807
+        without ratings: 0.1737
+        with neither: 0.1999
+        2026's recipe: 0.199
+    2022:
+      n: 32
+      right: 32
+      won: 14
+      seats: 13
+      band:
+      - 10
+      - 16
+      log_loss:
+        new: 0.0947
+        without last time: 0.0994
+        without ratings: 0.0961
+        with neither: 0.1045
+        2026's recipe: 0.0925
+    2024:
+      n: 33
+      right: 32
+      won: 18
+      seats: 17
+      band:
+      - 14
+      - 19
+      log_loss:
+        new: 0.0968
+        without last time: 0.1051
+        without ratings: 0.101
+        with neither: 0.1131
+        2026's recipe: 0.0969
+    2026:
+      n: 35
+      right: 32
+      won: 22
+      seats: 18
+      band:
+      - 14
+      - 21
+      log_loss:
+        new: 0.2502
+        without last time: 0.2321
+        without ratings: 0.2368
+        with neither: 0.2137
+        2026's recipe: 0.2252
+  governor:
+    2014:
+      n: 36
+      right: 31
+      won: 12
+      seats: 15
+      band:
+      - 9
+      - 19
+      log_loss:
+        new: 0.251
+        without last time: 0.251
+        without ratings: 0.2704
+        with neither: 0.2704
+        2026's recipe: 0.2622
+    2016:
+      n: 11
+      right: 9
+      won: 5
+      seats: 6
+      band:
+      - 3
+      - 8
+      log_loss:
+        new: 0.2842
+        without last time: 0.2842
+        without ratings: 0.3005
+        with neither: 0.3005
+        2026's recipe: 0.3244
+    2018:
+      n: 36
+      right: 32
+      won: 16
+      seats: 17
+      band:
+      - 11
+      - 21
+      log_loss:
+        new: 0.198
+        without last time: 0.2009
+        without ratings: 0.1978
+        with neither: 0.2032
+        2026's recipe: 0.1909
+    2020:
+      n: 11
+      right: 11
+      won: 3
+      seats: 3
+      band:
+      - 3
+      - 4
+      log_loss:
+        new: 0.0343
+        without last time: 0.035
+        without ratings: 0.0332
+        with neither: 0.0344
+        2026's recipe: 0.0322
+    2022:
+      n: 36
+      right: 35
+      won: 18
+      seats: 17
+      band:
+      - 13
+      - 19
+      log_loss:
+        new: 0.1107
+        without last time: 0.1137
+        without ratings: 0.1228
+        with neither: 0.1276
+        2026's recipe: 0.1079
+    2024:
+      n: 11
+      right: 11
+      won: 3
+      seats: 3
+      band:
+      - 3
+      - 4
+      log_loss:
+        new: 0.0425
+        without last time: 0.0447
+        without ratings: 0.0432
+        with neither: 0.0436
+        2026's recipe: 0.0378
+    2026:
+      n: 36
+      right: 33
+      won: 24
+      seats: 21
+      band:
+      - 17
+      - 25
+      log_loss:
+        new: 0.141
+        without last time: 0.1413
+        without ratings: 0.1757
+        with neither: 0.2007
+        2026's recipe: 0.1511
+calibration:
+- bin: 0.0-0.1
+  n: 970
+  forecast: 0.008
+  happened: 0.008
+- bin: 0.1-0.2
+  n: 47
+  forecast: 0.149
+  happened: 0.128
+- bin: 0.2-0.3
+  n: 34
+  forecast: 0.242
+  happened: 0.147
+- bin: 0.3-0.4
+  n: 44
+  forecast: 0.346
+  happened: 0.136
+- bin: 0.4-0.5
+  n: 39
+  forecast: 0.453
+  happened: 0.462
+- bin: 0.5-0.6
+  n: 49
+  forecast: 0.549
+  happened: 0.551
+- bin: 0.6-0.7
+  n: 42
+  forecast: 0.653
+  happened: 0.69
+- bin: 0.7-0.8
+  n: 49
+  forecast: 0.757
+  happened: 0.776
+- bin: 0.8-0.9
+  n: 55
+  forecast: 0.85
+  happened: 0.927
+- bin: 0.9-1.0
+  n: 1021
+  forecast: 0.993
+  happened: 0.992

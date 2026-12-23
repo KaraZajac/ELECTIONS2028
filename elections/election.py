@@ -58,6 +58,8 @@ class Election:
         self.generic_ballot: str = pages.get("generic_ballot") or f"{self.year} United States elections polling"
         self.house_split: dict[str, list[str]] = pages.get("house_split") or {}
         self.lean: dict = d["lean"]
+        last = d.get("last")                            # this project's forecast before this one
+        self.last: dict | None = last and {**last, "id": str(last["id"]), "year": int(last["day"][:4])}
 
     def eastern(self, iso: str) -> dt.datetime:
         """A UTC time ('…Z') on the Eastern clock."""

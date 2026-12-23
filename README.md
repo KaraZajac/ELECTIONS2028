@@ -8,9 +8,10 @@ model, frozen before the polls open and scored after. The website is
 **Where it stands (December 2026):** the 2026 code is here with the year taken
 out of it, and it still makes the 2026 forecast exactly. The presidential and
 primary models are built and tested on 2008–2024, and primary nights have been
-rehearsed on 2020 and 2024. There is no 2028 forecast yet, only early odds from
-testing the primary model: no major candidate has declared. What was found, what
-comes next and when is in [RESEARCH.md](RESEARCH.md).
+rehearsed on 2020 and 2024. The House, Senate and governor models are refitted
+on every election since 2014, 2026 included. There is no 2028 forecast yet, only
+early odds from testing the primary model: no major candidate has declared. What
+was found, what comes next and when is in [RESEARCH.md](RESEARCH.md).
 
 ## How it's laid out
 
@@ -54,6 +55,7 @@ $ make freeze          # the evening before a primary: a forecast on record
 $ make night           # a primary night: counts, calls and what they change
 $ make refresh         # the newest polls, the odds and the website's data
 $ make chat            # the chat, on this computer only
+$ make backtest        # fit every model on past elections, and test it on them
 $ python3 -m elections --election 2026 forecast     # the same, on the midterms
 ```
 
@@ -76,9 +78,8 @@ never committed:
   day, and now and then not at all.
 - **Election night for president.** The live results and the browser simulator
   don't know the race yet, so they leave a 50–50 Senate "unclear".
-- **Refitted parameters.** 2028 needs its own backtest, with the 2026 results
-  added. Until that has been run, a 2028 forecast warns that it's using unfitted
-  values.
+- **The 2028 races for Congress and governor.** Their models are ready. Who holds
+  each seat, who's running and how it went last time still has to be collected.
 
 ## Licensing
 
