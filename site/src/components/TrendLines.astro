@@ -45,7 +45,7 @@ for (let d = new Date(t0); ; d.setUTCMonth(d.getUTCMonth() + 1, 1)) {
   const jan = d.getUTCMonth() === 0;
   xTicks.push({ x: ((+d - t0) / (t1 - t0)) * 100, label: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC", ...(jan && { year: "numeric" }) }), minor: !jan && d.getUTCMonth() !== 6 });
 }
-const readout = JSON.stringify({ d: dates, s: series.map((s) => ({ n: s.name + (s.out ? " (not running)" : ""), c: s.c, v: s.v })) });
+const readout = JSON.stringify({ d: dates, s: series.map((s) => ({ n: s.name, ...(s.out && { o: 1 }), c: s.c, v: s.v })) });
 const inTable = [...names, ...series.filter((s) => (s.now ?? 0) < LABELLED).reverse()].slice(0, 9);
 const months = dates.map((d: string, i: number) => i).filter((i: number) => i === dates.length - 1 || dates[i].slice(0, 7) !== dates[i + 1].slice(0, 7)).reverse();
 const lead = names[0];

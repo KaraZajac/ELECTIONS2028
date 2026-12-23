@@ -1,6 +1,6 @@
 // The readout of TrendLines.astro: the date under the pointer, and everyone's
 // average on it, highest first. The arrow keys move it too.
-import { locale } from "./say.js";
+import { locale, say } from "./say.js";
 import { showNodes, hideTip } from "./tooltip.js";
 
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? "" });
@@ -17,7 +17,7 @@ for (const plot of document.querySelectorAll("[data-lines]")) {
     const rows = s.filter((c) => c.v[i] != null).sort((a, b) => b.v[i] - a.v[i]).map((c) => {
       const row = el("div", "tip-row"), key = el("span", "key-line");
       key.style.background = c.c;
-      row.append(key, el("span", "", c.n), el("b", "", c.v[i].toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%"));
+      row.append(key, el("span", "", c.o ? say("{name} (not running)", { name: c.n }) : c.n), el("b", "", say("{n}%", { n: c.v[i].toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })));
       return row;
     });
     showNodes([el("div", "viz-tip-label", day(d[i])), ...rows], x, y);

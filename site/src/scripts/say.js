@@ -15,10 +15,12 @@ const page = document.documentElement.lang || "en";
 export const locale = page === "en" ? "en-US" : page === "ar" ? "ar-u-nu-latn" : page;
 const rules = new Intl.PluralRules(locale);
 export const num = (n) => n.toLocaleString(locale);
+// Between Arabic words a Latin name needs a wall around it, or its full stop changes sides.
+const name = (v) => (page === "ar" && /[A-Za-z]/.test(v) ? `\u2068${v}\u2069` : v);
 
 export function say(text, values = {}) {
   const [other, ...forms] = text.split("##")[0].split("||");
   const form = typeof values.n === "number" ? rules.select(values.n) + ":" : ":";
   const t = forms.find((f) => f.startsWith(form))?.slice(form.length) ?? other;
-  return t.replace(/\{(\w+)\}/g, (_, k) => (typeof values[k] === "number" ? num(values[k]) : values[k]));
+  return t.replace(/\{(\w+)\}/g, (_, k) => (typeof values[k] === "number" ? num(values[k]) : name(values[k])));
 }
