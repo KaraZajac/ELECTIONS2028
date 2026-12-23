@@ -180,7 +180,7 @@ elections since 2000.
 ## Congress and governors
 
 [`backtest_congress.py`](elections/model/backtest_congress.py) fits the House, Senate
-and governor models on 2,670 past races: every contested House seat since 2016 and
+and governor models on 2,675 past races: every contested House seat since 2016 and
 every Senate and governor race since 2014, with 2026's final results. 2026's own model
 had learned the House from two midterms, and took most of its Senate and governor
 numbers from the literature. What the races say ([script](research/congress_races.py)):
@@ -198,7 +198,7 @@ numbers from the literature. What the races say ([script](research/congress_race
   A newcomer inherits about a quarter from the last candidate.
 - **Raters know that already.** With ratings in hand, last time's result makes margins
   better but doesn't help to call House winners. Before there are ratings, it does.
-- **Incumbents:** worth 2.6 points in the House, 4 in the Senate (2026 assumed 2.5) and
+- **Incumbents:** worth 2.6 points in the House, 4.6 in the Senate (2026 assumed 2.5) and
   6 for governor (2026 assumed 4).
 - **Two assumptions held up.** The House shares 0.76 of a year's polling miss (assumed:
   0.7) and about half of its district's swing for president (0.57 in 2016, 0.43 in 2024;
@@ -207,19 +207,25 @@ numbers from the literature. What the races say ([script](research/congress_race
   midterms only. The polls were furthest off in 2020.
 
 **The test.** Each election was forecast from three days before it, by the forecast's own
+*Corrected on December 23, 2026.* Reading the tables line by line turned up 17 incumbents
+in New York, Connecticut and Nebraska who weren't marked as such, five races missing, four
+without their polls, five without ratings, and one 2026 margin that was 3 points off
+because of a typo on Wikipedia. With those put right, a senator is worth 4.6 points instead
+of 4, and nothing else here moved by much.
+
 code with everything fitted on the others (`elections backtest --only congress`):
 
 | | House | Senate | Governors |
 |---|---:|---:|---:|
-| Typical miss in a race, 2026's recipe | 8.5 | 5.4 | 7.4 |
+| Typical miss in a race, 2026's recipe | 8.5 | 5.3 | 7.4 |
 | Typical miss in a race, now | 4.9 | 4.6 | 6.6 |
-| Chances (log loss, lower is better), 2026's recipe | 0.106 | 0.146 | 0.169 |
-| Chances, now | 0.098 | 0.145 | 0.165 |
+| Chances (log loss, lower is better), 2026's recipe | 0.106 | 0.145 | 0.170 |
+| Chances, now | 0.098 | 0.144 | 0.167 |
 
 - The miss leaves out what a whole year was off by. 2026's recipe has an edge here,
   because some of its numbers were fitted on these very years. On 2026 itself, which
-  neither fit had seen, the House went from 0.179 to 0.124 and governors from 0.151 to
-  0.141, while the Senate got worse, from 0.225 to 0.250.
+  neither fit had seen, the House went from 0.183 to 0.122 and governors from 0.151 to
+  0.141, while the Senate got worse, from 0.226 to 0.250.
 - Democrats' seats landed inside the 80% range 17 times out of 19. The two misses were
   the House in 2020 and the Senate in 2026.
 - **What still goes wrong is whole years.** When polls miss everywhere at once, as in

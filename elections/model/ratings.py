@@ -54,6 +54,7 @@ def scale(label: str, d_side_party: str = "D") -> float | None:
             "IND": "I", "INDEPENDENT": "I"}.get(side, side)
     if side == "R":
         return -lvl
+    d_side_party = {"IND": "I"}.get(d_side_party, d_side_party)          # as the race tables write it
     if side == d_side_party or (side == "D" and d_side_party in ("D", "I")):
         return lvl
     if side == "I" and d_side_party != "I":

@@ -46,7 +46,7 @@ from elections.paths import DATA, ROOT, SOURCES
 from elections.pipeline import fetch, finance, lean, wiki
 from elections.pipeline import racepage as rp
 from elections.pipeline import races as racemod
-from elections.pipeline.htmltable import extract_tables, references
+from elections.pipeline.htmltable import extract_tables
 from elections.pipeline.president import RESULTS, _write
 from elections.pipeline.states import ABBR, STATES
 from elections.pipeline.xlsx import sheet_names, xlsx_rows
@@ -249,9 +249,9 @@ def results_2024() -> dict[str, dict[str, list[dict]]]:
 
 
 def scorecard() -> dict[str, float]:
-    """{race id: its final margin} in the last election."""
+    """{race id: its final margin} in the last election; the definition's `margins` stand over the scorecard's."""
     races = yaml.safe_load((RAW / f"scorecard-{LAST['id']}.yaml").read_text())["races"]
-    return {r["id"]: r["margin"] for r in races if r["margin"] is not None}
+    return {r["id"]: r["margin"] for r in races if r["margin"] is not None} | LAST.get("margins", {})
 
 
 def _csv(path) -> list[dict]:
@@ -332,8 +332,11 @@ def one_page(job: tuple[str, int, str, str, str]) -> tuple[dict, list[dict]] | N
     except SystemExit:
         return None
     tables = extract_tables(page["html"])
+    twice = [t for t in tables if t.headings[0] == "General elections"]        # California's, with a special the same day
+    for t in twice:
+        t.headings = ("General election", *t.headings[1:])
     gen = rp.general(tables)
-    box = rp.results_box(gen) or []
+    box = rp.results_box(gen[::-1] if twice else gen) or []                    # where the regular one comes last
     if not box:                                   # some pages keep it in a section of its own
         there = [t for t in tables if t.headings[0].lower().startswith("results")]
         box = rp.results_box([t for t in there if not rp.subsection(t)]) or rp.results_box(there) or []
@@ -354,7 +357,7 @@ def one_page(job: tuple[str, int, str, str, str]) -> tuple[dict, list[dict]] | N
            "r": r["candidate"], "margin": round(two_party(d["votes"], r["votes"]), 2), "incumbent": is_in(d) - is_in(r),
            "rating": round(sum(s for _, s in latest.values()) / len(latest), 2) if latest else "",
            "source": f"wikipedia:{page['title']}@{page['revid']}"}
-    polls = racemod._poll_rows(race, gen, d, r, "", references(page["html"]))
+    polls = racemod._poll_rows(race, gen, d, r, "")
     return row, [{k: p[k] for k in POLL_COLS} for p in polls]
 
 

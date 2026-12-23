@@ -3,6 +3,7 @@ regression tests for every quirk found in the 2026 pages."""
 
 import unittest
 
+from elections.model import ratings
 from elections.pipeline import racepage as rp
 from elections.pipeline import races
 from elections.pipeline.htmltable import extract_tables
@@ -93,6 +94,46 @@ class TestRacePage(unittest.TestCase):
         labels = ["Dan S. Sullivan (R)", "Mary Peltola (D)", "Dan J. Sullivan (R)"]
         self.assertEqual(rp.best_label(labels, "Dan J. Sullivan"), "Dan J. Sullivan (R)")
         self.assertEqual(rp.best_label(labels, "Dan S. Sullivan"), "Dan S. Sullivan (R)")
+
+
+AFTER = """
+<table class="infobox"><tr><td><table><tr><td>U.S. senator before election<br>Chuck Schumer<br>Democratic</td>
+<td>Elected U.S. senator<br>Chuck Schumer<br>Democratic</td></tr></table></td></tr></table>
+<div class="mw-heading mw-heading2"><h2>General election</h2></div>
+<div class="mw-heading mw-heading3"><h3>Predictions</h3></div>
+<table class="wikitable"><tr><th>Source</th><th>Rating</th><th>As of</th></tr>
+<tr><td>Inside Elections</td><td>Solid D</td><td>October 28, 2022</td></tr></table>
+<div class="mw-heading mw-heading3"><h3>Official results</h3></div>
+<table class="wikitable"><tr><th>Party</th><th>Party</th><th>Candidate</th><th>Votes</th><th>%</th></tr>
+<tr><td></td><td>Democratic</td><td>Chuck Schumer</td><td>3,022,822</td><td>51.65%</td></tr>
+<tr><td></td><td>Working Families</td><td>Chuck Schumer</td><td>297,739</td><td>5.09%</td></tr>
+<tr><td></td><td>Total</td><td>Chuck Schumer (incumbent)</td><td>3,320,561</td><td>56.74%</td></tr>
+<tr><td></td><td>Republican</td><td>Joe Pinion/Jane Doe</td><td>2,501,151</td><td>42.73%</td></tr>
+<tr><td></td><td>Libertarian</td><td>Ben Sasse (inc.)</td><td>9</td><td>0%</td></tr></table>"""
+
+
+class TestAfterTheElection(unittest.TestCase):
+    """What past pages do differently. Each of these once cost a race its
+    incumbent, its polls or its ratings."""
+
+    def setUp(self):
+        self.tables = extract_tables(AFTER)
+        self.gen = rp.general(self.tables)
+
+    def test_who_was_in(self):
+        self.assertEqual(rp.incumbent(self.tables), {"name": "Chuck Schumer", "names": ["Chuck Schumer"], "party_code": "D"})
+        box = rp.results_box(self.gen)
+        # said only on the line that adds up two parties'; or as '(inc.)'
+        self.assertEqual([(c["candidate"], c["incumbent"], c["votes"]) for c in box],
+                         [("Chuck Schumer", True, 3_320_561), ("Joe Pinion", False, 2_501_151), ("Ben Sasse", True, 9)])
+
+    def test_ratings_under_another_name(self):
+        self.assertEqual([p["rating"] for p in rp.predictions(self.gen, default_year=2022)], ["Solid D"])
+        self.assertEqual([ratings.scale("Safe I", side) for side in ("IND", "I", "D")], [3.0, 3.0, None])
+
+    def test_the_same_name_written_two_ways(self):
+        for a, b in (("Debbie Mucarsel- Powell (D)", "Debbie Mucarsel-Powell"), ("Susana Martínez (R)", "Susana Martinez")):
+            self.assertEqual(rp.best_label([a, "Somebody Else"], b), a)
 
 
 class TestClassify(unittest.TestCase):

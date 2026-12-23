@@ -16,6 +16,7 @@ so one parser feeds both the forecast and the scorecard.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from elections.election import election
 from elections.pipeline import wikipolls as wp
@@ -69,13 +70,14 @@ def subsection(t: Table) -> str:
 
 
 _NUM = re.compile(r"[\d,]+")
+_INC = re.compile(r"\(\s*inc(?:umbent|\.)\s*\)", re.I)
 
 
 def results_box(tables: list[Table]) -> list[dict] | None:
     """[{party, party_code, candidate, incumbent, votes, pct}] from the
     general-election results box, or None if there isn't one."""
     for t in tables:
-        if subsection(t) not in ("Results", ""):
+        if subsection(t) not in ("Results", "Official results", ""):
             continue
         g = t.grid()
         if not g:
@@ -93,19 +95,21 @@ def results_box(tables: list[Table]) -> list[dict] | None:
             # first line = the candidate (a governor's running mate follows)
             cell = row[ci]
             cand = cell.lines[0] if cell.lines else cell.text
-            if any(re.match(r"^\(\s*incumbent\s*\)$", ln, re.I) for ln in cell.lines[1:]):
+            if any(_INC.fullmatch(ln) for ln in cell.lines[1:]):
                 cand += " (incumbent)"
             party = row[ci - 1].text if ci >= 1 and row[ci - 1] else ""
             low = cand.lower()
             if not cand or low.startswith(("total", "turnout", "registered", "majority",
                                            "plurality", "blank", "rejected")):
                 continue
+            inc = bool(_INC.search(cand))
+            name = re.sub(r"\(.*?\)|/.*", "", cand).strip()            # 'Eric Holcomb/Suzanne Crouch': not the running mate
             if party.lower().startswith(("total", "turnout")):
+                for o in out:        # a fusion candidate's lines added up: some pages say who's in only here
+                    o["incumbent"] |= inc and _norm(o["candidate"]) == _norm(name)
                 continue
             if re.search(r"\b(hold|gain|flip)\b", party.lower() + " " + low):
                 continue
-            inc = bool(re.search(r"\(\s*incumbent\s*\)", cand, re.I))
-            name = re.sub(r"\(.*?\)", "", cand).strip()
             if name.lower() in ("write-in", "write-ins", "write in", "scattering",
                                 "none of these candidates", "candidate", "tbd", "tba") or \
                     re.match(r"^(inactive|exhausted|blank|void|over|under)[\s-]*(ballots|votes)", name, re.I):
@@ -136,7 +140,7 @@ def predictions(tables: list[Table], default_year: int = election.year) -> list[
         if subsection(t) not in ("Predictions", "Ratings"):
             continue
         g = t.texts()
-        if not g or [c.lower() for c in g[0][:2]] != ["source", "ranking"]:
+        if not g or [c.lower() for c in g[0][:2]] not in (["source", "ranking"], ["source", "rating"]):
             continue
         for row in g[1:]:
             if len(row) < 2 or not row[0]:
@@ -187,7 +191,8 @@ def fundraising(tables: list[Table], default_year: int = election.year) -> tuple
 
 
 def _norm(s: str) -> str:
-    s = re.sub(r"\(.*?\)", "", s or "")
+    """'Debbie Mucarsel- Powell (D)' -> 'debbie mucarselpowell'; no accents."""
+    s = unicodedata.normalize("NFKD", re.sub(r"\(.*?\)|(?<=[-–])\s+", "", s or ""))
     s = re.sub(r"[^a-z ]", "", s.lower())
     return " ".join(s.split())
 
@@ -269,13 +274,15 @@ _INC_RE = re.compile(
     r"Nonpartisan|Vacant)(?:\s*\((?:DFL|D|R)\))?\s*$", re.I)
 
 
+# 'Incumbent U.S. Senator'; once it's over, 'U.S. senator before election'
+_BEFORE = re.compile(r"(?:Incumbent|Before election|(?i:(?:U\.?S\.? )?(?:senator|governor|representative) before election))\b")
 _PARTY_WORD = re.compile(r"^(Democratic(?:[-–]Farmer[-–]Labor)?|Republican|Independent|Libertarian|"
                          r"Nonpartisan)(?:\s*\((?:DFL|D|R)\))?$", re.I)
 
 
 def incumbent(section_tables: list[Table]) -> dict | None:
     """{'name', 'names', 'party_code'} of the officeholder(s) going into the
-    election, from the race infobox. Redistricting can put two incumbents
+    election, from the race infobox, before the election or after. Redistricting can put two incumbents
     in one new district ('Al Green' / 'Christian Menefee' / 'Democratic',
     or 'Greg Casar (Democratic)' / 'Lloyd Doggett (Democratic)'); `name`
     joins them for display, `names` lists them for matching. New or vacant
@@ -285,7 +292,7 @@ def incumbent(section_tables: list[Table]) -> dict | None:
             for c in row:
                 if c is None or not c.text:
                     continue
-                if not re.match(r"^(Incumbent|Before election)\b", c.text):
+                if not _BEFORE.match(c.text):
                     continue
                 if re.search(r"\bvacant\b|\(new seat\)", c.text, re.I):
                     return {"name": None, "names": [], "party_code": ""}

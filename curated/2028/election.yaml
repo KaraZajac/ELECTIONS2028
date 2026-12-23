@@ -102,3 +102,8 @@ last:
   day: "2026-11-03"
   redrawn: [AL, CA, FL, LA, NC, OH, TN, TX, UT]
   scorecard: https://raw.githubusercontent.com/KaraZajac/MIDTERMS2026/d9cafa14a697a99174b4f3fdd52c101b594ef713/data/scorecard.yaml
+  # Margins the scorecard lacks, or has wrong: it couldn't grade two races the
+  # forecast had none for, and Wikipedia's vote count in AL-05 had a typo (Strong
+  # 152,386 for 142,386), while its percentages were right. All three from the
+  # percentages in Wikipedia's article on the 2026 House elections (rev. 1392474155).
+  margins: {"house:AL-05": -6.3, "house:CA-24": 33.2, "house:CA-41": 35.2}

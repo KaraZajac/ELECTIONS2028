@@ -53,6 +53,26 @@ class TestTables(unittest.TestCase):
                              ("governor:VA:2025", 15.0)):
             self.assertAlmostEqual(float(self.by[race]["margin"]), margin, delta=0.8, msg=race)
 
+    def test_none_is_missing_or_wrong(self):
+        """Found on December 23, 2026, by reading the tables line by line."""
+        # California elects a full term and the rest of one on the same page; the full one counts
+        self.assertEqual([self.by[r]["margin"] for r in ("senate:CA:2022", "senate:CA:2024", "governor:NC:2016")], ["22.13", "17.75", "0.22"])
+        # of two that the scorecard lacks, and one where Wikipedia had a typo
+        self.assertEqual([self.at["2026", d]["margin"] for d in ("CA-24", "CA-41", "AL-05")], ["33.2", "35.2", "-6.3"])
+        # whoever won the office last time, within its term, is in it now if they run again
+        won = {}
+        for r in sorted(self.state, key=lambda r: r["year"]):
+            side, term = "d" if float(r["margin"]) > 0 else "r", 6 if r["chamber"] == "senate" else 4
+            for y, name in won.get((r["chamber"], r["state"]), []):
+                if int(r["year"]) - y <= term:
+                    for s, flag in (("d", "1"), ("r", "-1")):
+                        self.assertTrue(src._surname(r[s]) != name or r["incumbent"] == flag, f"{r['id']}: {r[s]}")
+            won.setdefault((r["chamber"], r["state"]), []).append((int(r["year"]), src._surname(r[side])))
+        polled = {p["race"] for p in self.polls}
+        close = [r["id"] for r in self.state if r["id"] not in polled and abs(float(r["rating"] or 0)) < 2.9]
+        self.assertEqual(close, [])                                                 # every race that was in doubt had polls
+        self.assertFalse([r["id"] for r in self.state if r["rating"] == ""])
+
     def test_every_year_is_there(self):
         self.assertEqual({y: 300 < n < 436 for y, n in Counter(r["year"] for r in self.house).items()},
                          {str(y): True for y in src.HOUSE_YEARS})
