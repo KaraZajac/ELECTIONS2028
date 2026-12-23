@@ -5,8 +5,10 @@ import Declared from "../components/Declared.astro";
 import Standing from "../components/Standing.astro";
 import TestNote from "../components/TestNote.astro";
 import ElectoralMap from "../components/ElectoralMap.astro";
+import Chambers from "../components/Chambers.astro";
 import { meta, map } from "../lib/data.js";
 import { party, byPolls, CLEAR_LEAD, ODDS } from "../lib/primaries.js";
+import { seats, leaving } from "../lib/seats.js";
 import { share, surname, fmtDate, fmtSpan, url, STATES } from "../lib/format.js";
 
 const m = meta();
@@ -20,6 +22,7 @@ const headline =
   : `${surname(rep.name)} has a clear lead; the Democratic race is wide open`;
 const checked = parties.map((p) => p.checked).sort()[0];
 const need = map().d_lead_needed.p50;
+const gone = leaving.reduce((n: number, s: any) => n + s.holders.length, 0);
 const events = m.events.filter((e: any) => (e.end ?? e.date) >= m.asof);
 const SOON = 7;
 const opener = (p: any) => {
@@ -89,11 +92,24 @@ const opener = (p: any) => {
   </section>
 
   <section class="section">
+    <h2>Congress and governors</h2>
+    <p class="section-note">
+      {seats.length} seats are up with the presidency, and {gone === 1 ? "one of the people in them isn't" : `${gone || "none"} of the people in them ${gone ? "aren't" : "have said they aren't"}`} running
+      again. This is what each party holds; a forecast comes later.
+    </p>
+    <Chambers link />
+    <p class="more"><a href={url("/seats/")}>Every seat, who holds it and who is leaving</a></p>
+  </section>
+
+  <section class="section">
     <h2>What this site will do</h2>
     <div class="grid-3">
       <div class="card">
         <h3>Now</h3>
-        <p class="small">Follow both parties' polls and calendars, and test the primary model in the open. The chat is always on.</p>
+        <p class="small">
+          Follow both parties' polls and calendars, keep track of who holds every seat that is up and who is leaving, and test the
+          primary model in the open. The chat is always on.
+        </p>
       </div>
       <div class="card">
         <h3>From October 2027</h3>

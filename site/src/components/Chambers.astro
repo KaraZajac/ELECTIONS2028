@@ -1,0 +1,84 @@
+---
+// What each party holds in the House, the Senate and the governors' offices, and
+// how much of it is up in 2028: solid is up, pale isn't.
+import { chambers, inChamber } from "../lib/seats.js";
+import { fmtDayYear, num, listed, url } from "../lib/format.js";
+
+interface Props {
+  /** Each name links to its part of /seats/. */
+  link?: boolean;
+}
+const { link = false } = Astro.props;
+
+const all = chambers();
+const pc = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+/** Is there room for the number in its block? A card is about 290px wide inside. */
+const fits = (n: number, of: number) => (n / of) * 290 >= String(n).length * 8 + 8;
+const words = (c: any) => {
+  const side = (who: string, n: number, up: number) => `${who} hold ${n}${c.up < c.seats ? `, ${up} of them up in 2028` : ""}`;
+  return `${side("Democrats", c.d - c.sit, c.held.D ?? 0)}. ${side("Republicans", c.r, c.held.R ?? 0)}.`;
+};
+/** "MN-03 is empty": by name when there are few, and they are the ones the count means. */
+const empty = (c: any) => {
+  const them = inChamber(c.key).filter((s) => !s.holders.length && !s.party && !s.new_lines).map((s) => s.label);
+  return them.length === c.empty && c.empty <= 3 ? `${listed(them)} ${c.empty === 1 ? "is" : "are"} empty. ` : `${c.empty} ${c.empty === 1 ? "seat is" : "seats are"} empty. `;
+};
+const LEGEND = [["d3", "Democratic, up in 2028"], ["d1", "Democratic, not up"], ["r3", "Republican, up in 2028"], ["r1", "Republican, not up"], ["i1", "Independent, not up"], ["i3", "Independent, up in 2028"], ["tu", "Empty"]];
+const used = new Set(all.flatMap((c) => c.parts.map((p) => p.k)));
+---
+
+<div class="chambers">
+  <div class="grid-3">
+    {all.map((c) => (
+      <section class="card">
+        <h3>{link ? <a href={url(`/seats/?chamber=${c.key}#find`)}>{c.name}</a> : c.name}</h3>
+        <p class="small muted">{c.up === c.seats ? `All ${num(c.seats)} seats are up` : `${c.up} of ${c.seats} are up`}</p>
+        <div class="sides">
+          <div><span class="who"><span class="key d" />Democrats</span><span class="n">{c.d}</span></div>
+          <div class="right"><span class="who">Republicans<span class="key r" /></span><span class="n">{c.r}</span></div>
+        </div>
+        <div class="hold" role="img" aria-label={words(c)}>
+          {c.parts.map((p) => (
+            <span class={p.k} style={`flex-basis:${pc(p.n, c.seats)}`} data-tip-value={`${p.n} seat${p.n === 1 ? "" : "s"}`} data-tip-label={`${p.who}, ${p.up ? "up in 2028" : "not up"}`}>{fits(p.n, c.seats) && p.n}</span>
+          ))}
+          {c.key !== "governor" && <i style={`left:${pc(c.majority, c.seats)}`}><b>{c.majority} is a majority</b></i>}
+        </div>
+        <p class="small foot">
+          {c.sit > 0 && `The Democrats' ${c.d} counts ${c.sit} independent${c.sit === 1 ? " who sits" : "s who sit"} with them. `}
+          {c.ind > c.sit && (c.ind - c.sit === 1 ? "1 is held by an independent. " : `${c.ind - c.sit} are held by independents. `)}
+          {c.empty > 0 && empty(c)}
+          <span class="muted"><a href={c.article}>Wikipedia</a>, read {fmtDayYear(c.checked)}</span>
+        </p>
+      </section>
+    ))}
+  </div>
+  <ul class="legend">
+    {LEGEND.filter(([k]) => used.has(k)).map(([k, w]) => <li><span class="key" style={`background:var(--${k})`} />{w}</li>)}
+  </ul>
+</div>
+
+<style>
+  :global(h2) + .chambers { margin-top: 14px; }
+  .card { display: flex; flex-direction: column; }
+  .card h3 { margin: 0; font-size: 1.2rem; }
+  .card h3 a { text-decoration: none; }
+  .card h3 + p { margin: 1px 0 12px; }
+  .sides { display: flex; justify-content: space-between; }
+  .sides > div { display: grid; }
+  .sides .right { text-align: right; }
+  .who { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .right .key { margin: 0 0 0 6px; }
+  .n { font-size: 2.1rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink-strong); }
+  .hold { position: relative; display: flex; gap: 2px; height: 28px; margin: 10px 0 30px; }
+  .hold > span { flex: 1 1 0; min-width: 3px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hold > i { position: absolute; top: 0; bottom: 0; } /* a tick above the bar and one below, clear of the numbers in it */
+  .hold > i::before, .hold > i::after { content: ""; position: absolute; left: -1px; width: 2px; height: 5px; background: var(--ink-strong); }
+  .hold > i::before { bottom: calc(100% + 1px); } .hold > i::after { top: calc(100% + 1px); }
+  .hold b { position: absolute; top: calc(100% + 9px); left: 0; transform: translateX(-50%); font: 600 12px/1 "Inter", sans-serif; color: var(--ink-2); white-space: nowrap; }
+  .foot { margin: auto 0 0; }
+  .d3 { background: var(--d3); color: var(--on-d3); } .d1 { background: var(--d1); color: var(--on-d1); }
+  .r3 { background: var(--r3); color: var(--on-r3); } .r1 { background: var(--r1); color: var(--on-r1); }
+  .i3 { background: var(--i3); color: var(--on-i3); } .i1 { background: var(--i1); color: var(--on-i1); }
+  .tu { background: var(--tu); }
+  .legend { margin-top: 12px; }
+</style>

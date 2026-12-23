@@ -1,0 +1,103 @@
+---
+// Seats as rows: who holds each, whether they're running again, how it leans and
+// how it went last time. On a phone a row becomes a block, so nothing has to be
+// scrolled sideways; the roles keep it a table for screen readers there.
+// scripts/seats.js hides and sorts the rows of the one with `find`.
+import { CHAMBERS, mark, anchor, parties, against, answer, lastTime, capital } from "../lib/seats.js";
+import { STATES, margin, num, fmtDayYear } from "../lib/format.js";
+
+interface Props {
+  /** Bodies of rows: one per chamber, named, or a single one without a name. */
+  groups: { key?: string; name?: string; seats: any[] }[];
+  /** Only people who aren't running: the reason, and the day it was seen. */
+  leaving?: boolean;
+  find?: boolean;
+}
+const { groups, leaving = false, find = false } = Astro.props;
+const seen = new Set();
+/** The first House row of a state is where a link to the state goes. */
+const first = (s: any) => find && s.chamber === "house" && !seen.has(s.state) && seen.add(s.state) && s.state.toLowerCase();
+const where = (s: any) => (s.chamber === "house" ? STATES[s.state] + (/AL$/.test(s.label) ? ", at large" : "") : leaving ? CHAMBERS[s.chamber as "senate"].one : "");
+const data = (s: any) => find && {
+  id: anchor(s), "data-s": s.state, "data-p": parties(s).join(" "),
+  "data-r": s.running == null ? undefined : s.running ? "in" : "out", "data-a": against(s) ? Math.abs(s.lean) : undefined,
+  "data-m": s.last?.margin == null ? undefined : Math.abs(s.last.margin), "data-c": s.changed ?? undefined,
+  "data-t": [s.label, STATES[s.state], ...s.holders.map((h: any) => h.name), s.last?.d, s.last?.r].filter(Boolean).join(" ").toLowerCase(),
+};
+---
+
+<div class="seat-box">
+  <table class="data seats" role="table" id={find ? "seats" : undefined}>
+    <thead role="rowgroup">
+      <tr role="row"><th role="columnheader">Seat</th><th role="columnheader">Held by</th><th role="columnheader">{leaving ? "Why" : "Running again?"}</th><th role="columnheader" class="num">Lean</th><th role="columnheader">Last time</th></tr>
+    </thead>
+    {groups.map((g) => (
+      <tbody role="rowgroup" data-chamber={g.key}>
+        {g.name && <tr class="group" role="row"><th role="rowheader" colspan="5" id={g.key}><span class="gname">{g.name}</span> <span class="gn">{num(g.seats.length)} seats</span></th></tr>}
+        {g.seats.map((s) => {
+          const last = lastTime(s), from = first(s), why = capital(s.leaving ?? "no reason given"), note = s.note && capital(s.note);
+          return (
+            <tr role="row" {...data(s)}>
+              <th role="rowheader" scope="row" class="seat">{from && <span id={from} class="state" />}{leaving ? <a href={`#${anchor(s)}`}>{s.label}</a> : s.label}{where(s) && <small>{where(s)}</small>}</th>
+              <td role="cell" class="who">
+                {s.holders.map((h: any) => <><span class="name"><span class={`chip ${mark(h.party).chip}`}>{mark(h.party).letter}</span> {h.name}</span>{h.first_elected && <small>first elected {h.first_elected}</small>}</>)}
+                {!s.holders.length && <span class="name">{s.party && <><span class={`chip ${mark(s.party).chip}`}>{mark(s.party).letter}</span>{" "}</>}<span class="muted">Nobody</span></span>}
+                {note && <small>{note}</small>}
+              </td>
+              <td role="cell" class={`run ${s.running == null ? "unsaid" : ""}`}><span class="m">{leaving ? "" : "Running again? "}</span>{leaving ? why : answer(s)}{(leaving || s.running != null) && s.changed && <small>{fmtDayYear(s.changed)}</small>}</td>
+              <td role="cell" class="num lean"><span class="m">Lean </span>{margin(s.lean)}</td>
+              <td role="cell" class="last">
+                {last ? <><span class="won"><span class="m">Last time </span>{last.margin && <strong>{last.margin}</strong>}{last.margin && " "}<span class={last.margin ? "yr" : ""}>{last.margin ? `in ${last.year}` : `${last.year}: ${last.line}`}</span></span>{last.margin && <><span class="m">,</span> <small>{last.line}</small></>}</>
+                  : <a class="small" href="#maps">New lines, so no last result</a>}
+              </td>
+            </tr>
+          );
+        })}
+        {find && <tr class="more" role="row" hidden><td role="cell" colspan="5"><button type="button" class="btn">Show all</button></td></tr>}
+      </tbody>
+    ))}
+  </table>
+</div>
+
+<style>
+  .seat-box { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: clip; }
+  .seats { table-layout: fixed; }
+  .seats thead th { z-index: 2; }
+  .seats thead th:nth-child(1) { width: 17%; } .seats thead th:nth-child(2) { width: 27%; } .seats thead th:nth-child(3) { width: 20%; } .seats thead th:nth-child(4) { width: 11%; }
+  .seats tbody td, .seats tbody th { vertical-align: top; line-height: 1.4; border-top: 1px solid var(--grid); border-bottom: 0; }
+  .seats thead th { border-bottom: 0; }
+  .seats .seat { font-weight: 650; color: var(--ink-strong); overflow-wrap: break-word; }
+  .seats small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .seats .name { display: block; color: var(--ink-strong); }
+  .seats small + .name { margin-top: 3px; }
+  .seats .chip { min-width: 1.75em; text-align: center; margin-right: 3px; }
+  .seats .unsaid { color: var(--muted); }
+  .seats .last strong { color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .seats .yr { color: var(--muted); }
+  .seats .m { display: none; }
+  .seats .group th { background: var(--surface-2); padding-top: 12px; }
+  .seats .gname { font-size: 1.05rem; font-weight: 700; color: var(--ink-strong); }
+  .seats .gn { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .seats .more td { text-align: center; }
+  .seats tr[hidden] { display: none; }
+  .seats tr:target, .seats tr:has(> .seat > :target) { background: var(--accent-wash); }
+  .seats tr[id], .seats .state { scroll-margin-top: 60px; }
+  /* The script begins with a dozen of each, or six on a phone. Until it has run, the rest take up no room. */
+  :global(html.js) .seats[id]:not(.ready) tbody tr:nth-child(n + 14) { display: none; }
+
+  @container main (max-width: 680px) {
+    .seats, .seats tbody { display: block; }
+    .seats thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .seats tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); gap: 0 16px; padding: 11px 14px; border-top: 1px solid var(--grid); }
+    .seats tbody:first-of-type tr:first-child { border-top: 0; }
+    .seats tbody td, .seats tbody th { border: 0; padding: 0; }
+    .seats .seat { grid-area: 1 / 1; } .seats .seat small { display: inline; margin-left: 8px; }
+    .seats .lean { grid-area: 1 / 2; font-size: 13px; color: var(--ink-2); }
+    .seats .who { grid-area: 2 / 1 / auto / span 2; margin-top: 4px; } .seats .who .name { display: inline-block; margin: 0 8px 0 0; } .seats .who small { display: inline-block; margin-right: 8px; }
+    .seats .run { grid-area: 3 / 1 / auto / span 2; margin-top: 3px; } .seats .run small { display: inline; margin-left: 6px; }
+    .seats .last { grid-area: 4 / 1 / auto / span 2; margin-top: 3px; } .seats .last small { display: inline; font-size: inherit; }
+    .seats .m { display: inline; color: var(--muted); font-weight: 400; }
+    .seats .group, .seats .more { display: block; } .seats .group { background: var(--surface-2); }
+    :global(html.js) .seats[id]:not(.ready) tbody tr:nth-child(n + 8) { display: none; }
+  }
+</style>

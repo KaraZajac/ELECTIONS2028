@@ -29,6 +29,7 @@ export const meta = () => load("meta.json");
 export const primaries = () => load("primaries.json");
 export const primaryPolls = () => load("primary_polls.json").polls;
 export const map = () => load("map.json");
+export const seats = () => load("seats.json");
 
 /** The commit this build is made from: the deploy timer compares it with main. */
 export function buildCommit() {

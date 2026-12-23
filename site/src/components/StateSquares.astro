@@ -1,0 +1,64 @@
+---
+// Every seat that is up as a square, state by state, in the colour of who holds
+// it. Each state is a link: to its rows in the table, or with the script on, to
+// the table with only that state in it.
+import { seats, parties, mark } from "../lib/seats.js";
+import { STATES, listed } from "../lib/format.js";
+
+const states = [...new Set(seats.map((s) => s.state))].sort((a, b) => STATES[a].localeCompare(STATES[b], "en"))
+  .map((id) => ({ id, name: STATES[id], seats: seats.filter((s) => s.state === id) }));
+const MARK: Record<string, string> = { senate: "S", governor: "G" };
+const kind = (s: any) => {
+  const p = parties(s);
+  return p.length > 1 ? "both" : p.length ? `${mark(p[0]).side}${s.running === false ? " out" : ""}` : "none";
+};
+const who = (s: any) => s.holders.map((h: any) => `${h.name} (${mark(h.party).letter})`).join(" and ") || "Nobody";
+const place = (s: any) => (s.chamber === "house" ? s.label : s.chamber === "senate" ? "Senate" : "Governor");
+const tip = (s: any) => ({ "data-tip-value": place(s), "data-tip-label": `${who(s)}${s.running === false ? ", not running again" : ""}` });
+/** "Ohio: 1 Senate seat and 15 House seats. 10 held by Democrats, 6 by Republicans." */
+const say = (x: any) => {
+  const n = (key: string) => x.seats.filter((s: any) => s.chamber === key).length, h = n("house");
+  const held = (p: string) => x.seats.filter((s: any) => parties(s).includes(p)).length;
+  const up = [n("senate") && "a Senate seat", n("governor") && "the governor", `${h} House seat${h === 1 ? "" : "s"}`].filter(Boolean) as string[];
+  return `${x.name}: ${listed(up)}. ${held("D")} held by Democrats, ${held("R")} by Republicans.`;
+};
+const has = (k: string) => seats.some((s) => kind(s) === k || (k === "out" && kind(s).endsWith(" out")));
+---
+
+<div class="squares" id="states">
+  {states.map((x) => (
+    <a href={`#${x.id.toLowerCase()}`} data-state={x.id} aria-label={say(x)}>
+      <span class="st">{x.name}{x.seats.filter((s) => MARK[s.chamber]).map((s) => <i class={`big ${kind(s)}`} {...tip(s)}>{MARK[s.chamber]}</i>)}</span>
+      <span class="sq">{x.seats.filter((s) => !MARK[s.chamber]).map((s) => <i class={kind(s)} {...tip(s)} />)}</span>
+    </a>
+  ))}
+</div>
+<ul class="legend sqs">
+  <li><i class="d" />Democrat</li>
+  <li><i class="r" />Republican</li>
+  {has("i") && <li><i class="i" />Independent</li>}
+  {has("out") && <li><i class="d out" /><i class="r out" />Not running again</li>}
+  {has("none") && <li><i class="none" />Nobody</li>}
+  {has("both") && <li><i class="both" />One of each, put together by new lines</li>}
+</ul>
+
+<style>
+  .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 6px 8px; margin: 0 -8px; }
+  .squares a { display: block; padding: 6px 8px 8px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+  .squares a:hover, .squares a[aria-current="true"] { background: var(--accent-wash); }
+  .squares a[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+  .st { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink-strong); margin-bottom: 4px; }
+  .sq { display: flex; flex-wrap: wrap; gap: 2px; }
+  i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; font: 750 9.5px/11px "Inter", sans-serif; text-align: center; }
+  .big { width: 16px; height: 16px; border-radius: 4px; font: 750 10.5px/16px "Inter", sans-serif; margin-left: 5px; vertical-align: 1px; }
+  .big + .big { margin-left: 3px; }
+  .d { background: var(--d); color: var(--on-d3); } .r { background: var(--r); color: var(--on-r3); } .i { background: var(--i); color: var(--on-i3); }
+  .out { background: none; color: var(--ink-strong); box-shadow: inset 0 0 0 2px var(--c); }
+  .big.out { box-shadow: inset 0 0 0 1.5px var(--c); }
+  .d.out { --c: var(--d); } .r.out { --c: var(--r); } .i.out { --c: var(--i); }
+  .none { background: var(--tu); }
+  .both { background: linear-gradient(135deg, var(--d) 50%, var(--r) 50%); }
+  .sqs { margin-top: 12px; }
+  .sqs i { margin-right: 6px; } .sqs i:has(+ i) { margin-right: 3px; }
+  @container main (max-width: 420px) { .squares { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

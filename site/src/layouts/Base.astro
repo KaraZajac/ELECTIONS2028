@@ -31,7 +31,7 @@ const ogImage = new URL(url("/og.png"), site).href;
 const fullTitle = bare ? title : `${title} · ELECTIONS2028`;
 const desc =
   description ||
-  "The 2028 U.S. elections: both parties' primary polls and calendars, the electoral map, and a live chat. An open project, with a forecast to come.";
+  "The 2028 U.S. elections: both parties' primary polls and calendars, the electoral map, every seat that is up, and a live chat. An open project, with a forecast to come.";
 
 const nav = [
   ["/", "Overview"],
@@ -39,6 +39,7 @@ const nav = [
   ["/republicans/", "Republicans"],
   ["/calendar/", "Calendar"],
   ["/map/", "Map"],
+  ["/seats/", "Seats"],
   ["/polls/", "Polls"],
   ["/methods/", "Methods"],
   ["/chat/", "Chat"],
@@ -109,7 +110,7 @@ const isCurrent = (href: string) => (href === "/" ? path === url("/") : path ===
     </div>
 
     <div class="update-note" id="update-note" role="status" data-src={url("/build.json")} data-generated={m.generated} hidden>
-      <span>There are newer polls.</span>
+      <span>This site has been updated.</span>
       <button type="button" class="update-note-go" id="update-note-go">Reload</button>
       <button type="button" class="update-note-x" id="update-note-x" aria-label="Dismiss">×</button>
     </div>

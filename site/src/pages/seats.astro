@@ -1,0 +1,143 @@
+---
+import Base from "../layouts/Base.astro";
+import Ago from "../components/Ago.astro";
+import Chambers from "../components/Chambers.astro";
+import SeatTable from "../components/SeatTable.astro";
+import StateSquares from "../components/StateSquares.astro";
+import { meta, seats as file } from "../lib/data.js";
+import { CHAMBERS, seats, inChamber, leaving, against, maps } from "../lib/seats.js";
+import { STATES, num, listed, url } from "../lib/format.js";
+
+const f = file();
+const SHOWN = 15; // of those leaving, before the rest are folded away
+const up = Object.fromEntries(Object.entries(f.chambers).map(([k, c]: any) => [k, c.up]));
+/** People, not seats: new lines can put two in one district. */
+const people = (list: any[]) => list.reduce((n, s) => n + s.holders.length, 0);
+const running = people(seats.filter((s) => s.running === true));
+const unsaid = people(seats.filter((s) => s.running == null));
+const out = (key: string) => people(leaving.filter((s) => s.chamber === key));
+const several = (n: number, one: string, more: string) => n > 0 && `${n} ${n === 1 ? one : more}`;
+const gone = [several(out("house"), "House member", "House members"), several(out("senate"), "senator", "senators"), several(out("governor"), "governor", "governors")].filter(Boolean) as string[];
+const incoming = f.asof < "2027-02-01"; // the new Congress sits from January 3, the last new governors a little later
+const states = [...new Set(seats.map((s) => s.state))].sort((a, b) => STATES[a].localeCompare(STATES[b], "en"));
+const n = people(leaving);
+---
+
+<Base
+  title="Every seat up in 2028"
+  description={`All ${seats.length} seats in Congress and governors' offices that are up in November 2028: who holds each, who isn't running again, how it leans, and how it went last time.`}
+>
+  <section class="page-head">
+    <p class="eyebrow">Congress and governors</p>
+    <h1>{num(seats.length)} seats are up{n > 0 && <>, and {n === 1 ? "1 incumbent isn't" : `${num(n)} incumbents aren't`} running again</>}</h1>
+    <p class="lede">
+      All {num(up.house)} House seats are on the ballot with the presidency in November 2028, along with {up.senate} in the Senate and {up.governor} governors.
+      So far {num(running)} of the people in them say they're running again, and {num(unsaid)} haven't said.
+    </p>
+    <p class="updated">Updated <Ago iso={f.generated} /> · news gets here a day or two after it breaks</p>
+  </section>
+
+  <p class="callout">
+    <strong>This isn't a forecast:</strong> who holds a seat, how it leans and how it went last time are all history, and there are no
+    odds here.
+  </p>
+
+  <section class="section">
+    <h2>What each party holds</h2>
+    {incoming && <p class="section-note">As of January 2027, when the new Congress and governors take office.</p>}
+    <Chambers />
+  </section>
+
+  <section class="section" id="leaving">
+    <h2>Who isn't running again</h2>
+    {n > 0 ? (
+      <>
+        <p class="section-note">
+          {listed(gone)} so far. The newest come first, with the day we saw the news; whoever has no date had said so before this list
+          began, in December 2026.
+        </p>
+        <SeatTable leaving groups={[{ seats: leaving.slice(0, SHOWN) }]} />
+        {leaving.length > SHOWN && <details class="tableview"><summary>The other {leaving.length - SHOWN}</summary><SeatTable leaving groups={[{ seats: leaving.slice(SHOWN) }]} /></details>}
+      </>
+    ) : <p class="section-note">Nobody has said so yet.</p>}
+  </section>
+
+  <section class="section">
+    <h2>State by state</h2>
+    <p class="section-note">
+      Every seat that is up. The small squares are House districts in order, S is a senator and G a governor. Pick a state to see who holds
+      its seats.
+    </p>
+    <StateSquares />
+  </section>
+
+  <section class="section" id="find">
+    <h2>Find a seat</h2>
+    <p class="section-note">
+      Lean is how much more Democratic or Republican a place votes than the country, by the last two presidential elections, the newer one
+      counting three times as much. Last time is the seat's last general election; for a senator or governor, their own last race.
+    </p>
+    <form class="filters js-only" id="seat-filters">
+      <div class="seg" role="group" aria-label="Chamber">
+        <button type="button" data-chamber="" aria-pressed="true">All</button>
+        <button type="button" data-chamber="house" aria-pressed="false">House</button>
+        <button type="button" data-chamber="senate" aria-pressed="false">Senate</button>
+        <button type="button" data-chamber="governor" aria-pressed="false">Governors</button>
+      </div>
+      <label><span class="sr-only">State</span>
+        <select name="state"><option value="">Every state</option>{states.map((x) => <option value={x}>{STATES[x]}</option>)}</select>
+      </label>
+      <label><span class="sr-only">Party</span>
+        <select name="party"><option value="">Either party</option><option value="D">Democrats</option><option value="R">Republicans</option></select>
+      </label>
+      <label><span class="sr-only">Which seats</span>
+        <select name="show">
+          <option value="">Every seat</option>
+          <option value="closest">Closest last time</option>
+          <option value="against">Held against the lean ({seats.filter(against).length})</option>
+          <option value="out">Not running again ({leaving.length})</option>
+          <option value="in">Running again ({seats.filter((s) => s.running === true).length})</option>
+        </select>
+      </label>
+      <label class="grow"><span class="sr-only">Find a name or district</span><input type="search" name="text" placeholder="Name or district" /></label>
+      <span class="small muted" id="seat-count" role="status">{num(seats.length)} seats</span>
+      <button type="button" class="clear" id="seat-clear" hidden>Clear</button>
+    </form>
+    <SeatTable find groups={Object.entries(CHAMBERS).map(([key, c]) => ({ key, name: c.name, seats: inChamber(key) }))} />
+  </section>
+
+  {maps.length > 0 && (
+    <section class="section" id="maps">
+      <h2>New House maps</h2>
+      {maps.map((x) => (
+        <p class="map-note">
+          {x.what} {x.moved} of its {x.all} districts aren't what they were in 2026, so they have no last result. {x.put}
+        </p>
+      ))}
+    </section>
+  )}
+
+  <section class="section">
+    <h2>Where this comes from</h2>
+    <p class="map-note">
+      Who holds each seat and who is running come from Wikipedia's articles on the{" "}
+      <a href={f.chambers.house.article}>House</a>, <a href={f.chambers.senate.article}>Senate</a> and{" "}
+      <a href={f.chambers.governor.article}>governor</a> elections, read once a day. A change counts once it has stood there for a day. The
+      results, the leans and their sources are on the <a href={url("/data/")}>data page</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/seats.js";
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 14px; scroll-margin-top: 16px; }
+  .filters .grow { flex: 1 1 130px; max-width: 280px; }
+  .filters .grow input { width: 100%; }
+  .clear { border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 13.5px; color: var(--ink-strong); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  .clear:hover { color: var(--accent); }
+  .clear[hidden] { display: inline-block; visibility: hidden; } /* its place is kept, so the table stays put */
+  .map-note { max-width: 52em; }
+</style>
