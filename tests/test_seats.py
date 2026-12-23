@@ -249,7 +249,7 @@ class TestLastTime(unittest.TestCase):
             "CA-04": "no Republican was on the ballot", "CA-06": "no Republican was on the ballot", "CA-40": "no Democrat was on the ballot",
             "FL-10": "no Republican was on the ballot", "AK-AL": "an independent came second", "LA-01": "every candidate was on one ballot"})
         self.assertIsNone(seats.otherwise({**seat("house:GA-06"), "lines": "new"}))
-        self.assertEqual(seats.otherwise({**seat("house:LA-05"), "lines": ""})["margin"], -15.8)                 # its runoff
+        self.assertEqual(seats.otherwise({**seat("house:LA-06"), "lines": ""})["margin"], -12.69)                # its runoff
         self.assertEqual(why("senate:AK"), "the last two left were both Republicans")
         self.assertIsNone(seats.otherwise({**seat("senate:OH"), "lines": ""}))                                   # nothing known is no crash
 

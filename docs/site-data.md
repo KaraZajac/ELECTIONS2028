@@ -104,7 +104,7 @@ Every poll we have, not only the ones still in the average.
   "tipping": {"PA": 0.17},               // how often each decides it, from 0.01
   "contests": [{                         // 56: the states, D.C., and five districts
     "id": "NE-02", "state": "NE", "votes": 1,
-    "lean": 5.1,                         // against the nation, D minus R, in points
+    "lean": 5.12,                        // against the nation, D minus R, in points
     "p": [0.323, 0.382, …, 0.982]}]      // the chance it goes Democratic, one per `margins`
 }
 ```
@@ -137,9 +137,9 @@ Every seat in Congress and every governor's office that is up in November 2028.
     "leaving": "retiring to run for Senate",       // why not, if `running` is false
     "changed": "2027-01-08",             // the day we saw it change hands, or them say so; null: never did
     "note": "special election in 2027",  // or null
-    "lean": -29.0,                       // against the nation, D minus R, in points
+    "lean": -29.02,                      // against the nation, D minus R, in points; a state's is the same as on the map
     "new_lines": false,                  // true: not the district it was last time
-    "last": {"year": 2026, "margin": -6.4, "d": "Andrew Sneed", "r": "Dale Strong"}}]
+    "last": {"year": 2026, "margin": -6.38, "d": "Andrew Sneed", "r": "Dale Strong"}}]
 }
 ```
 

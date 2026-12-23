@@ -104,13 +104,22 @@ class TestSite(unittest.TestCase):
             self.assertTrue(s["last"] is None if s["new_lines"] else s["last"] is None or ("margin" in s["last"]) != ("why" in s["last"]), s["id"])
         self.assertEqual({s["state"] for s in doc["seats"] if s["new_lines"]}, {m["state"] for m in doc["maps"]})
 
+    def test_a_place_leans_the_same_on_every_page(self):
+        lean, n = {c["id"]: c["lean"] for c in DOCS["map"]["contests"]}, 0
+        for s in DOCS["seats"]["seats"]:
+            place = s["label"].removesuffix("-AL") if s["chamber"] == "house" else s["state"]          # Alaska's one district is Alaska
+            if place in lean:
+                self.assertAlmostEqual(s["lean"], lean[place], delta=0.011, msg=s["id"])
+                n += 1
+        self.assertEqual(n, 35 + 11 + 6 + 5)                 # senators, governors, at-large districts, and Maine's and Nebraska's
+
     def test_a_seat(self):
         row = {"id": "house:AL-02", "chamber": "house", "state": "AL", "label": "AL-02", "incumbent": "Shomari Figures", "inc_party": "D", "inc_running": "yes",
                "status": "Incumbent's intent unknown", "first_elected": "2024", "notes": "", "changed": "", "lean": "-13.04", "lines": "",
                "last_year": "2026", "last_margin": "7.59", "last_d": "Shomari Figures", "last_r": "Rhett Marques"}
         x = site_early.seat(row)
-        self.assertEqual((x["party"], x["holders"], x["running"], x["lean"]), ("D", [{"name": "Shomari Figures", "party": "D", "first_elected": 2024}], None, -13.0))
-        self.assertEqual(x["last"], {"year": 2026, "margin": 7.6, "d": "Shomari Figures", "r": "Rhett Marques"})
+        self.assertEqual((x["party"], x["holders"], x["running"], x["lean"]), ("D", [{"name": "Shomari Figures", "party": "D", "first_elected": 2024}], None, -13.04))
+        self.assertEqual(x["last"], {"year": 2026, "margin": 7.59, "d": "Shomari Figures", "r": "Rhett Marques"})
         self.assertEqual({k for k in ("leaving", "changed", "note") if x[k] is not None}, set())
         x = site_early.seat({**row, "inc_running": "no", "status": "Incumbent retiring to run for governor", "changed": "2027-03-02"})
         self.assertEqual((x["running"], x["leaving"], x["changed"]), (False, "retiring to run for governor", "2027-03-02"))

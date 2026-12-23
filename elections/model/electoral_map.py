@@ -28,6 +28,7 @@ MARGINS = range(-8, 9)      # national margins looked at, D minus R
 
 def build(rows: list[dict], params: dict, seed: int) -> dict:
     c = Q.Contests(rows)
+    lean = [float(r["lean"]) for r in rows]          # as anyone can work it out; the model's own add up to the nation, 0.1 away
     p = {k: _v(params, "president", k) for k in ("prior_sd", "swing", "polls")}
     states = Q.estimate(c, None, {}, p, 0)
     at, p_d = {}, []
@@ -50,9 +51,9 @@ def build(rows: list[dict], params: dict, seed: int) -> dict:
         "d_wins_at_national_margin": at,
         "d_lead_needed": dict(zip(("p10", "p50", "p90"), (round(float(x), 2) for x in np.percentile(needed, [10, 50, 90])))),
         "tipping": {c.ids[i]: round(float(often[i]), 4) for i in np.argsort(-often) if often[i] >= 0.01},
-        "contests": [{"id": c.ids[i], "state": c.ids[i][:2], "votes": int(c.votes[i]), "lean": round(float(c.lean[i]), 2),
+        "contests": [{"id": c.ids[i], "state": c.ids[i][:2], "votes": int(c.votes[i]), "lean": round(lean[i], 2),
                       "p": [round(float(x), 3) for x in p_d[:, i]]}
-                     for i in sorted(range(len(c.ids)), key=lambda i: (c.lean[i], c.ids[i]), reverse=True)]}
+                     for i in sorted(range(len(c.ids)), key=lambda i: (lean[i], c.ids[i]), reverse=True)]}
 
 
 def main() -> None:

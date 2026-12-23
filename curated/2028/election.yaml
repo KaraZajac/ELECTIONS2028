@@ -123,6 +123,6 @@ last:
   # and two Senate races with no margin between the parties.
   by_hand:
     "house:LA-05": {year: 2026, margin: -15.8, d: Patricia Moore, r: Gabe Firment}
-    "house:LA-06": {year: 2026, margin: -12.7, d: Chauna Banks, r: Blake Miguez}
+    "house:LA-06": {year: 2026, margin: -12.69, d: Chauna Banks, r: Blake Miguez}
     "senate:AK": {year: 2022, why: the last two left were both Republicans}
     "senate:LA": {year: 2022, why: every candidate was on one ballot}

@@ -3,7 +3,7 @@
 There is no forecast of the 2028 elections here yet. As of December 2026, no major
 candidate has declared, there are no nominees, and nobody is polling the general
 election in earnest. What this site shows so far is an **early test** of the primary
-model, and a map of where the states start.
+model, a map of where the states start, and a list of the seats that are up.
 
 Both come from open code and data:
 [github.com/KaraZajac/ELECTIONS2028](https://github.com/KaraZajac/ELECTIONS2028).
@@ -82,10 +82,27 @@ popular vote came out a certain way, who would win each state?
 Checked against the seven elections since 2000, knowing only the national margin,
 the method put the electoral vote inside its 80% range six times.
 
+## The seats
+
+All 435 seats in the House, 35 in the Senate and 11 governors' offices are up in
+November 2028. For each, the site says who holds it, whether they are running again,
+where the place leans and how it went last time. **None of that is a forecast.**
+
+- **Who holds a seat, and what they've said about running,** comes from Wikipedia,
+  read once a day. Anyone can edit Wikipedia, so a change counts here once it has
+  stood for a day. Of the last 1,389 edits to such articles 74 were undone, all of
+  them within 16 hours.
+- **The lean** is how a state or district votes next to the country, from the last
+  two presidential elections, with the newer one counting three times as much. "R+5"
+  is 5 points more Republican than the nation.
+- **Last time** is the gap between the two parties' candidates in a seat's last
+  general election, and for senators and governors in their own last race.
+- **A district with new lines has no last time.** States can still redraw before 2028.
+
 ## What's missing
 
-- **The general election.** The presidential model is built and tested, but it
-  waits for nominees and polls. The House, Senate and governors come after that.
+- **The general election.** The models for president, Congress and governors are
+  built and tested on past elections, but they wait for nominees and polls.
 - **Most primary dates.** States that haven't set one are marked, and their past
   date is used until they do.
 - **The Republicans' delegate rules,** which states must file by October 1, 2027.
@@ -101,6 +118,8 @@ each day of voting, and grade it in public afterward.
 
 - Primary polls: [VoteHub](https://votehub.com) (CC BY 4.0). Each poll links to its
   source.
+- The seats: Wikipedia contributors (CC BY-SA 4.0). How districts voted for president:
+  [The Downballot](https://www.the-downballot.com/p/data) and Dave's Redistricting App.
 - Past primary results: Wikipedia contributors (CC BY-SA 4.0). Past polling
   averages: FiveThirtyEight (CC BY 4.0).
 - Pollster ratings: Silver Bulletin and FiveThirtyEight.

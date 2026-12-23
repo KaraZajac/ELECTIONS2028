@@ -123,7 +123,7 @@ def polls() -> list[dict]:
 
 def seat(x: dict) -> dict:
     """One row of the seats' tables."""
-    num = lambda v: round(float(v), 1) if v else None
+    num = lambda v: float(v) if v else None
     names, runs = x["incumbent"].split(" & ") if x["incumbent"] else [], up.answer(x)
     parties = x["inc_party"].split(" & ")
     said = (re.sub(r"^(incumbent|interim appointee)\s+", "", s, flags=re.I) for s in x["status"].split("; "))
