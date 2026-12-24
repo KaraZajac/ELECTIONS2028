@@ -12,7 +12,9 @@
 // the word: "{n} мест||one:{n} место||few:{n} места".
 const page = document.documentElement.lang || "en";
 /** For dates and numbers. English pages keep what they always had. */
-export const locale = page === "en" ? "en-US" : page === "ar" ? "ar-u-nu-latn" : page;
+export const locale = { en: "en-US", es: "es-US", ar: "ar-u-nu-latn" }[page] ?? page; // Spanish as in the U.S.: 51.2
+/** The page's language folder, "/de" or "". A link a script builds needs it: here + "/results/". */
+export const here = location.pathname.match(/^\/(?:lang\/)?(?:de|es|fr|pt|vi|ru|uk|ar|zh)(?=\/|$)/)?.[0] ?? "";
 const rules = new Intl.PluralRules(locale);
 export const num = (n) => n.toLocaleString(locale);
 // Between Arabic words a Latin name needs a wall around it, or its full stop changes sides.

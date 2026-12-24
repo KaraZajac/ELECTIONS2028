@@ -4,7 +4,7 @@
 //   POST /chat/delete   {id, me}, and from the host {id, me, person: true}
 // Everything anyone types enters the page as text, never as HTML.
 
-import { locale, say } from "./say.js";
+import { here, locale, say } from "./say.js";
 
 const $ = (id) => document.getElementById("chat-" + id);
 const panel = document.getElementById("chat");
@@ -84,7 +84,7 @@ function add(e) {
   Object.assign(time, { dateTime: e.t, title: at.toLocaleString(clock) });
   if (e.type === "call") {
     li.className = "call " + (e.party === "D" || e.party === "R" ? e.party.toLowerCase() : "");
-    if (e.url) { const a = el("a", "", e.text); a.href = e.url; li.append(a); } else li.append(e.text);
+    if (e.url) { const a = el("a", "", e.text); a.href = here + e.url; li.append(a); } else li.append(e.text);
     li.append(time);
   } else {
     Object.assign(li.dataset, { who: e.who, name: e.name });
