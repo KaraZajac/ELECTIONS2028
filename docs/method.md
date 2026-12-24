@@ -5,7 +5,7 @@ candidate has declared, there are no nominees, and nobody is polling the general
 election in earnest. What this site shows so far is an **early test** of the primary
 model, a map of where the states start, and a list of the seats that are up.
 
-Both come from open code and data:
+All three come from open code and data:
 [github.com/KaraZajac/ELECTIONS2028](https://github.com/KaraZajac/ELECTIONS2028).
 The research behind them, with every test and its script, is in
 [RESEARCH.md](https://github.com/KaraZajac/ELECTIONS2028/blob/main/RESEARCH.md).
@@ -105,8 +105,8 @@ where the place leans and how it went last time. **None of that is a forecast.**
   built and tested on past elections, but they wait for nominees and polls.
 - **Most primary dates.** States that haven't set one are marked, and their past
   date is used until they do.
-- **The Republicans' delegate rules,** which states must file by October 1, 2027.
-  Until then they are estimated from past races.
+- **The Republicans' delegate rules,** which state parties must file by
+  October 1, 2027. Until then they are estimated from past races.
 - **The territories.** Their delegates are few and nobody polls them, so delegate
   counts here are a little below the official totals.
 - **Everything polls don't show:** money, endorsements, debates, second choices.

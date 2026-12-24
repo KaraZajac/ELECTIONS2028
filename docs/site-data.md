@@ -10,6 +10,11 @@ There is no forecast yet, so this is the early set (`elections/pipeline/site_ear
 Once there is one, `elections/pipeline/site_export.py` writes the folder, with the
 midterms' files (`summary.json`, `races.json`, `polls.json` and so on); these stay.
 
+The site is also in nine other languages, made from the finished English pages. A
+sentence whose words change, here or in `docs/method.md`, shows in English there until
+it's translated again. Numbers, dates and names can change freely. So reword in one
+go, not bit by bit.
+
 **In every file**
 
 - `generated` (UTC) is when the odds were run, `asof` the day they are as of.

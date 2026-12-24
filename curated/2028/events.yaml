@@ -14,7 +14,7 @@ events:
   - {date: "2027-06-01", end: "2027-06-30", approx: "June 2027", kind: party,
      what: "The first of 12 planned Democratic debates"}
   - {date: "2027-10-01", kind: party,
-     what: "Republican states must have filed their delegate rules"}
+     what: "The last day for Republican state parties to file their delegate rules"}
   - {date: "2027-11-02", kind: vote,
      what: "Kentucky and Mississippi elect governors, and Minnesota a senator"}
   - {date: "2028-01-01", end: "2028-01-31", approx: "January 2028", kind: vote,

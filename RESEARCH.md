@@ -314,7 +314,7 @@ FiveThirtyEight's data):
 - Democrats: every state splits its delegates in proportion among candidates
   with at least 15%, statewide and in each district.
 - Republicans: proportional before March 15, with a cutoff of up to 20%. After
-  that each state chooses, winner-take-all included. States must file their
+  that each state chooses, winner-take-all included. State parties must file their
   rules by October 1, 2027. The party gave later states more flexibility in
   September 2026, and the published rulebook may not show that yet.
 
@@ -403,7 +403,7 @@ Haley and Bannon.
 Democratic contests have dates. The other 33, and all 51 Republican ones, are past
 dates moved forward (2024's, or 2016's where a state had no 2024 contest to go by)
 and marked `assumed`. Democratic delegates are official, from the convention call.
-Republican delegates and rules are 2024's until the states file theirs, by
+Republican delegates and rules are 2024's until the state parties file theirs, by
 October 1, 2027.
 
 **Before publishing it, by October 2027:** the real Republican dates and rules.
@@ -549,7 +549,7 @@ records.
 | January 2027 | The new Congress meets on the 3rd; once the House Clerk lists it, `python3 -m elections.pipeline.holders` records who holds each seat, for election night. Klobuchar and Blackburn become governors; their Senate replacements take over |
 | 2027 sessions | States act on the popular-vote compact and House maps |
 | June 2027 | First of 12 planned Democratic debates |
-| October 1, 2027 | Republican states' delegate rules due; the primary forecast starts |
+| October 1, 2027 | Republican state parties' delegate rules due; the primary forecast starts |
 | **November 2, 2027** | **Kentucky and Mississippi governors, Minnesota Senate special: the dress rehearsal** |
 | January 22, 2028 | First Democratic primary, South Carolina, then NV, NH, NM, MI and VA by February 29. New Hampshire and Iowa may try to go earlier |
 | Date not set | First Republican contest, Iowa, then NH, NV, SC |
