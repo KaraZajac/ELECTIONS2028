@@ -163,7 +163,7 @@ def build() -> dict[str, dict]:
                  "polls": {"n": len(every), "pollsters": len({canonical_pollster(p["pollster"]) for p in every}),
                            "latest": max(p["end"] for p in every)},
                  "events": yaml.safe_load(EVENTS.read_text())["events"],
-                 "license": {"code": "MIT", "data": "CC BY-SA 4.0"}, "repo": election.repo, "site": election.site,
+                 "license": {"code": "BSD-3-Clause", "data": "CC BY-SA 4.0"}, "repo": election.repo, "site": election.site,
                  "attribution": ATTRIBUTION},
         "primaries": {"status": "test", "parties": {p: one_party(inp, p, x, asof) for p, x in latest["parties"].items()},
                       **past(yaml.safe_load((DATA / "backtest_primaries.yaml").read_text()))},

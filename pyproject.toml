@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "An open forecast of the 2028 U.S. elections, by the code that forecast the 2026 midterms: polls, fundamentals and expert ratings combined into correlated simulations, sealed before Election Day and scored after."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "BSD-3-Clause" }
 authors = [{ name = "Kara Zajac" }]
 dependencies = ["pyyaml>=6.0", "numpy>=1.26"]
 

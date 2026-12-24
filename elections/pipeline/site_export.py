@@ -472,7 +472,7 @@ def main() -> None:
         "states": {st: {"name": name, "tile": TILE.get(st),
                         "region": next(k for k, v in REGIONS.items() if st in v.split())}
                    for st, name in STATES.items()},
-        "license": {"code": "MIT", "data": "CC BY-SA 4.0"},
+        "license": {"code": "BSD-3-Clause", "data": "CC BY-SA 4.0"},
         "repo": election.repo,
         "site": election.site,
         "attribution": [

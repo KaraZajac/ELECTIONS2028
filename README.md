@@ -90,5 +90,5 @@ never committed:
 
 ## Licensing
 
-Code: [MIT](LICENSE). Data in `data/`: CC BY-SA 4.0, because it builds on
+Code: [BSD-3-Clause](LICENSE). Data in `data/`: CC BY-SA 4.0, because it builds on
 Wikipedia and Dave's Redistricting App; see [DATA-RIGHTS.md](DATA-RIGHTS.md).

@@ -5,7 +5,7 @@
 Terms were checked for 2026; check them again before publishing anything for 2028.*
 
 This repository is original code plus **derived research tables** built from
-third-party election data. Rights are layered: the code is [MIT](LICENSE);
+third-party election data. Rights are layered: the code is [BSD-3-Clause](LICENSE);
 the derived data in `data/` is **CC BY-SA 4.0** — share-alike because it
 incorporates Wikipedia content and Dave's Redistricting App data, both
 licensed CC BY-SA 4.0 — and inherits the attribution requirements below.
@@ -39,7 +39,7 @@ with `midterms pull`) and are not redistributed here.
 | Primary calendar | `curated/2028/primaries.yaml` | Dates: Wikipedia's 2028 pages. Democratic delegates: Appendix B of the Call for the 2028 Democratic National Convention | Facts, entered by hand with the source cited |
 | The website's data | `data/2028/site/*.json` | The rows above, by `elections export`; the credits it must show are in `meta.json` | As above |
 | Voter traits | `white`, `college`, `urban`, `black` in `data/2028/races/president.csv` | U.S. Census Bureau: American Community Survey 2020–2024 (tables B03002, B15003) and 2020 Census (P2). This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau | **Public domain** (U.S. government); the sentence is required by the API's terms |
-| Original contributions | the pipeline, model and journal code; adjustments, averages, forecasts, the backtest and scorecard | this project | code MIT; data outputs CC BY-SA 4.0 (attribution chains to the sources above) |
+| Original contributions | the pipeline, model and journal code; adjustments, averages, forecasts, the backtest and scorecard | this project | code BSD-3-Clause; data outputs CC BY-SA 4.0 (attribution chains to the sources above) |
 
 ## Deliberately not used
 
