@@ -3781,6 +3781,16 @@ race,place,pollster,start,end,n,population,candidate,share,source,url
 2028R,US,Yale Youth Poll,2026-11-10,2026-11-24,1087,RV,Steve Bannon,0.2,votehub:pre202yal8ae35793,https://youthpoll.yale.edu/fall-2026-results
 2028R,US,Yale Youth Poll,2026-11-10,2026-11-24,1087,RV,Katie Britt,0.1,votehub:pre202yal8ae35793,https://youthpoll.yale.edu/fall-2026-results
 2028R,US,Yale Youth Poll,2026-11-10,2026-11-24,1087,RV,Doug Burgum,0.1,votehub:pre202yal8ae35793,https://youthpoll.yale.edu/fall-2026-results
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,JD Vance,26,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Marco Rubio,23,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Donald Trump Jr.,20,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Ron DeSantis,10,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Robert F. Kennedy Jr.,2,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Josh Hawley,2,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Tucker Carlson,2,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Ted Cruz,2,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Sarah Huckabee Sanders,2,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
+2028R,US,TIPP Insights,2026-11-23,2026-11-25,531,RV,Glenn Youngkin,1,votehub:pre202tipc41a7370,https://issuesinsights.com/2026/12/28/vance-and-harris-lead-in-two-party-28-presidential-race-could-there-be-a-third-trump-term-ii-tipp-poll/
 2028R,US,Morning Consult,2026-11-30,2026-12-01,462,RV,JD Vance,34,votehub:pre202mor687c1486,https://fiftyplusone.news/polls/president/republican-primary
 2028R,US,Morning Consult,2026-11-30,2026-12-01,462,RV,Marco Rubio,18,votehub:pre202mor687c1486,https://fiftyplusone.news/polls/president/republican-primary
 2028R,US,Morning Consult,2026-11-30,2026-12-01,462,RV,Donald Trump Jr.,13,votehub:pre202mor687c1486,https://fiftyplusone.news/polls/president/republican-primary
@@ -3843,3 +3853,19 @@ race,place,pollster,start,end,n,population,candidate,share,source,url
 2028R,US,Echelon Insights,2026-12-10,2026-12-14,398,LV,Josh Hawley,1,votehub:pre202echdd787d88,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=3
 2028R,US,Echelon Insights,2026-12-10,2026-12-14,398,LV,Brian Kemp,1,votehub:pre202echdd787d88,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=3
 2028R,US,Echelon Insights,2026-12-10,2026-12-14,398,LV,Thomas Massie,1,votehub:pre202echdd787d88,https://echeloninsights.com/hubfs/_Media%20for%20Insights%20Blog/December%202026%20-%20Voter%20Omnibus%20Topline%20-%20External.pdf#page=3
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,JD Vance,37.9,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Marco Rubio,26,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Ron DeSantis,7.6,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Robert F. Kennedy Jr.,6.9,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Ted Cruz,3.5,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Tucker Carlson,2.9,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Tim Scott,2,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Brian Kemp,1.7,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Sarah Huckabee Sanders,1.5,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Vivek Ramaswamy,1.1,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Glenn Youngkin,1,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Scott Bessent,0.7,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Thomas Massie,0.7,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,John McEntee,0.4,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Kristi Noem,0.3,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
+2028R,US,J.L. Partners,2026-12-18,2026-12-21,502,LV,Steve Bannon,0.1,votehub:pre202j.l6cd9a702,https://jlpartners.com/2028-primary-voters-polling-dec-26
